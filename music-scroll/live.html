@@ -1845,7 +1845,7 @@
         }
       }
 
-      /* Tablet & Mobile Stage (<= 760px) */
+            /* Tablet & Mobile Stage (<= 760px) */
       @media (max-width: 760px) {
         .vx {
           --brand: clamp(40px, 11.5vw, 58px);
@@ -1855,6 +1855,10 @@
           top: calc(var(--topbar-h) + 4px);
           padding: 12px var(--gut) 10px;
           grid-template-columns: 1fr auto;
+        }
+
+        .vx[data-case-open="true"] .vx-topbar {
+          display: none;
         }
 
         .vx-wordmark {
@@ -1940,39 +1944,50 @@
           transform: scaleX(0);
         }
 
+        .vx-case-layer.is-open {
+          background: color-mix(in srgb, var(--bg) 88%, transparent);
+          backdrop-filter: blur(14px);
+          -webkit-backdrop-filter: blur(14px);
+        }
+
         .vx-case-slot {
           left: var(--gut);
           right: var(--gut);
-          top: calc(var(--topbar-h) + 22px);
+          top: calc(var(--topbar-h) + 8px);
           bottom: auto;
-          height: calc((100vw - 2 * var(--gut)) / 1.6);
+          height: min(205px, 27svh);
         }
 
         .vx-case-panel {
           left: var(--gut);
           right: var(--gut);
-          top: calc(var(--topbar-h) + 22px + (100vw - 2 * var(--gut)) / 1.6 + 12px);
-          bottom: 0;
+          top: calc(var(--topbar-h) + min(205px, 27svh) + 18px);
+          bottom: 16px;
           width: auto;
+          z-index: 6;
           justify-content: flex-start;
-          padding-top: 12px;
+          padding: 14px 16px 24px;
+          border-radius: 18px;
+          border: 1px solid var(--line);
+          background: var(--glass-h);
           overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
         }
 
         .vx-case-brand {
-          font-size: 40px;
+          font-size: 36px;
         }
 
         .vx-case-title {
-          font-size: 17.5px;
+          font-size: 17px;
         }
 
         .vx-case-text {
-          font-size: 14.5px;
+          font-size: 14px;
         }
 
         .vx-stat-val {
-          font-size: 28px;
+          font-size: 26px;
         }
 
         .vx-close-btn {
@@ -2006,6 +2021,7 @@
         }
       }
     </style>
+
 
     <!-- Isolated Loader Styles (uses music.html's css/scroll.css & noise asset, scoped to #vxLoadingOverlay) -->
     <style>
