@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Facet — Designed in glass</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #050507;
+      --ink: #dcdce0;
+      --muted: rgba(255, 255, 255, 0.55);
+      --green: #36d67e;
+      --lav: #b9abff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Homography-mapped interactive DOM text layer */
+    #text-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+    #panel-overlay {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      color: transparent;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    #panel-overlay ::selection {
+      background: rgba(88, 140, 255, 0.35);
+      color: transparent;
+    }
+    .dom-nav {
+      position: absolute;
+      left: 0; top: 0; right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: auto;
+    }
+    .dom-nav-left { display: flex; align-items: center; gap: 28px; }
+    .dom-link {
+      color: transparent;
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      font: inherit;
+    }
+    .dom-cta {
+      position: absolute;
+      border-radius: 6px;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      pointer-events: auto;
+    }
+    .dom-paper {
+      position: absolute;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      color: transparent;
+      font: inherit;
+      pointer-events: auto;
+    }
+
+    /* Definitions view ("Read paper ->") */
+    #paper-view {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #paper-view.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #paper-view.fading {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .paper-col {
+      position: fixed;
+      left: 32.4vw;
+      width: 33.9vw;
+      top: 35.9vh;
+      transform: translateY(-1em);
+    }
+    .paper-title {
+      font-size: 1.36vw;
+      font-weight: 650;
+      letter-spacing: -0.022em;
+      line-height: 1.2;
+      color: #ffffff;
+      margin-bottom: 1.05vw;
+    }
+    .paper-p {
+      font-size: 0.73vw;
+      line-height: 1.72;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 1.05vw;
+    }
+    .paper-p strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+    #back-hit {
+      position: fixed;
+      z-index: 15;
+      left: 21.9vw;
+      top: 23.8vh;
+      transform: translate(-50%, -50%);
+      background: none;
+      border: 0;
+      color: #ffffff;
+      font-family: "Inter", sans-serif;
+      font-size: 0.66vw;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 10px 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: color 0.2s ease, opacity 0.25s ease;
+    }
+    #back-hit.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #back-hit:hover {
+      color: var(--lav);
+    }
+
+    /* Static fallback for reduced motion / WebGL unavailable */
+    #fallback {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 32px 5.5vw;
+      overflow: auto;
+    }
+    body.fallback-mode #gl-canvas,
+    body.fallback-mode #text-layer,
+    body.fallback-mode #paper-view,
+    body.fallback-mode #back-hit {
+      display: none;
+    }
+    body.fallback-mode #fallback {
+      display: block;
+    }
+    .fb-card {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #17171b;
+      border-radius: 14px;
+      padding: 28px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .fb-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 36px;
+      font-size: 14px;
+    }
+    .fb-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: rgba(255, 255, 255, 0.38);
+      margin-bottom: 16px;
+    }
+    .fb-h1 {
+      font-size: clamp(40px, 7vw, 110px);
+      font-weight: 500;
+      letter-spacing: -0.045em;
+      line-height: 0.97;
+      background: linear-gradient(180deg, #dcdce0, #bdbdc3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+    .fb-sub {
+      color: rgba(255, 255, 255, 0.55);
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+    .fb-btn {
+      display: inline-block;
+      background: #ececef;
+      color: #09090c;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: 500;
+      text-decoration: none;
+      margin-right: 16px;
+    }
+    .fb-btn:hover { background: var(--green); }
+  </style>
+</head>
+<body>
+  <canvas id="gl-canvas"></canvas>
+
+  <div id="text-layer" aria-hidden="false">
+    <div id="panel-overlay">
+      <div class="dom-nav" id="dom-nav">
+        <div class="dom-nav-left">
+          <span id="dom-brand">Facet</span>
+          <a class="dom-link" href="#studio">Studio</a>
+          <a class="dom-link" href="#materials">Materials</a>
+          <a class="dom-link" href="#pricing">Pricing</a>
+        </div>
+        <a class="dom-link" href="#signin">Sign in</a>
+      </div>
+      <div id="dom-eyebrow">REAL-TIME MATERIAL STUDIO</div>
+      <h1 id="dom-headline">Designed<br />in glass.</h1>
+      <p id="dom-sub">Author dispersion, transmission, and refraction in the browser.<br />Live previews, real materials.</p>
+      <button class="dom-cta" id="dom-cta" type="button">Open studio</button>
+      <button class="dom-paper" id="dom-paper" type="button">Read paper →</button>
+      <span id="dom-copy">© Facet Lab</span>
+      <span id="dom-ext">KHR_materials_dispersion</span>
+    </div>
+  </div>
+
+  <section id="paper-view" aria-hidden="true">
+    <div class="paper-col">
+      <h2 class="paper-title">Real-time glass, in five terms.</h2>
+      <p class="paper-p"><strong>Iridescence</strong> — Thin-film interference shifts hue with viewing angle and thickness, producing subtle green and violet reflections across grazed edges.</p>
+      <p class="paper-p"><strong>Index of refraction</strong> — Optical density governs how strongly rays bend at a boundary, setting the baseline contrast between interior reflection and transmission.</p>
+      <p class="paper-p"><strong>Dispersion</strong> — Wavelength-dependent refraction splits incident light into spectral components, turning crisp highlights into soft chromatic fringes.</p>
+      <p class="paper-p"><strong>Transmission</strong> — Volumetric passage determines how much light travels through a medium before attenuation, keeping dark glass legible rather than opaque.</p>
+      <p class="paper-p"><strong>Roughness</strong> — Microfacet variance scatters specular lobes, softening studio reflections from mirror-sharp highlights into smoked satin gradients.</p>
+    </div>
+  </section>
+  <button id="back-hit" type="button">← Back</button>
+
+  <div id="fallback">
+    <div class="fb-card">
+      <div class="fb-nav">
+        <strong>■ Facet</strong>
+        <span>Studio · Materials · Pricing · Sign in</span>
+      </div>
+      <div class="fb-eyebrow">REAL-TIME MATERIAL STUDIO</div>
+      <h1 class="fb-h1">Designed<br />in glass.</h1>
+      <p class="fb-sub">Author dispersion, transmission, and refraction in the browser.<br />Live previews, real materials.</p>
+      <a class="fb-btn" href="#studio">Open studio</a>
+      <a class="fb-link" href="#paper" style="color:#fff;">Read paper →</a>
+      <hr style="border:0;border-top:1px solid rgba(255,255,255,0.1);margin:36px 0;" />
+      <h2 style="margin-bottom:14px;">Real-time glass, in five terms.</h2>
+      <p class="fb-sub"><strong>Iridescence</strong> — Thin-film interference across grazed angles.</p>
+      <p class="fb-sub"><strong>Index of refraction</strong> — Boundary bending and reflection contrast.</p>
+      <p class="fb-sub"><strong>Dispersion</strong> — Wavelength-dependent spectral spread.</p>
+      <p class="fb-sub"><strong>Transmission</strong> — Volumetric light passage and tint.</p>
+      <p class="fb-sub"><strong>Roughness</strong> — Microfacet scattering of specular lobes.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canvas = document.getElementById('gl-canvas');
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    } catch {
+      document.body.classList.add('fallback-mode');
+      throw new Error('WebGL unavailable');
+    }
+
+    const DPR = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(DPR);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050507);
+
+    const FOV_DEG = 30;
+    const FOV_RAD = THREE.MathUtils.degToRad(FOV_DEG);
+    const camera = new THREE.PerspectiveCamera(FOV_DEG, window.innerWidth / window.innerHeight, 1, 12000);
+
+    function fitCamera() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.position.z = (h * 0.5) / Math.tan(FOV_RAD * 0.5);
+      camera.updateProjectionMatrix();
+    }
+    fitCamera();
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.42;
+
+    const keyLight = new THREE.DirectionalLight(0xeef3ff, 1.35);
+    keyLight.position.set(-600, 700, 900);
+    scene.add(keyLight);
+
+    // Pointer glow uniform shared across glass shards
+    const glowUniforms = {
+      uPointerWorld: { value: new THREE.Vector3(0, 0, 200) },
+      uGlowStrength: { value: 0 },
+      uGlowRadius: { value: 300 }
+    };
+
+    function createGlassMaterial({ iridescence = 0.55, glow = true, thickness = 420 } = {}) {
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color('#17171b'),
+        roughness: 0.36,
+        clearcoat: 0.7,
+        clearcoatRoughness: 0.12,
+        specularIntensity: 0.7,
+        ior: 1.3,
+        iridescence,
+        iridescenceIOR: 1.3,
+        iridescenceThicknessRange: [250, 650],
+        thickness,
+        envMapIntensity: 1.0
+      });
+      mat.userData.baseIridescence = iridescence;
+      if (glow) {
+        mat.onBeforeCompile = (shader) => {
+          shader.uniforms.uPointerWorld = glowUniforms.uPointerWorld;
+          shader.uniforms.uGlowStrength = glowUniforms.uGlowStrength;
+          shader.uniforms.uGlowRadius = glowUniforms.uGlowRadius;
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPosFacet;')
+            .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWorldPosFacet = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+          shader.fragmentShader = shader.fragmentShader
+            .replace(
+              '#include <common>',
+              `#include <common>
+               varying vec3 vWorldPosFacet;
+               uniform vec3 uPointerWorld;
+               uniform float uGlowStrength;
+               uniform float uGlowRadius;`
+            )
+            .replace(
+              '#include <emissivemap_fragment>',
+              `#include <emissivemap_fragment>
+               float dFacet = length(vWorldPosFacet.xy - uPointerWorld.xy);
+               float rNorm = dFacet / max(uGlowRadius, 1.0);
+               totalEmissiveRadiance += vec3(0.42, 0.37, 0.62) * 0.16 * exp(-1.6 * rNorm * rNorm) * uGlowStrength;`
+            );
+        };
+      }
+      return mat;
+    }
+
+    // Layout geometry calculation
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let isPortrait = viewH > viewW;
+    let blockX, blockY, blockW, blockH, navH, gapPx, panelY, panelH, S;
+
+    function computeLayout() {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      isPortrait = viewH > viewW;
+      const isPhone = Math.min(viewW, viewH) < 640;
+      const mx = viewW * 0.055;
+      const my = isPhone ? 16 : viewH * 0.085;
+      blockX = mx;
+      blockY = my;
+      blockW = Math.max(280, viewW - mx * 2);
+      blockH = Math.max(320, viewH - my * 2);
+      S = blockW / 1730;
+      gapPx = 14 * S;
+      navH = blockH * 0.108;
+      panelY = navH + gapPx;
+      panelH = Math.max(120, blockH - panelY);
+      glowUniforms.uGlowRadius.value = 300 * S;
+    }
+    computeLayout();
+
+    // Rounded polygon extrusion helper
+    function buildRoundedExtrude(pts, radius, depth, bevel, curveSegments = 3) {
+      const shape = new THREE.Shape();
+      const n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const prev = pts[(i - 1 + n) % n];
+        const curr = pts[i];
+        const next = pts[(i + 1) % n];
+        const v1 = new THREE.Vector2(prev[0] - curr[0], prev[1] - curr[1]);
+        const v2 = new THREE.Vector2(next[0] - curr[0], next[1] - curr[1]);
+        const l1 = v1.length();
+        const l2 = v2.length();
+        const r = Math.min(radius, l1 * 0.42, l2 * 0.42);
+        const pStart = [curr[0] + (v1.x / (l1 || 1)) * r, curr[1] + (v1.y / (l1 || 1)) * r];
+        const pEnd = [curr[0] + (v2.x / (l2 || 1)) * r, curr[1] + (v2.y / (l2 || 1)) * r];
+        if (i === 0) shape.moveTo(pStart[0], pStart[1]);
+        else shape.lineTo(pStart[0], pStart[1]);
+        shape.quadraticCurveTo(curr[0], curr[1], pEnd[0], pEnd[1]);
+      }
+      shape.closePath();
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelSegments: curveSegments,
+        curveSegments: 6
+      });
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function insetPolygon(pts, amount) {
+      const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+      const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+      return pts.map(([x, y]) => {
+        const dx = x - cx;
+        const dy = y - cy;
+        const len = Math.hypot(dx, dy) || 1;
+        return [x - (dx / len) * amount, y - (dy / len) * amount];
+      });
+    }
+
+    // Printed page canvas (DPR >= 1.5)
+    const panelCanvas = document.createElement('canvas');
+    const panelCtx = panelCanvas.getContext('2d');
+    let panelTex = new THREE.CanvasTexture(panelCanvas);
+    panelTex.colorSpace = THREE.SRGBColorSpace;
+
+    let ctaRect = { x: 0, y: 0, w: 116, h: 40 };
+    let paperRect = { x: 0, y: 0, w: 140, h: 28 };
+
+    function renderPanelCanvas(hoverState = { cta: false, paper: false, navHover: -1 }) {
+      const scale = Math.max(1.5, DPR);
+      const cw = Math.max(2, Math.round(blockW * scale));
+      const ch = Math.max(2, Math.round(panelH * scale));
+      if (panelCanvas.width !== cw || panelCanvas.height !== ch) {
+        panelCanvas.width = cw;
+        panelCanvas.height = ch;
+      }
+      const ctx = panelCtx;
+      ctx.save();
+      ctx.scale(scale, scale);
+      ctx.clearRect(0, 0, blockW, panelH);
+
+      const padX = blockW * 0.055;
+      const eyeY = panelH * 0.135;
+      ctx.font = `500 ${Math.max(9, 11 * S)}px Inter, sans-serif`;
+      ctx.fillStyle = 'rgba(255,255,255,0.38)';
+      ctx.textBaseline = 'top';
+      ctx.fillText('REAL-TIME MATERIAL STUDIO', padX, eyeY);
+
+      const hSize = Math.min(blockW * 0.078, panelH * 0.2);
+      ctx.font = `500 ${hSize}px Inter, sans-serif`;
+      const hGrad = ctx.createLinearGradient(0, eyeY + 26 * S, 0, eyeY + 26 * S + hSize * 2.05);
+      hGrad.addColorStop(0, '#dcdce0');
+      hGrad.addColorStop(1, '#bdbdc3');
+      ctx.fillStyle = hGrad;
+      const hY = eyeY + Math.max(24, 34 * S);
+      ctx.fillText('Designed', padX, hY);
+      ctx.fillText('in glass.', padX, hY + hSize * 0.97);
+
+      const subSize = Math.max(11, Math.min(blockW * 0.0155, panelH * 0.036));
+      const subY = hY + hSize * 2.08 + Math.max(12, 16 * S);
+      ctx.font = `400 ${subSize}px Inter, sans-serif`;
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.fillText('Author dispersion, transmission, and refraction in the browser.', padX, subY);
+      ctx.fillText('Live previews, real materials.', padX, subY + subSize * 1.48);
+
+      const ctaW = 116 * S;
+      const ctaH = 40 * S;
+      const ctaX = padX;
+      const ctaY = subY + subSize * 3.2 + Math.max(14, 18 * S);
+      ctaRect = { x: ctaX, y: ctaY, w: ctaW, h: ctaH };
+
+      ctx.beginPath();
+      ctx.roundRect(ctaX, ctaY, ctaW, ctaH, 6 * S);
+      ctx.fillStyle = hoverState.cta ? '#36d67e' : '#e6e6ea';
+      ctx.fill();
+
+      ctx.font = `500 ${Math.max(11, 13.5 * S)}px Inter, sans-serif`;
+      ctx.fillStyle = '#070709';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Open studio', ctaX + ctaW * 0.5, ctaY + ctaH * 0.5 + 0.5);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+
+      const paperX = ctaX + ctaW + 24 * S;
+      const paperY = ctaY + ctaH * 0.5 - subSize * 0.5;
+      const paperLabel = 'Read paper →';
+      ctx.font = `500 ${subSize}px Inter, sans-serif`;
+      const paperW = ctx.measureText(paperLabel).width;
+      paperRect = { x: paperX, y: paperY, w: paperW, h: subSize * 1.25 };
+      ctx.fillStyle = hoverState.paper ? '#ffffff' : 'rgba(255,255,255,0.82)';
+      ctx.fillText(paperLabel, paperX, paperY);
+      if (hoverState.paper) {
+        ctx.fillRect(paperX, paperY + subSize * 1.22, paperW, 1.2);
+      }
+
+      const footY = panelH - Math.max(24, 38 * S);
+      ctx.font = `400 ${Math.max(9, 11 * S)}px Inter, sans-serif`;
+      ctx.fillStyle = 'rgba(255,255,255,0.34)';
+      ctx.fillText('© Facet Lab', padX, footY);
+      const extLabel = 'KHR_materials_dispersion';
+      const extW = ctx.measureText(extLabel).width;
+      ctx.fillText(extLabel, blockW - padX - extW, footY);
+
+      ctx.restore();
+      panelTex.needsUpdate = true;
+    }
+
+    // Nav slab canvas
+    const navCanvas = document.createElement('canvas');
+    const navCtx = navCanvas.getContext('2d');
+    const navTex = new THREE.CanvasTexture(navCanvas);
+    navTex.colorSpace = THREE.SRGBColorSpace;
+    let navHoverIdx = -1;
+
+    function renderNavCanvas() {
+      const scale = Math.max(1.5, DPR);
+      navCanvas.width = Math.max(2, Math.round(blockW * scale));
+      navCanvas.height = Math.max(2, Math.round(navH * scale));
+      const ctx = navCtx;
+      ctx.save();
+      ctx.scale(scale, scale);
+      ctx.clearRect(0, 0, blockW, navH);
+
+      const padX = blockW * 0.04;
+      const midY = navH * 0.5;
+      const markS = Math.max(10, 13 * S);
+      ctx.fillStyle = '#e8e8ec';
+      ctx.fillRect(padX, midY - markS * 0.5, markS, markS);
+
+      ctx.font = `500 ${Math.max(12, 14.5 * S)}px Inter, sans-serif`;
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ececef';
+      ctx.fillText('Facet', padX + markS + 10 * S, midY);
+
+      const links = ['Studio', 'Materials', 'Pricing'];
+      let lx = padX + markS + 100 * S;
+      ctx.font = `400 ${Math.max(11, 13 * S)}px Inter, sans-serif`;
+      links.forEach((lbl, i) => {
+        ctx.fillStyle = navHoverIdx === i ? '#ffffff' : 'rgba(255,255,255,0.6)';
+        ctx.fillText(lbl, lx, midY);
+        lx += ctx.measureText(lbl).width + 26 * S;
+      });
+
+      const signLbl = 'Sign in';
+      const sw = ctx.measureText(signLbl).width;
+      ctx.fillStyle = navHoverIdx === 3 ? '#ffffff' : 'rgba(255,255,255,0.65)';
+      ctx.fillText(signLbl, blockW - padX - sw, midY);
+
+      ctx.restore();
+      navTex.needsUpdate = true;
+    }
+
+    // Scene hierarchy: tilted root -> pieces
+    const slabRoot = new THREE.Group();
+    scene.add(slabRoot);
+
+    const pieces = [];
+    const navMat = createGlassMaterial({ iridescence: 0.55, glow: true, thickness: 360 });
+    const navGeo = buildRoundedExtrude(
+      [[0, 0], [blockW, 0], [blockW, navH], [0, navH]],
+      Math.min(20 * S, navH * 0.42),
+      13 * S,
+      2.6 * S,
+      3
+    );
+    const navMesh = new THREE.Mesh(navGeo, navMat);
+    const navPrintGeo = new THREE.ShapeGeometry(new THREE.Shape([[0, 0], [blockW, 0], [blockW, navH], [0, navH]].map(([x, y]) => new THREE.Vector2(x, -y))));
+    const navPrintMat = new THREE.MeshBasicMaterial({ map: navTex, transparent: true, depthWrite: false });
+    const navPrint = new THREE.Mesh(navPrintGeo, navPrintMat);
+    navPrint.position.z = 13 * S + 2.6 * S + 0.5;
+    navMesh.add(navPrint);
+    slabRoot.add(navMesh);
+
+    const navPiece = {
+      id: 'nav',
+      isNav: true,
+      mesh: navMesh,
+      material: navMat,
+      basePos: new THREE.Vector3(0, 0, 0),
+      lift: 0, liftVel: 0,
+      tiltX: 0, tiltXVel: 0,
+      tiltY: 0, tiltYVel: 0,
+      hover: 0,
+      flySeed: Math.random() * 100,
+      flyAxis: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(),
+      flyDir: new THREE.Vector3(-0.2, 0.4, 1).normalize(),
+      flyMag: 520 * S,
+      stagger: 0
+    };
+    pieces.push(navPiece);
+
+    // Five shard cells (A..E)
+    const CELL_IDS = ['A', 'B', 'C', 'D', 'E'];
+    const cellPieces = CELL_IDS.map((id, idx) => {
+      const mat = createGlassMaterial({ iridescence: 0.55, glow: true, thickness: 480 });
+      const printMat = new THREE.MeshBasicMaterial({ map: panelTex, transparent: true, depthWrite: false });
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+      const printMesh = new THREE.Mesh(new THREE.BufferGeometry(), printMat);
+      printMesh.position.z = 13 * S + 2.6 * S + 0.5;
+      mesh.add(printMesh);
+      slabRoot.add(mesh);
+
+      const angle = (idx / 5) * Math.PI * 2 + 0.4;
+      const p = {
+        id,
+        isNav: false,
+        mesh,
+        printMesh,
+        material: mat,
+        basePos: new THREE.Vector3(0, 0, 0),
+        lift: 0, liftVel: 0,
+        tiltX: 0, tiltXVel: 0,
+        tiltY: 0, tiltYVel: 0,
+        hover: 0,
+        flySeed: idx * 17.3 + 2.1,
+        flyAxis: new THREE.Vector3(Math.cos(angle), Math.sin(angle * 1.4), 0.5).normalize(),
+        flyDir: new THREE.Vector3(Math.cos(angle) * 0.7, -Math.abs(Math.sin(angle)) * 0.5 - 0.25, 0.85).normalize(),
+        flyMag: (420 + idx * 95) * S,
+        stagger: 0.05 + idx * 0.035
+      };
+      pieces.push(p);
+      return p;
+    });
+
+    // Live cut-pattern points
+    const basePts = {
+      tAB: [0.22, 0],
+      tBC: [0.515, 0],
+      tCE: [0.84, 0],
+      bAD: [0.34, 1],
+      bDE: [0.865, 1],
+      J0: [0.385, 0.72],
+      J1: [0.48, 0.62],
+      J2: [0.716, 0.49]
+    };
+    const driftCfg = {
+      tAB: { px: 13.7, py: 0, fx: 0.03, fy: 0 },
+      tBC: { px: 17.1, py: 0, fx: 0.03, fy: 0 },
+      tCE: { px: 11.4, py: 0, fx: 0.03, fy: 0 },
+      bAD: { px: 15.8, py: 0, fx: 0.03, fy: 0 },
+      bDE: { px: 19.2, py: 0, fx: 0.03, fy: 0 },
+      J0:  { px: 12.6, py: 16.4, fx: 0.03, fy: 0.05 },
+      J1:  { px: 18.3, py: 14.1, fx: 0.03, fy: 0.05 },
+      J2:  { px: 10.9, py: 19.7, fx: 0.03, fy: 0.05 }
+    };
+
+    const pointerNorm = { x: 0, y: 0, active: false, panelX: 0.5, panelY: 0.5 };
+    const pointerNDC = new THREE.Vector2(-10, -10);
+    const raycaster = new THREE.Raycaster();
+
+    function evalCutPoints(timeSec) {
+      const out = {};
+      for (const k of Object.keys(basePts)) {
+        const [bx, by] = basePts[k];
+        const d = driftCfg[k];
+        let x = bx + Math.sin((timeSec / d.px) * Math.PI * 2 + k.charCodeAt(0)) * d.fx;
+        let y = by + (d.py ? Math.sin((timeSec / d.py) * Math.PI * 2 + k.charCodeAt(1)) * d.fy : 0);
+
+        if (pointerNorm.active && k.startsWith('J')) {
+          const dx = x - pointerNorm.panelX;
+          const dy = y - pointerNorm.panelY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 0.6 && dist > 1e-4) {
+            const push = (1 - dist / 0.6) * 0.05;
+            x += (dx / dist) * push;
+            y += (dy / dist) * push;
+          }
+        }
+        if (isPortrait) {
+          const tmp = x;
+          x = y;
+          y = tmp;
+        }
+        out[k] = [
+          THREE.MathUtils.clamp(x, 0.04, 0.96),
+          THREE.MathUtils.clamp(y, 0.04, 0.96)
+        ];
+      }
+      return out;
+    }
+
+    function rebuildShards(timeSec) {
+      const pts = evalCutPoints(timeSec);
+      const TL = [0, 0], TR = [1, 0], BR = [1, 1], BL = [0, 1];
+      const polys = [
+        [TL, pts.tAB, pts.J0, pts.bAD, BL],
+        [pts.tAB, pts.tBC, pts.J1, pts.J0],
+        [pts.tBC, pts.tCE, pts.J2, pts.J1],
+        [pts.J0, pts.J1, pts.J2, pts.bDE, pts.bAD],
+        [pts.tCE, TR, BR, pts.bDE, pts.J2]
+      ];
+      const halfGapN = (7 * S) / Math.max(1, Math.min(blockW, blockH));
+      const bevel = 2.6 * S;
+      const depth = 13 * S;
+      const radius = 20 * S;
+
+      polys.forEach((poly, i) => {
+        const pxPoly = poly.map(([nx, ny]) => [nx * blockW, -ny * blockH]);
+        const insetPx = insetPolygon(pxPoly, halfGapN * Math.min(blockW, blockH));
+        const piece = cellPieces[i];
+        piece.mesh.geometry.dispose();
+        piece.mesh.geometry = buildRoundedExtrude(insetPx, radius, depth, bevel, 3);
+
+        const shape = new THREE.Shape();
+        insetPx.forEach(([x, y], idx) => idx === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y));
+        shape.closePath();
+        const sg = new THREE.ShapeGeometry(shape);
+        const posAttr = sg.attributes.position;
+        const uvArr = new Float32Array(posAttr.count * 2);
+        for (let v = 0; v < posAttr.count; v++) {
+          const vx = posAttr.getX(v);
+          const vy = posAttr.getY(v);
+          uvArr[v * 2] = vx / blockW;
+          uvArr[v * 2 + 1] = 1 - (-vy) / panelH;
+        }
+        sg.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+        piece.printMesh.geometry.dispose();
+        piece.printMesh.geometry = sg;
+      });
+    }
+
+    // Back sliver shard ("<- Back")
+    const backSliverMat = createGlassMaterial({ iridescence: 0.35, glow: false, thickness: 220 });
+    const backSliverGroup = new THREE.Group();
+    scene.add(backSliverGroup);
+    let backSliverMesh = null;
+
+    function rebuildBackSliver() {
+      if (backSliverMesh) {
+        backSliverGroup.remove(backSliverMesh);
+        backSliverMesh.geometry.dispose();
+      }
+      const k = viewW / 1918;
+      const fracs = [[0.147, 0.243], [0.252, 0.169], [0.287, 0.277], [0.151, 0.258]];
+      const cx = viewW * 0.219;
+      const cy = viewH * 0.238;
+      const pts = fracs.map(([fx, fy]) => [fx * viewW - cx, -(fy * viewH - cy)]);
+      const geo = buildRoundedExtrude(pts, 10 * k, 11 * k, 2.4 * k, 3);
+      backSliverMesh = new THREE.Mesh(geo, backSliverMat);
+      backSliverGroup.add(backSliverMesh);
+    }
+    rebuildBackSliver();
+
+    // Position slab root in world space (1 unit = 1 px at z = 0)
+    function placeSlabRoot() {
+      slabRoot.position.set(
+        blockX + blockW * 0.5 - viewW * 0.5,
+        -(blockY + blockH * 0.5 - viewH * 0.5),
+        0
+      );
+      navMesh.position.set(-blockW * 0.5, blockH * 0.5 - navH, 0);
+      cellPieces.forEach((p) => {
+        p.mesh.position.set(-blockW * 0.5, blockH * 0.5 - panelY, 0);
+      });
+      pieces.forEach((p) => p.basePos.copy(p.mesh.position));
+    }
+    placeSlabRoot();
+    renderPanelCanvas();
+    renderNavCanvas();
+    rebuildShards(0);
+
+    // State machine: 'entering' | 'idle' | 'shattering' | 'paper' | 'returning'
+    let mode = prefersReduced ? 'idle' : 'entering';
+    let modeTime = 0;
+    const SHATTER_DUR = 0.72;
+    const RETURN_DUR = 0.72;
+
+    const paperView = document.getElementById('paper-view');
+    const backHit = document.getElementById('back-hit');
+
+    function startShatter() {
+      if (mode === 'shattering' || mode === 'paper') return;
+      mode = 'shattering';
+      modeTime = 0;
+      paperView.classList.remove('fading');
+      backHit.classList.remove('active');
+    }
+
+    function startReturn() {
+      if (mode === 'returning' || mode === 'idle') return;
+      mode = 'returning';
+      modeTime = 0;
+      paperView.classList.add('fading');
+      backHit.classList.remove('active');
+    }
+
+    document.getElementById('dom-paper').addEventListener('click', startShatter);
+    backHit.addEventListener('click', startReturn);
+    document.getElementById('dom-cta').addEventListener('click', () => {
+      const btn = document.getElementById('dom-cta');
+      btn.dataset.clicked = '1';
+    });
+
+    // Homography projection for DOM overlay
+    const panelOverlay = document.getElementById('panel-overlay');
+    const tmpCorners = [
+      new THREE.Vector3(-blockW * 0.5, blockH * 0.5 - panelY, 15 * S),
+      new THREE.Vector3(blockW * 0.5, blockH * 0.5 - panelY, 15 * S),
+      new THREE.Vector3(blockW * 0.5, blockH * 0.5 - panelY - panelH, 15 * S),
+      new THREE.Vector3(-blockW * 0.5, blockH * 0.5 - panelY - panelH, 15 * S)
+    ];
+
+    function solveHomography(src, dst) {
+      const A = [];
+      const b = [];
+      for (let i = 0; i < 4; i++) {
+        const [x, y] = src[i];
+        const [u, v] = dst[i];
+        A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]);
+        b.push(u);
+        A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
+        b.push(v);
+      }
+      const n = 8;
+      for (let col = 0; col < n; col++) {
+        let piv = col;
+        for (let r = col + 1; r < n; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+        [A[col], A[piv]] = [A[piv], A[col]];
+        [b[col], b[piv]] = [b[piv], b[col]];
+        const div = A[col][col] || 1e-9;
+        for (let c = col; c < n; c++) A[col][c] /= div;
+        b[col] /= div;
+        for (let r = 0; r < n; r++) {
+          if (r === col) continue;
+          const f = A[r][col];
+          for (let c = col; c < n; c++) A[r][c] -= f * A[col][c];
+          b[r] -= f * b[col];
+        }
+      }
+      const h = b;
+      return [
+        h[0], h[3], 0, h[6],
+        h[1], h[4], 0, h[7],
+        0, 0, 1, 0,
+        h[2], h[5], 0, 1
+      ];
+    }
+
+    function updateOverlayMatrix() {
+      if (mode !== 'idle' && mode !== 'entering') {
+        panelOverlay.style.opacity = '0';
+        return;
+      }
+      panelOverlay.style.opacity = '1';
+      panelOverlay.style.width = `${blockW}px`;
+      panelOverlay.style.height = `${panelH}px`;
+      const dst = tmpCorners.map((v) => {
+        const p = v.clone().applyMatrix4(slabRoot.matrixWorld).project(camera);
+        return [(p.x * 0.5 + 0.5) * viewW, (-p.y * 0.5 + 0.5) * viewH];
+      });
+      const src = [[0, 0], [blockW, 0], [blockW, panelH], [0, panelH]];
+      const m = solveHomography(src, dst);
+      panelOverlay.style.transform = `matrix3d(${m.map((v) => v.toFixed(6)).join(',')})`;
+    }
+
+    // Pointer tracking
+    let tiltX = 0, tiltY = 0;
+    let targetTiltX = 0, targetTiltY = 0;
+    let glowLevel = 0;
+    let hoveredPiece = null;
+    let backHovered = false;
+
+    window.addEventListener('pointermove', (e) => {
+      const nx = (e.clientX / viewW) * 2 - 1;
+      const ny = (e.clientY / viewH) * 2 - 1;
+      pointerNorm.x = nx;
+      pointerNorm.y = ny;
+      pointerNorm.active = true;
+      pointerNorm.panelX = (e.clientX - blockX) / Math.max(1, blockW);
+      pointerNorm.panelY = (e.clientY - (blockY + panelY)) / Math.max(1, panelH);
+
+      targetTiltY = THREE.MathUtils.degToRad(nx * 7 - 1.2);
+      targetTiltX = THREE.MathUtils.degToRad(-ny * 5.5 + 0.8);
+
+      pointerNDC.x = nx;
+      pointerNDC.y = -ny;
+
+      const wx = e.clientX - viewW * 0.5;
+      const wy = -(e.clientY - viewH * 0.5);
+      glowUniforms.uPointerWorld.value.set(wx, wy, 30);
+
+      const bx = viewW * 0.219;
+      const by = viewH * 0.238;
+      backHovered = Math.hypot(e.clientX - bx, e.clientY - by) < viewW * 0.08;
+
+      const cta = ctaRect;
+      const pr = paperRect;
+      const hCta = pointerNorm.panelX * blockW >= cta.x && pointerNorm.panelX * blockW <= cta.x + cta.w &&
+        pointerNorm.panelY * blockH >= cta.y && pointerNorm.panelY * blockH <= cta.y + cta.h;
+      const hPaper = pointerNorm.panelX * blockW >= pr.x && pointerNorm.panelX * blockW <= pr.x + pr.w &&
+        pointerNorm.panelY * blockH >= pr.y && pointerNorm.panelY * blockH <= pr.y + pr.h;
+      renderPanelCanvas({ cta: hCta, paper: hPaper });
+    });
+
+    window.addEventListener('pointerleave', () => {
+      pointerNorm.active = false;
+      targetTiltX = 0;
+      targetTiltY = 0;
+      backHovered = false;
+    });
+
+    window.addEventListener('resize', () => {
+      computeLayout();
+      fitCamera();
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      placeSlabRoot();
+      rebuildBackSliver();
+      renderPanelCanvas();
+      renderNavCanvas();
+      rebuildShards(performance.now() * 0.001);
+    });
+
+    function easeInCubic(t) { return t * t * t; }
+    function easeOutBack(t) {
+      const c1 = 1.45;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    let lastRebuild = 0;
+    let prevTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - prevTime) * 0.001);
+      prevTime = now;
+      const tSec = now * 0.001;
+
+      // Exponential 0.3s global tilt smoothing
+      const alpha = 1 - Math.exp(-dt / 0.3);
+      tiltX += (targetTiltX - tiltX) * alpha;
+      tiltY += (targetTiltY - tiltY) * alpha;
+      slabRoot.rotation.x = tiltX;
+      slabRoot.rotation.y = tiltY;
+
+      // Cursor glow fade
+      const glowTarget = pointerNorm.active && (mode === 'idle' || mode === 'entering') ? 1 : 0;
+      glowLevel += (glowTarget - glowLevel) * Math.min(1, dt * 8);
+      glowUniforms.uGlowStrength.value = glowLevel;
+
+      // Rebuild cut pattern ~45x/s
+      if (!prefersReduced && now - lastRebuild >= 22) {
+        lastRebuild = now;
+        rebuildShards(tSec);
+      }
+
+      // Raycast hover
+      hoveredPiece = null;
+      if (mode === 'idle' || mode === 'entering') {
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(pieces.map((p) => p.mesh), false);
+        if (hits.length > 0) {
+          hoveredPiece = pieces.find((p) => p.mesh === hits[0].object) || null;
+        }
+      }
+
+      // Mode transitions
+      modeTime += dt;
+      if (mode === 'entering' && modeTime >= RETURN_DUR) mode = 'idle';
+      if (mode === 'shattering' && modeTime >= 0.28) paperView.classList.add('visible');
+      if (mode === 'shattering' && modeTime >= SHATTER_DUR) {
+        mode = 'paper';
+        backHit.classList.add('active');
+      }
+      if (mode === 'returning' && modeTime >= RETURN_DUR) {
+        mode = 'idle';
+        paperView.classList.remove('visible', 'fading');
+      }
+
+      // Piece spring hover + shatter/return flight
+      const kSpring = 170;
+      const cDamp = 19;
+      pieces.forEach((p) => {
+        const isHov = hoveredPiece === p;
+        const targetLift = isHov ? (p.isNav ? 32 * S : 50 * S) : 0;
+        const accel = (targetLift - p.lift) * kSpring - p.liftVel * cDamp;
+        p.liftVel += accel * dt;
+        p.lift += p.liftVel * dt;
+
+        const targetTX = isHov ? pointerNorm.y * 0.24 : 0;
+        const targetTY = isHov ? -pointerNorm.x * 0.24 : 0;
+        p.tiltX += (targetTX - p.tiltX) * Math.min(1, dt * 14);
+        p.tiltY += (targetTY - p.tiltY) * Math.min(1, dt * 14);
+
+        const targetIridescence = isHov ? 1.0 : p.material.userData.baseIridescence;
+        p.material.iridescence += (targetIridescence - p.material.iridescence) * Math.min(1, dt * 10);
+        const targetEnv = isHov ? 1.9 : 1.0;
+        p.material.envMapIntensity += (targetEnv - p.material.envMapIntensity) * Math.min(1, dt * 10);
+
+        let flight = 0;
+        if (mode === 'shattering') {
+          const localT = THREE.MathUtils.clamp((modeTime - p.stagger * 0.35) / SHATTER_DUR, 0, 1);
+          flight = easeInCubic(localT);
+        } else if (mode === 'paper') {
+          flight = 1;
+        } else if (mode === 'returning' || mode === 'entering') {
+          const localT = THREE.MathUtils.clamp((modeTime - p.stagger * 0.25) / RETURN_DUR, 0, 1);
+          flight = 1 - Math.min(1.12, easeOutBack(localT));
+        }
+
+        const gravityDrop = flight * flight * 340 * S;
+        p.mesh.position.set(
+          p.basePos.x + p.flyDir.x * p.flyMag * flight,
+          p.basePos.y + p.flyDir.y * p.flyMag * flight - gravityDrop,
+          p.basePos.z + p.lift + p.flyDir.z * 560 * S * flight
+        );
+        p.mesh.rotation.set(
+          p.tiltX + p.flyAxis.x * 2.8 * flight,
+          p.tiltY + p.flyAxis.y * 2.8 * flight,
+          p.flyAxis.z * 2.4 * flight
+        );
+      });
+
+      // Back sliver animation
+      let sliverScale = 0;
+      if (mode === 'paper') sliverScale = 1;
+      else if (mode === 'shattering') sliverScale = THREE.MathUtils.clamp((modeTime - 0.3) / 0.35, 0, 1);
+      else if (mode === 'returning') sliverScale = Math.max(0, 1 - modeTime / 0.25);
+
+      const wobble = Math.sin(tSec * 2 * Math.PI * 1.0) * 0.035;
+      backSliverGroup.position.set(viewW * 0.219 - viewW * 0.5, -(viewH * 0.238 - viewH * 0.5), 24);
+      backSliverGroup.rotation.set(0.08 + wobble * 0.5, -0.16 + (backHovered ? 0.14 : wobble), 0);
+      backSliverGroup.scale.setScalar(sliverScale);
+      backSliverGroup.visible = sliverScale > 0.001;
+
+      slabRoot.updateMatrixWorld();
+      updateOverlayMatrix();
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

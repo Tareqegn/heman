@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heman Sound — Record Wall &amp; Discography Shelf</title>
+  <!-- Google Fonts: Manrope & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. TOKENS & BASE RESET
+       ========================================================================== */
+    :root {
+      --ink: #17181c;
+      --ink-soft: rgba(23, 24, 28, 0.46);
+      --ink-hairline: rgba(23, 24, 28, 0.14);
+      --bg-fallback: #e9e9ec;
+      --cream: #f6f3ec;
+      --ease-main: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --ease-unfold: cubic-bezier(0.3, 0.7, 0.2, 1);
+      --font-ui: "Manrope", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-fallback);
+      font-family: var(--font-ui);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      outline: none;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       2. DESIGN CANVAS (1600 x 893 COVER SCALING)
+       ========================================================================== */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-fallback);
+    }
+
+    #canvas {
+      position: absolute;
+      width: 1600px;
+      height: 893px;
+      left: 50%;
+      top: 50%;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    #room-bg {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 893px;
+      object-fit: cover;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* ==========================================================================
+       3. WALL INTERFACE (BOUNDED TO VISIBLE PART OF x:240..1265, y:62..640)
+       ========================================================================== */
+    #wall-ui {
+      position: absolute;
+      /* Dynamically positioned in JS to match visible wall rect with 8px inset */
+      left: 248px;
+      top: 70px;
+      width: 1009px;
+      height: 562px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .wall-header {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .profile-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #d4d4d8;
+      flex-shrink: 0;
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .profile-name {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .profile-logout {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+    }
+
+    .profile-logout:hover {
+      color: var(--ink);
+    }
+
+    /* View Toggle (Centered at top of wall, 26px down) */
+    .view-toggle {
+      position: absolute;
+      left: 50%;
+      top: 26px;
+      transform: translateX(-50%);
+      display: inline-flex;
+      border: 1px solid var(--ink);
+      border-radius: 3px;
+      overflow: hidden;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    .toggle-btn {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 5px 12px;
+      line-height: 1;
+      color: var(--ink);
+      transition: background-color 0.25s var(--ease-main), color 0.25s var(--ease-main);
+    }
+
+    .toggle-btn.active {
+      background-color: var(--ink);
+      color: #ffffff;
+    }
+
+    /* Header Right: Weather, Clock, Bell */
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .weather-block {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .weather-icon {
+      width: 24px;
+      height: 24px;
+      stroke: var(--ink);
+      fill: none;
+      stroke-width: 1.4;
+      flex-shrink: 0;
+    }
+
+    .weather-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .weather-temp {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .weather-desc {
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      line-height: 1.1;
+    }
+
+    .clock-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+    }
+
+    .clock-time {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .clock-date {
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      line-height: 1.1;
+    }
+
+    .bell-divider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .vertical-rule {
+      width: 1px;
+      height: 22px;
+      background-color: var(--ink-hairline);
+    }
+
+    .bell-btn {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      transition: background-color 0.2s ease;
+    }
+
+    .bell-btn:hover {
+      background-color: rgba(23, 24, 28, 0.06);
+    }
+
+    .bell-icon {
+      width: 15px;
+      height: 15px;
+      stroke: var(--ink);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    /* Hint low on wall above spines */
+    .wall-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease-main), transform 0.35s var(--ease-main);
+    }
+
+    .wall-hint.hidden {
+      opacity: 0;
+      transform: translate(-50%, 6px);
+    }
+
+    /* ==========================================================================
+       4. WALL VIEW: COVER CAROUSEL ROW
+       ========================================================================== */
+    #cover-strip {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 158px;
+      height: 250px;
+      overflow: hidden;
+      cursor: grab;
+      z-index: 10;
+      transition: opacity 0.45s var(--ease-main), transform 0.45s var(--ease-main);
+    }
+
+    #cover-strip.dragging {
+      cursor: grabbing;
+    }
+
+    #cover-strip.pulled-away {
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+    }
+
+    #cover-track {
+      position: absolute;
+      top: 42px;
+      left: 0;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      will-change: transform;
+      transition: transform 0.7s var(--ease-main);
+    }
+
+    #cover-strip.dragging #cover-track {
+      transition: none;
+    }
+
+    .cover-item {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      flex-shrink: 0;
+      margin-right: 9px;
+      border-radius: 4px;
+      box-shadow: 0 14px 26px -14px rgba(42, 34, 78, 0.45);
+      transform-origin: center center;
+      transition: transform 0.6s var(--ease-main), margin 0.6s var(--ease-main), box-shadow 0.6s var(--ease-main);
+      cursor: pointer;
+    }
+
+    .cover-item img,
+    .cover-item canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      display: block;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .cover-item.focused {
+      transform: scale(1.3);
+      margin-left: 22px;
+      margin-right: 31px; /* 9px base gap + 22px extra margin */
+      box-shadow: 0 22px 34px -14px rgba(34, 26, 68, 0.55);
+      z-index: 5;
+    }
+
+    .cover-caption {
+      position: absolute;
+      left: 50%;
+      top: 154px; /* Below 1.3x scaled cover (120 * 1.15 = 138 + 16px) */
+      transform: translateX(-50%);
+      width: 190px;
+      text-align: center;
+      font-size: 10px;
+      line-height: 1.35;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s var(--ease-main);
+    }
+
+    .cover-item.focused .cover-caption {
+      opacity: 1;
+    }
+
+    .caption-artist {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .caption-album {
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    .caption-year {
+      font-weight: 400;
+      color: var(--ink-soft);
+    }
+
+    /* ==========================================================================
+       6. SHELF VIEW STAGE (SLEEVE, VINYL, TONEARM, METADATA, PLAYER)
+       ========================================================================== */
+    #shelf-stage {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Vinyl Disc (236px, slides 128px right from behind sleeve) */
+    #vinyl-disc {
+      position: absolute;
+      width: 236px;
+      height: 236px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center,
+          transparent 0 36px,
+          rgba(255, 255, 255, 0.05) 36.5px,
+          transparent 37px,
+          transparent 48px,
+          rgba(255, 255, 255, 0.04) 48.5px,
+          transparent 49px,
+          transparent 64px,
+          rgba(255, 255, 255, 0.05) 64.5px,
+          transparent 65px,
+          transparent 82px,
+          rgba(255, 255, 255, 0.04) 82.5px,
+          transparent 83px,
+          transparent 99px,
+          rgba(255, 255, 255, 0.06) 99.5px,
+          transparent 100px,
+          transparent 113px,
+          rgba(255, 255, 255, 0.08) 114px,
+          #0d0e11 116px
+        ),
+        repeating-radial-gradient(circle at center,
+          #121316 0px,
+          #121316 1.5px,
+          #1b1c21 2px,
+          #121316 2.5px
+        );
+      box-shadow: 0 18px 34px -10px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateX(0px);
+      transition: transform 0.8s var(--ease-main), opacity 0.35s var(--ease-main);
+      cursor: pointer;
+    }
+
+    #vinyl-disc.out {
+      opacity: 1;
+      transform: translateX(128px);
+      pointer-events: auto;
+    }
+
+    /* Rotating inner layer for sheen + label */
+    .vinyl-rotor {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      animation: spinVinyl 1.8s linear infinite;
+      animation-play-state: paused;
+    }
+
+    #vinyl-disc.playing .vinyl-rotor {
+      animation-play-state: running;
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 35deg,
+        rgba(255, 255, 255, 0.16) 0deg,
+        rgba(255, 255, 255, 0.0) 38deg,
+        rgba(255, 255, 255, 0.0) 145deg,
+        rgba(255, 255, 255, 0.14) 180deg,
+        rgba(255, 255, 255, 0.0) 220deg,
+        rgba(255, 255, 255, 0.0) 325deg,
+        rgba(255, 255, 255, 0.16) 360deg
+      );
+      pointer-events: none;
+    }
+
+    .vinyl-label {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 74px;
+      height: 74px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background-color: #d8ccb0;
+      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.18), 0 0 0 2px #0b0b0d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 6px;
+      overflow: hidden;
+    }
+
+    .vinyl-label-ring {
+      width: 44px;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(23, 24, 28, 0.28);
+    }
+
+    .vinyl-spindle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background-color: #f4f4f6;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Unfolding Sleeve (260 x 260) */
+    #active-sleeve {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 4px;
+      box-shadow: 0 28px 46px -14px rgba(18, 19, 26, 0.52);
+      overflow: hidden;
+      opacity: 0;
+      transform-origin: center bottom;
+      cursor: pointer;
+      z-index: 4;
+      background: #17181c;
+    }
+
+    #active-sleeve.interactive {
+      pointer-events: auto;
+    }
+
+    #active-sleeve-art {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #active-sleeve-art img,
+    #active-sleeve-art canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Tonearm to the right of the disc */
+    #tonearm {
+      position: absolute;
+      width: 44px;
+      height: 150px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease-main);
+      z-index: 6;
+    }
+
+    #tonearm.visible {
+      opacity: 1;
+    }
+
+    .tonearm-pivot {
+      position: absolute;
+      left: 13px;
+      top: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ink);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .tonearm-pivot::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: #e9e9ec;
+    }
+
+    .tonearm-arm {
+      position: absolute;
+      left: 22px;
+      top: 9px;
+      width: 2px;
+      height: 112px;
+      background: var(--ink);
+      transform-origin: top center;
+      transform: rotate(-8deg);
+      transition: transform 0.9s var(--ease-main);
+    }
+
+    #tonearm.playing .tonearm-arm {
+      transform: rotate(27deg);
+    }
+
+    .tonearm-headshell {
+      position: absolute;
+      left: -3px;
+      bottom: -14px;
+      width: 8px;
+      height: 17px;
+      background: var(--ink);
+      border-radius: 1.5px;
+      transform-origin: top center;
+      transform: rotate(22deg);
+    }
+
+    /* Title Block (bottom-left of wall above spines) */
+    #record-meta {
+      position: absolute;
+      left: 28px;
+      bottom: 18px;
+      max-width: 65%;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.5s var(--ease-main), transform 0.5s var(--ease-main);
+      pointer-events: none;
+    }
+
+    #record-meta.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .meta-artist {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .meta-title {
+      font-family: var(--font-ui);
+      font-size: 44px;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .meta-details {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+    }
+
+    /* Frosted Player Card (bottom-right, 236px wide) */
+    #player-card {
+      position: absolute;
+      right: 28px;
+      bottom: 18px;
+      width: 236px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 12px 28px -10px rgba(23, 24, 28, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.5s var(--ease-main), transform 0.5s var(--ease-main);
+      pointer-events: none;
+    }
+
+    #player-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .player-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #17181c;
+    }
+
+    .player-thumb img,
+    .player-thumb canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .player-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .player-line1 {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-line2 {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Four-bar equaliser */
+    .equaliser {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    .eq-bar {
+      width: 2px;
+      height: 3px;
+      background-color: var(--ink);
+      border-radius: 1px;
+      transition: height 0.2s ease;
+    }
+
+    #player-card.playing .eq-bar {
+      animation: eqBounce 0.65s ease-in-out infinite alternate;
+    }
+
+    #player-card.playing .eq-bar:nth-child(1) { animation-duration: 0.52s; animation-delay: 0.0s; }
+    #player-card.playing .eq-bar:nth-child(2) { animation-duration: 0.68s; animation-delay: 0.15s; }
+    #player-card.playing .eq-bar:nth-child(3) { animation-duration: 0.46s; animation-delay: 0.28s; }
+    #player-card.playing .eq-bar:nth-child(4) { animation-duration: 0.61s; animation-delay: 0.08s; }
+
+    @keyframes eqBounce {
+      0% { height: 3px; }
+      100% { height: 12px; }
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      transition: background-color 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      background-color: rgba(23, 24, 28, 0.08);
+    }
+
+    .ctrl-btn svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+    }
+
+    /* ==========================================================================
+       2. RESPONSIVE COMPACT MODE (< 700 CANVAS PX OF VISIBLE WALL)
+       ========================================================================== */
+    #wall-ui.compact .weather-block,
+    #wall-ui.compact .bell-divider-wrap {
+      display: none;
+    }
+
+    #wall-ui.compact #record-meta {
+      max-width: 58%;
+    }
+
+    #wall-ui.compact .meta-title {
+      font-size: 27px;
+    }
+
+    #wall-ui.compact #player-card {
+      width: auto;
+      padding: 6px 8px;
+    }
+
+    #wall-ui.compact .player-thumb,
+    #wall-ui.compact .player-info,
+    #wall-ui.compact .equaliser {
+      display: none;
+    }
+
+    /* ==========================================================================
+       5. THE VINYL SHELF (44 SPINES AT y ≈ 669, x 420..1226)
+       ========================================================================== */
+    #shelf-container {
+      position: absolute;
+      left: 420px;
+      top: 540px; /* Container height 130px -> foot at y = 670 */
+      width: 806px;
+      height: 130px;
+      z-index: 18;
+    }
+
+    .shelf-shadow {
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      bottom: -3px;
+      height: 8px;
+      background: rgba(15, 16, 22, 0.36);
+      filter: blur(4px);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    #spines-row {
+      position: absolute;
+      left: 0;
+      bottom: 1px;
+      display: flex;
+      align-items: flex-end;
+      gap: 0.9px;
+      height: 128px;
+    }
+
+    .spine-btn {
+      position: relative;
+      width: 17.4px;
+      flex-shrink: 0;
+      border-radius: 2px 2px 0 0;
+      transform-origin: bottom center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0 5px;
+      box-shadow:
+        inset 1.5px 0 0 rgba(255, 255, 255, 0.24),
+        inset -2px 0 2px rgba(0, 0, 0, 0.22),
+        0 1px 2px rgba(0, 0, 0, 0.16);
+      transition: transform 0.28s var(--ease-main), filter 0.28s var(--ease-main);
+    }
+
+    .spine-btn:hover,
+    .spine-btn:focus-visible {
+      transform: translateY(-12px) rotate(var(--lean, 0deg)) !important;
+      z-index: 10;
+    }
+
+    .spine-btn.pulled {
+      transform: translateY(-34px) rotate(var(--lean, 0deg)) !important;
+      filter: brightness(0.84);
+      z-index: 8;
+    }
+
+    .spine-text-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 2px 0;
+    }
+
+    .spine-label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-height: 82px;
+      line-height: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .spine-title {
+      font-family: var(--font-ui);
+      font-size: 6.6px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .spine-artist {
+      font-family: var(--font-mono);
+      font-size: 5.2px;
+      font-weight: 400;
+      opacity: 0.75;
+    }
+
+    /* Record glyph at foot of spine */
+    .spine-glyph {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      display: grid;
+      place-items: center;
+      opacity: 0.72;
+      flex-shrink: 0;
+    }
+
+    .spine-glyph::after {
+      content: "";
+      width: 1.8px;
+      height: 1.8px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    /* Spine Tooltip */
+    #spine-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background-color: var(--ink);
+      color: #ffffff;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      line-height: 1.25;
+      white-space: nowrap;
+      transform: translate(-50%, -100%);
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 50;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
+    }
+
+    #spine-tooltip.visible {
+      opacity: 1;
+    }
+
+    .tooltip-title {
+      font-weight: 600;
+    }
+
+    .tooltip-artist {
+      opacity: 0.6;
+      font-weight: 400;
+    }
+
+    /* ==========================================================================
+       8. REDUCED MOTION PREFERENCE
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="canvas">
+      <!-- Living room background photograph -->
+      <img
+        id="room-bg"
+        src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_090202_4d0fafbd-23da-4c57-9c79-70ab572912b6.png&w=2400&q=88"
+        alt="Minimalist white living room with vinyl shelf"
+      />
+
+      <!-- Projected Smart-Home Wall Interface -->
+      <main id="wall-ui" aria-label="Heman Sound music wall">
+        <!-- Top Header -->
+        <header class="wall-header">
+          <div class="profile-box">
+            <img
+              class="profile-avatar"
+              src="images/heman-avatar.jpg"
+              alt="Heman Sound"
+              onerror="this.style.background='#f59e0b'"
+            />
+            <div class="profile-meta">
+              <div class="profile-name">Heman Sound</div>
+              <a href="discography.html" class="profile-logout">← Discography</a>
+            </div>
+          </div>
+
+          <div class="header-status">
+            <!-- Weather -->
+            <div class="weather-block">
+              <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="9.5" cy="9.5" r="3.5" />
+                <path d="M9.5 3.5v1.2M9.5 14.3v1.2M3.5 9.5h1.2M14.3 9.5h1.2M5.3 5.3l.9.9M12.8 12.8l.9.9M13.7 5.3l-.9.9M6.2 12.8l-.9.9" />
+                <path d="M10.5 18.5h7a3.5 3.5 0 0 0 .4-6.98 4.5 4.5 0 0 0-8.65-1.15A3.2 3.2 0 0 0 10.5 18.5Z" fill="rgba(255,255,255,0.65)" />
+              </svg>
+              <div class="weather-text">
+                <div class="weather-temp">18°C</div>
+                <div class="weather-desc">Addis Ababa</div>
+              </div>
+            </div>
+
+            <!-- Live 24h Clock -->
+            <div class="clock-block" aria-live="off">
+              <div id="clock-time" class="clock-time">16:28</div>
+              <div id="clock-date" class="clock-date">Monday 30 November</div>
+            </div>
+
+            <!-- Bell -->
+            <div class="bell-divider-wrap">
+              <div class="vertical-rule"></div>
+              <button type="button" class="bell-btn" aria-label="Notifications">
+                <svg class="bell-icon" viewBox="0 0 24 24">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Centered Wall / Shelf Mode Toggle -->
+        <div class="view-toggle" role="tablist" aria-label="View mode">
+          <button type="button" id="btn-mode-wall" class="toggle-btn active" role="tab" aria-selected="true">Wall</button>
+          <button type="button" id="btn-mode-shelf" class="toggle-btn" role="tab" aria-selected="false">Shelf</button>
+        </div>
+
+        <!-- Wall View: Cover Strip -->
+        <section id="cover-strip" aria-label="Featured releases">
+          <div id="cover-track"></div>
+        </section>
+
+        <!-- Shelf View: Active Record Stage -->
+        <section id="shelf-stage" aria-label="Turntable stage">
+          <!-- Vinyl Disc -->
+          <div id="vinyl-disc" role="button" tabindex="0" aria-label="Play record">
+            <div class="vinyl-rotor">
+              <div class="vinyl-sheen"></div>
+              <div id="vinyl-label" class="vinyl-label">
+                <div class="vinyl-label-ring"></div>
+                <div class="vinyl-label-ring"></div>
+              </div>
+            </div>
+            <div class="vinyl-spindle"></div>
+          </div>
+
+          <!-- Sleeve -->
+          <div id="active-sleeve" role="button" tabindex="0" aria-label="Put the record back">
+            <div id="active-sleeve-art"></div>
+          </div>
+
+          <!-- Tonearm -->
+          <div id="tonearm" aria-hidden="true">
+            <div class="tonearm-pivot"></div>
+            <div class="tonearm-arm">
+              <div class="tonearm-headshell"></div>
+            </div>
+          </div>
+
+          <!-- Bottom-Left Record Metadata -->
+          <div id="record-meta">
+            <div id="meta-artist" class="meta-artist"></div>
+            <div id="meta-title" class="meta-title"></div>
+            <div id="meta-details" class="meta-details"></div>
+          </div>
+
+          <!-- Bottom-Right Frosted Player Card -->
+          <div id="player-card">
+            <div id="player-thumb" class="player-thumb"></div>
+            <div class="player-info">
+              <div id="player-line1" class="player-line1"></div>
+              <div id="player-line2" class="player-line2"></div>
+            </div>
+            <div class="equaliser" aria-hidden="true">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+            <div class="player-controls">
+              <button type="button" id="btn-prev" class="ctrl-btn" aria-label="Previous record">
+                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              </button>
+              <button type="button" id="btn-play" class="ctrl-btn" aria-label="Play record">
+                <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="icon-pause" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              <button type="button" id="btn-next" class="ctrl-btn" aria-label="Next record">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Low Wall Hint -->
+        <div id="wall-hint" class="wall-hint">Pull a record from the shelf</div>
+      </main>
+
+      <!-- Ledge Vinyl Shelf (44 Spines) -->
+      <section id="shelf-container" aria-label="Vinyl record shelf">
+        <div class="shelf-shadow"></div>
+        <div id="spines-row"></div>
+      </section>
+
+      <!-- Floating Tooltip for Spines -->
+      <div id="spine-tooltip" role="tooltip">
+        <div id="tooltip-title" class="tooltip-title"></div>
+        <div id="tooltip-artist" class="tooltip-artist"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ========================================================================
+         DATA: 12 HEMAN SOUND POSTER RELEASES & 32 SHELF EDITIONS
+         Update each `image` path to match your exact filenames inside ./images/
+         ======================================================================== */
+      const ILLUSTRATED_ALBUMS = [
+        {
+          title: "Mendnew Des Yemilegn",
+          artist: "Heman Sound",
+          year: 2026,
+          color: "#f59e0b",
+          grade: "NM",
+          price: 22,
+          track: "Mendnew Des Yemilegn (Live Session)",
+          image: "images/mendnew-des-yemilegn.jpg"
+        },
+        {
+          title: "Bale-Tegneteh",
+          artist: "Heman Sound",
+          year: 2026,
+          color: "#d8ccb0",
+          grade: "NM",
+          price: 24,
+          track: "Bale-Tegneteh (Live)",
+          image: "images/bale-tegneteh.jpg"
+        },
+        {
+          title: "Noel (Lidet)",
+          artist: "Heman Sound",
+          year: 2026,
+          color: "#2c8c84",
+          grade: "M",
+          price: 25,
+          track: "Noel (Lidet) — Single",
+          image: "images/noel-lidet.jpg"
+        },
+        {
+          title: "Belebe Tselat Lay",
+          artist: "Heman Sound",
+          year: 2026,
+          color: "#e7c2c3",
+          grade: "NM",
+          price: 24,
+          track: "Belebe Tselat Lay (Live Worship)",
+          image: "images/belebe-tselat-lay.jpg"
+        },
+        {
+          title: "Keber Beye",
+          artist: "Heman Sound",
+          year: 2026,
+          color: "#ee4f4d",
+          grade: "VG+",
+          price: 21,
+          track: "Keber Beye — Single",
+          image: "images/keber-beye.jpg"
+        },
+        {
+          title: "Abejehu",
+          artist: "Heman Sound",
+          year: 2026,
+          color: "#18181a",
+          grade: "NM",
+          price: 26,
+          track: "Abejehu (Studio Collective)",
+          image: "images/abejehu.jpg"
+        },
+        {
+          title: "Addis Live Sessions",
+          artist: "Heman Sound",
+          year: 2026,
+          color: "#d65f2a",
+          grade: "VG+",
+          price: 23,
+          track: "Multitrack Worship Vol. 1",
+          image: "images/poster-addis-sessions.jpg"
+        },
+        {
+          title: "Acoustic Worship Night",
+          artist: "Heman Sound",
+          year: 2026,
+          color: "#222a6c",
+          grade: "M",
+          price: 25,
+          track: "Evening Devotion",
+          image: "images/poster-acoustic-night.jpg"
+        },
+        {
+          title: "Analog Studio Gear",
+          artist: "Heman Sound",
+          year: 2026,
+          color: "#d61f5b",
+          grade: "NM",
+          price: 22,
+          track: "Tape & Console Study",
+          image: "images/poster-analog-studio.jpg"
+        },
+        {
+          title: "Heart of Worship",
+          artist: "Heman Sound",
+          year: 2026,
+          color: "#b6995c",
+          grade: "VG+",
+          price: 20,
+          track: "Arrangement Notes",
+          image: "images/poster-heart-worship.jpg"
+        },
+        {
+          title: "Ministry Showcase",
+          artist: "Heman Sound",
+          year: 2026,
+          color: "#c5141d",
+          grade: "NM",
+          price: 24,
+          track: "Collective Anthem",
+          image: "images/poster-ministry-showcase.jpg"
+        },
+        {
+          title: "Jesus Saves Tape",
+          artist: "Heman Sound",
+          year: 2026,
+          color: "#0d0d0f",
+          grade: "M",
+          price: 28,
+          track: "Opening Testimony",
+          image: "images/poster-jesus-saves.jpg"
+        }
+      ];
+
+      const PLAIN_RAW = [
+        ["Addis Sessions", "Heman Sound", "#3d6b8e"],
+        ["Morning Altar", "Heman Sound", "#8a9a5b"],
+        ["Amber Chorus", "Heman Sound", "#e08a2e"],
+        ["Bole Studio", "Heman Sound", "#5c4a3d"],
+        ["Deep Grace", "Heman Sound", "#1f4e5f"],
+        ["Golden Hour Live", "Heman Sound", "#d9a441"],
+        ["Evening Psalm", "Heman Sound", "#b23a48"],
+        ["Room Tone", "Heman Sound", "#6c757d"],
+        ["Velvet Vox", "Heman Sound", "#6a3d9a"],
+        ["Highland Choir", "Heman Sound", "#3a5a40"],
+        ["Living Water", "Heman Sound", "#7fb7be"],
+        ["Studio Notes", "Heman Sound", "#e9e2d0"],
+        ["First Light", "Heman Sound", "#c1440e"],
+        ["Second Verse", "Heman Sound", "#f0a6ca"],
+        ["Night Vigil", "Heman Sound", "#14213d"],
+        ["Green Room Take", "Heman Sound", "#2a9d8f"],
+        ["Warm Preamp", "Heman Sound", "#9c6644"],
+        ["Quiet Sanctuary", "Heman Sound", "#577590"],
+        ["Sunset Worship", "Heman Sound", "#f3722c"],
+        ["Open Doors", "Heman Sound", "#a7c957"],
+        ["Covenant Song", "Heman Sound", "#4a4e69"],
+        ["Crimson Praise", "Heman Sound", "#e63946"],
+        ["Slow Selah", "Heman Sound", "#cdb4db"],
+        ["Bright Morning", "Heman Sound", "#ffb703"],
+        ["Steady Anchor", "Heman Sound", "#264653"],
+        ["Mercy Drops", "Heman Sound", "#ff8fab"],
+        ["The Way Home", "Heman Sound", "#606c38"],
+        ["Midnight Prayer", "Heman Sound", "#22223b"],
+        ["Cedar Room", "Heman Sound", "#bc6c25"],
+        ["Overflow", "Heman Sound", "#48cae4"],
+        ["Homecoming Live", "Heman Sound", "#7f5539"],
+        ["Unshaken", "Heman Sound", "#e5e5e5"]
+      ];
+
+      const GRADES = ["VG+", "NM", "VG", "M"];
+
+      const PLAIN_ALBUMS = PLAIN_RAW.map(([title, artist, color], idx) => {
+        const year = 2023 + (idx % 4);
+        const grade = GRADES[idx % GRADES.length];
+        const price = 15 + ((idx * 3) % 18);
+        const motif = idx % 5;
+        return {
+          title,
+          artist,
+          year,
+          color,
+          grade,
+          price,
+          track: `${title} (Session Take)`,
+          motif,
+          isPlain: true
+        };
+      });
+
+      /* ========================================================================
+         COLOR & LUMINANCE HELPERS
+         ======================================================================== */
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        const num = parseInt(clean, 16);
+        return {
+          r: (num >> 16) & 255,
+          g: (num >> 8) & 255,
+          b: num & 255
+        };
+      }
+
+      function isLightColor(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return lum > 0.54;
+      }
+
+      function adjustHex(hex, amount) {
+        const { r, g, b } = hexToRgb(hex);
+        const clamp = (v) => Math.max(0, Math.min(255, Math.round(v + amount)));
+        return `rgb(${clamp(r)}, ${clamp(g)}, ${clamp(b)})`;
+      }
+
+      /* ========================================================================
+         GENERATE PROCEDURAL SLEEVE CANVAS FOR PLAIN ALBUMS
+         ======================================================================== */
+      function createPlainCoverCanvas(album, size = 520) {
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+
+        const light = isLightColor(album.color);
+        const fg = light ? "#17181c" : "#f6f3ec";
+        const motifColor = light ? adjustHex(album.color, -26) : adjustHex(album.color, 28);
+
+        // Background
+        ctx.fillStyle = album.color;
+        ctx.fillRect(0, 0, size, size);
+
+        // Motif (centered area)
+        ctx.save();
+        ctx.strokeStyle = motifColor;
+        ctx.fillStyle = motifColor;
+        const cx = size * 0.5;
+        const cy = size * 0.52;
+
+        if (album.motif === 0) {
+          ctx.lineWidth = size * 0.018;
+          for (let i = 1; i <= 5; i++) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, size * 0.055 * i, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        } else if (album.motif === 1) {
+          ctx.beginPath();
+          ctx.rect(size * 0.16, size * 0.24, size * 0.68, size * 0.52);
+          ctx.clip();
+          ctx.lineWidth = size * 0.024;
+          for (let d = -size; d < size * 2; d += size * 0.075) {
+            ctx.beginPath();
+            ctx.moveTo(d, size * 0.2);
+            ctx.lineTo(d + size * 0.55, size * 0.8);
+            ctx.stroke();
+          }
+        } else if (album.motif === 2) {
+          ctx.beginPath();
+          ctx.arc(cx, cy - size * 0.02, size * 0.15, Math.PI, 0);
+          ctx.fill();
+          ctx.fillRect(size * 0.14, cy + size * 0.01, size * 0.72, size * 0.032);
+          ctx.fillRect(size * 0.22, cy + size * 0.065, size * 0.56, size * 0.016);
+        } else if (album.motif === 3) {
+          const cols = 6;
+          const rows = 4;
+          const startX = size * 0.22;
+          const startY = size * 0.32;
+          const stepX = (size * 0.56) / (cols - 1);
+          const stepY = (size * 0.36) / (rows - 1);
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const dist = Math.hypot(c - (cols - 1) / 2, r - (rows - 1) / 2);
+              const rad = Math.max(size * 0.008, size * (0.028 - dist * 0.005));
+              ctx.beginPath();
+              ctx.arc(startX + c * stepX, startY + r * stepY, rad, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else {
+          const bars = 13;
+          const totalW = size * 0.66;
+          const barW = totalW / (bars * 1.8);
+          const startX = (size - totalW) / 2;
+          for (let i = 0; i < bars; i++) {
+            const h = size * (0.08 + 0.24 * Math.abs(Math.sin((i + 1) * 0.85)));
+            const x = startX + i * barW * 1.8;
+            const y = cy - h / 2;
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, h, barW / 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // Typography
+        const pad = size * 0.075;
+        ctx.fillStyle = fg;
+
+        ctx.font = `800 ${Math.round(size * 0.044)}px "Manrope", sans-serif`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(album.artist.toUpperCase(), pad, pad, size * 0.65);
+
+        ctx.font = `500 ${Math.round(size * 0.038)}px "JetBrains Mono", monospace`;
+        ctx.textAlign = "right";
+        ctx.fillText(String(album.year), size - pad, pad + size * 0.004);
+
+        ctx.font = `800 ${Math.round(size * 0.062)}px "Manrope", sans-serif`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(album.title, pad, size - pad, size - pad * 2);
+
+        return canvas;
+      }
+
+      function renderCoverInto(container, album, size = 520) {
+        container.innerHTML = "";
+        if (album.isPlain) {
+          const canvas = createPlainCoverCanvas(album, size);
+          container.appendChild(canvas);
+        } else {
+          const img = document.createElement("img");
+          img.src = album.image;
+          img.alt = `${album.title} by ${album.artist}`;
+          img.onerror = () => {
+            container.innerHTML = "";
+            container.appendChild(createPlainCoverCanvas({ ...album, isPlain: true, motif: 0 }, size));
+          };
+          container.appendChild(img);
+        }
+      }
+
+      /* ========================================================================
+         BUILD 44-ALBUM SHELF ORDER
+         ======================================================================== */
+      const SHELF_ALBUMS = [];
+      let plainCursor = 0;
+
+      ILLUSTRATED_ALBUMS.forEach((illAlbum, i) => {
+        SHELF_ALBUMS.push({ ...illAlbum, illustratedIndex: i });
+        const plainCount = (i + 1) % 3 === 0 ? 2 : 3;
+        for (let k = 0; k < plainCount; k++) {
+          if (plainCursor < PLAIN_ALBUMS.length) {
+            SHELF_ALBUMS.push({ ...PLAIN_ALBUMS[plainCursor], illustratedIndex: -1 });
+            plainCursor++;
+          }
+        }
+      });
+
+      /* ========================================================================
+         WEB AUDIO SYNTHESIS ENGINE (CRACKLE + TRIANGLE PAD + SINE ARPEGGIO)
+         ======================================================================== */
+      class VinylSynthEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.crackleNode = null;
+          this.padOscs = [];
+          this.arpTimer = null;
+          this.isPlaying = false;
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+        }
+
+        start(shelfIndex) {
+          this.stop(true);
+          this.ensureContext();
+
+          const now = this.ctx.currentTime;
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.0001, now);
+          this.masterGain.gain.exponentialRampToValueAtTime(0.24, now + 1.2);
+          this.masterGain.connect(this.ctx.destination);
+
+          const bufferSize = this.ctx.sampleRate * 3;
+          const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            const r = Math.random();
+            if (r > 0.9986) {
+              data[i] = (Math.random() * 2 - 1) * 0.55;
+            } else {
+              data[i] = (Math.random() * 2 - 1) * 0.008;
+            }
+          }
+
+          const noiseSource = this.ctx.createBufferSource();
+          noiseSource.buffer = noiseBuffer;
+          noiseSource.loop = true;
+
+          const bandpass = this.ctx.createBiquadFilter();
+          bandpass.type = "bandpass";
+          bandpass.frequency.value = 1900;
+          bandpass.Q.value = 0.9;
+
+          const crackleGain = this.ctx.createGain();
+          crackleGain.gain.value = 0.28;
+
+          noiseSource.connect(bandpass);
+          bandpass.connect(crackleGain);
+          crackleGain.connect(this.masterGain);
+          noiseSource.start(now);
+          this.crackleNode = noiseSource;
+
+          const roots = [130.81, 146.83, 164.81, 174.61, 196.0, 220.0, 246.94];
+          const root = roots[shelfIndex % roots.length];
+          const sixNoteRatios = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2];
+
+          const padGain = this.ctx.createGain();
+          padGain.gain.value = 0.14;
+          const padFilter = this.ctx.createBiquadFilter();
+          padFilter.type = "lowpass";
+          padFilter.frequency.value = 640;
+          padGain.connect(padFilter);
+          padFilter.connect(this.masterGain);
+
+          const triadIndices = [0, 2, 3];
+          this.padOscs = triadIndices.map((idx, i) => {
+            const osc = this.ctx.createOscillator();
+            osc.type = "triangle";
+            osc.frequency.value = root * sixNoteRatios[idx];
+            osc.detune.value = (i - 1) * 4;
+            osc.connect(padGain);
+            osc.start(now);
+            return osc;
+          });
+
+          const stepOrder = [0, 1, 2, 3, 4, 5].map((_, i) => (i * (1 + (shelfIndex % 4)) + shelfIndex) % 6);
+          const stepMs = 340 + (shelfIndex % 7) * 45;
+          let step = 0;
+
+          const triggerPluck = () => {
+            if (!this.isPlaying || !this.ctx || !this.masterGain) return;
+            const t = this.ctx.currentTime;
+            const noteIdx = stepOrder[step % stepOrder.length];
+            const octaveMult = step % 5 === 4 ? 2 : 1;
+            const freq = root * 2 * sixNoteRatios[noteIdx] * octaveMult;
+
+            const osc = this.ctx.createOscillator();
+            const env = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, t);
+
+            env.gain.setValueAtTime(0.0001, t);
+            env.gain.linearRampToValueAtTime(0.22, t + 0.025);
+            env.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+
+            osc.connect(env);
+            env.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.9);
+            step++;
+          };
+
+          this.isPlaying = true;
+          triggerPluck();
+          this.arpTimer = window.setInterval(triggerPluck, stepMs);
+        }
+
+        stop(immediate = false) {
+          this.isPlaying = false;
+          if (this.arpTimer) {
+            clearInterval(this.arpTimer);
+            this.arpTimer = null;
+          }
+          if (!this.ctx || !this.masterGain) return;
+
+          const now = this.ctx.currentTime;
+          const oldGain = this.masterGain;
+          const oldCrackle = this.crackleNode;
+          const oldOscs = this.padOscs;
+
+          this.masterGain = null;
+          this.crackleNode = null;
+          this.padOscs = [];
+
+          const fadeOut = immediate ? 0.03 : 0.25;
+          try {
+            oldGain.gain.cancelScheduledValues(now);
+            oldGain.gain.setValueAtTime(Math.max(0.0001, oldGain.gain.value), now);
+            oldGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeOut);
+          } catch (_) {}
+
+          window.setTimeout(() => {
+            try {
+              if (oldCrackle) oldCrackle.stop();
+              oldOscs.forEach((o) => o.stop());
+              oldGain.disconnect();
+            } catch (_) {}
+          }, fadeOut * 1000 + 40);
+        }
+      }
+
+      const synth = new VinylSynthEngine();
+
+      /* ========================================================================
+         DOM REFERENCES & APPLICATION STATE
+         ======================================================================== */
+      const canvasEl = document.getElementById("canvas");
+      const wallUiEl = document.getElementById("wall-ui");
+      const btnModeWall = document.getElementById("btn-mode-wall");
+      const btnModeShelf = document.getElementById("btn-mode-shelf");
+      const wallHintEl = document.getElementById("wall-hint");
+
+      const coverStripEl = document.getElementById("cover-strip");
+      const coverTrackEl = document.getElementById("cover-track");
+
+      const vinylDiscEl = document.getElementById("vinyl-disc");
+      const vinylLabelEl = document.getElementById("vinyl-label");
+      const activeSleeveEl = document.getElementById("active-sleeve");
+      const activeSleeveArtEl = document.getElementById("active-sleeve-art");
+      const tonearmEl = document.getElementById("tonearm");
+      const recordMetaEl = document.getElementById("record-meta");
+      const metaArtistEl = document.getElementById("meta-artist");
+      const metaTitleEl = document.getElementById("meta-title");
+      const metaDetailsEl = document.getElementById("meta-details");
+
+      const playerCardEl = document.getElementById("player-card");
+      const playerThumbEl = document.getElementById("player-thumb");
+      const playerLine1El = document.getElementById("player-line1");
+      const playerLine2El = document.getElementById("player-line2");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnPlay = document.getElementById("btn-play");
+      const iconPlay = document.getElementById("icon-play");
+      const iconPause = document.getElementById("icon-pause");
+      const btnNext = document.getElementById("btn-next");
+
+      const shelfContainerEl = document.getElementById("shelf-container");
+      const spinesRowEl = document.getElementById("spines-row");
+      const spineTooltipEl = document.getElementById("spine-tooltip");
+      const tooltipTitleEl = document.getElementById("tooltip-title");
+      const tooltipArtistEl = document.getElementById("tooltip-artist");
+
+      const state = {
+        focusedCoverIdx: 5,
+        pulledShelfIdx: null,
+        isPlaying: false,
+        visibleWallRect: { left: 248, top: 70, width: 1009, height: 562 },
+        visibleSpineCount: 44,
+        sleeveAnim: null,
+        putBackTimer: null
+      };
+
+      const prefersReducedMotion = () =>
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ========================================================================
+         LIVE 24H CLOCK (REFRESHED EVERY 15S)
+         ======================================================================== */
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        document.getElementById("clock-time").textContent = `${hh}:${mm}`;
+
+        const weekday = now.toLocaleDateString("en-GB", { weekday: "long" });
+        const day = now.getDate();
+        const month = now.toLocaleDateString("en-GB", { month: "long" });
+        document.getElementById("clock-date").textContent = `${weekday} ${day} ${month}`;
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      /* ========================================================================
+         RESPONSIVE COORDINATE SYSTEM & VIEWPORT SCALING
+         ======================================================================== */
+      function updateLayout() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const scale = Math.max(vw / 1600, vh / 893);
+
+        canvasEl.style.transform = `translate(-50%, -50%) scale(${scale})`;
+
+        const visLeft = 800 - vw / (2 * scale);
+        const visRight = 800 + vw / (2 * scale);
+        const visTop = 446.5 - vh / (2 * scale);
+        const visBottom = 446.5 + vh / (2 * scale);
+
+        const wLeft = Math.max(240, visLeft) + 8;
+        const wRight = Math.min(1265, visRight) - 8;
+        const wTop = Math.max(62, visTop) + 8;
+        const wBottom = Math.min(640, visBottom) - 8;
+
+        const wWidth = Math.max(280, wRight - wLeft);
+        const wHeight = Math.max(260, wBottom - wTop);
+
+        state.visibleWallRect = { left: wLeft, top: wTop, width: wWidth, height: wHeight };
+
+        wallUiEl.style.left = `${wLeft}px`;
+        wallUiEl.style.top = `${wTop}px`;
+        wallUiEl.style.width = `${wWidth}px`;
+        wallUiEl.style.height = `${wHeight}px`;
+
+        if (wWidth < 700) {
+          wallUiEl.classList.add("compact");
+        } else {
+          wallUiEl.classList.remove("compact");
+        }
+
+        const ledgeStart = Math.max(420, visLeft + 8);
+        const ledgeEnd = Math.min(1226, visRight - 8);
+        const availLedgeWidth = Math.max(18.3, ledgeEnd - ledgeStart);
+        const maxSpines = Math.min(44, Math.max(1, Math.floor((availLedgeWidth + 0.9) / 18.3)));
+        state.visibleSpineCount = maxSpines;
+
+        const usedWidth = maxSpines * 18.3 - 0.9;
+        const shelfLeft = Math.max(420, Math.min(1226 - usedWidth, ledgeStart + (availLedgeWidth - usedWidth) / 2));
+        shelfContainerEl.style.left = `${shelfLeft}px`;
+        shelfContainerEl.style.width = `${usedWidth}px`;
+
+        const spineButtons = spinesRowEl.children;
+        for (let i = 0; i < spineButtons.length; i++) {
+          spineButtons[i].style.display = i < maxSpines ? "flex" : "none";
+        }
+
+        positionCarousel();
+        positionPulledElements();
+      }
+
+      /* ========================================================================
+         WALL VIEW: 12-COVER HORIZONTAL CAROUSEL
+         ======================================================================== */
+      const coverItemEls = [];
+
+      function initCarousel() {
+        ILLUSTRATED_ALBUMS.forEach((album, idx) => {
+          const item = document.createElement("div");
+          item.className = "cover-item";
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.setAttribute("aria-label", `${album.title} by ${album.artist}`);
+
+          const img = document.createElement("img");
+          img.src = album.image;
+          img.alt = `${album.title} cover`;
+          img.draggable = false;
+          img.onerror = () => {
+            const fallback = createPlainCoverCanvas({ ...album, isPlain: true, motif: idx % 5 }, 240);
+            img.replaceWith(fallback);
+          };
+          item.appendChild(img);
+
+          const caption = document.createElement("div");
+          caption.className = "cover-caption";
+          caption.innerHTML = `
+            <div class="caption-artist">${album.artist}</div>
+            <div class="caption-album">${album.title}</div>
+            <div class="caption-year">${album.year}</div>
+          `;
+          item.appendChild(caption);
+
+          item.addEventListener("click", () => {
+            if (dragMoved) return;
+            if (state.focusedCoverIdx === idx) {
+              const shelfIdx = SHELF_ALBUMS.findIndex((a) => a.illustratedIndex === idx);
+              if (shelfIdx !== -1) pullRecord(shelfIdx);
+            } else {
+              setFocusedCover(idx);
+            }
+          });
+
+          item.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (state.focusedCoverIdx === idx) {
+                const shelfIdx = SHELF_ALBUMS.findIndex((a) => a.illustratedIndex === idx);
+                if (shelfIdx !== -1) pullRecord(shelfIdx);
+              } else {
+                setFocusedCover(idx);
+              }
+            }
+          });
+
+          coverTrackEl.appendChild(item);
+          coverItemEls.push(item);
+        });
+
+        setFocusedCover(state.focusedCoverIdx, true);
+      }
+
+      function setFocusedCover(idx, instant = false) {
+        const clamped = Math.max(0, Math.min(ILLUSTRATED_ALBUMS.length - 1, idx));
+        state.focusedCoverIdx = clamped;
+
+        coverItemEls.forEach((el, i) => {
+          el.classList.toggle("focused", i === clamped);
+        });
+
+        positionCarousel(instant);
+      }
+
+      function positionCarousel(instant = false) {
+        if (instant) {
+          coverTrackEl.style.transition = "none";
+        }
+        const centerOffsetInTrack = state.focusedCoverIdx * 129 + 22 + 60;
+        const wallCenter = state.visibleWallRect.width / 2;
+        const tx = wallCenter - centerOffsetInTrack;
+        coverTrackEl.style.transform = `translateX(${tx}px)`;
+
+        if (instant) {
+          coverTrackEl.getBoundingClientRect();
+          coverTrackEl.style.transition = "";
+        }
+      }
+
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartFocus = 0;
+      let dragMoved = false;
+
+      coverStripEl.addEventListener("pointerdown", (e) => {
+        if (state.pulledShelfIdx !== null) return;
+        isDragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        dragStartFocus = state.focusedCoverIdx;
+        coverStripEl.classList.add("dragging");
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const scale = Math.max(window.innerWidth / 1600, window.innerHeight / 893);
+        const dxCanvas = (e.clientX - dragStartX) / scale;
+        if (Math.abs(dxCanvas) > 5) dragMoved = true;
+
+        const stepDelta = Math.round(-dxCanvas / 129);
+        const nextIdx = Math.max(0, Math.min(ILLUSTRATED_ALBUMS.length - 1, dragStartFocus + stepDelta));
+        if (nextIdx !== state.focusedCoverIdx) {
+          setFocusedCover(nextIdx);
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!isDragging) return;
+        isDragging = false;
+        coverStripEl.classList.remove("dragging");
+        window.setTimeout(() => {
+          dragMoved = false;
+        }, 40);
+      });
+
+      let wheelLock = false;
+      coverStripEl.addEventListener(
+        "wheel",
+        (e) => {
+          if (state.pulledShelfIdx !== null) return;
+          e.preventDefault();
+          if (wheelLock) return;
+          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          if (Math.abs(delta) < 8) return;
+          wheelLock = true;
+          setFocusedCover(state.focusedCoverIdx + (delta > 0 ? 1 : -1));
+          window.setTimeout(() => {
+            wheelLock = false;
+          }, 320);
+        },
+        { passive: false }
+      );
+
+      /* ========================================================================
+         SHELF: 44 SPINES ON THE LEDGE
+         ======================================================================== */
+      const spineEls = [];
+
+      function initShelf() {
+        SHELF_ALBUMS.forEach((album, idx) => {
+          const height = 101 + ((idx * 7 + 3) % 11);
+          const leanRaw = (((idx * 13 + 5) % 17) - 8) / 8;
+          const leanDeg = (leanRaw * 0.85).toFixed(2);
+          const textColor = isLightColor(album.color) ? "#17181c" : "#f6f3ec";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "spine-btn";
+          btn.style.height = `${height}px`;
+          btn.style.backgroundColor = album.color;
+          btn.style.color = textColor;
+          btn.style.setProperty("--lean", `${leanDeg}deg`);
+          btn.style.transform = `rotate(${leanDeg}deg)`;
+          btn.setAttribute("aria-label", `${album.title} by ${album.artist}`);
+
+          btn.innerHTML = `
+            <div class="spine-text-wrap">
+              <div class="spine-label">
+                <span class="spine-title">${album.title}</span>
+                <span class="spine-artist">${album.artist}</span>
+              </div>
+            </div>
+            <span class="spine-glyph" aria-hidden="true"></span>
+          `;
+
+          btn.addEventListener("mouseenter", () => showSpineTooltip(btn, album));
+          btn.addEventListener("focus", () => showSpineTooltip(btn, album));
+          btn.addEventListener("mouseleave", hideSpineTooltip);
+          btn.addEventListener("blur", hideSpineTooltip);
+
+          btn.addEventListener("click", () => {
+            hideSpineTooltip();
+            if (state.pulledShelfIdx === idx) {
+              putRecordBack();
+            } else {
+              pullRecord(idx);
+            }
+          });
+
+          spinesRowEl.appendChild(btn);
+          spineEls.push({ el: btn, height, leanDeg });
+        });
+      }
+
+      function showSpineTooltip(spineBtn, album) {
+        const shelfLeft = parseFloat(shelfContainerEl.style.left) || 420;
+        const spineOffsetLeft = spineBtn.offsetLeft;
+        const spineTopInCanvas = 540 + (128 - spineBtn.offsetHeight) - 16;
+
+        tooltipTitleEl.textContent = album.title;
+        tooltipArtistEl.textContent = album.artist;
+        spineTooltipEl.style.left = `${shelfLeft + spineOffsetLeft + 8.7}px`;
+        spineTooltipEl.style.top = `${spineTopInCanvas}px`;
+        spineTooltipEl.classList.add("visible");
+      }
+
+      function hideSpineTooltip() {
+        spineTooltipEl.classList.remove("visible");
+      }
+
+      /* ========================================================================
+         PULLING & RETURNING RECORDS (ANIMATION CHOREOGRAPHY)
+         ======================================================================== */
+      function getTargetSleeveRect() {
+        const wallW = state.visibleWallRect.width;
+        const left = wallW / 2 - 30 - 130;
+        const top = 143;
+        return { left, top, width: 260, height: 260 };
+      }
+
+      function positionPulledElements() {
+        const target = getTargetSleeveRect();
+        vinylDiscEl.style.left = `${target.left + 12}px`;
+        vinylDiscEl.style.top = `${target.top + 12}px`;
+
+        tonearmEl.style.left = `${target.left + 12 + 128 + 236 + 10}px`;
+        tonearmEl.style.top = `${target.top + 38}px`;
+
+        if (state.pulledShelfIdx !== null && (!state.sleeveAnim || state.sleeveAnim.playState === "finished")) {
+          activeSleeveEl.style.left = `${target.left}px`;
+          activeSleeveEl.style.top = `${target.top}px`;
+          activeSleeveEl.style.width = `${target.width}px`;
+          activeSleeveEl.style.height = `${target.height}px`;
+        }
+      }
+
+      function getSpineStartRectInWall(shelfIdx) {
+        const spineObj = spineEls[shelfIdx];
+        const shelfLeft = parseFloat(shelfContainerEl.style.left) || 420;
+        const spineXCanvas = shelfLeft + spineObj.el.offsetLeft;
+        const spineYCanvas = 669 - spineObj.height - 34;
+
+        return {
+          left: spineXCanvas - state.visibleWallRect.left,
+          top: spineYCanvas - state.visibleWallRect.top,
+          width: 17.4,
+          height: spineObj.height
+        };
+      }
+
+      function setPlaybackState(playing) {
+        state.isPlaying = playing;
+        vinylDiscEl.classList.toggle("playing", playing);
+        tonearmEl.classList.toggle("playing", playing);
+        playerCardEl.classList.toggle("playing", playing);
+
+        iconPlay.style.display = playing ? "none" : "block";
+        iconPause.style.display = playing ? "block" : "none";
+
+        const label = playing ? "Pause record" : "Play record";
+        vinylDiscEl.setAttribute("aria-label", label);
+        btnPlay.setAttribute("aria-label", label);
+
+        if (playing && state.pulledShelfIdx !== null) {
+          synth.start(state.pulledShelfIdx);
+        } else {
+          synth.stop(false);
+        }
+      }
+
+      function pullRecord(shelfIdx) {
+        if (state.putBackTimer) {
+          clearTimeout(state.putBackTimer);
+          state.putBackTimer = null;
+        }
+        if (state.sleeveAnim) {
+          state.sleeveAnim.cancel();
+          state.sleeveAnim = null;
+        }
+
+        setPlaybackState(false);
+
+        const prevIdx = state.pulledShelfIdx;
+        if (prevIdx !== null && spineEls[prevIdx]) {
+          spineEls[prevIdx].el.classList.remove("pulled");
+        }
+
+        state.pulledShelfIdx = shelfIdx;
+        const album = SHELF_ALBUMS[shelfIdx];
+
+        btnModeWall.classList.remove("active");
+        btnModeWall.setAttribute("aria-selected", "false");
+        btnModeShelf.classList.add("active");
+        btnModeShelf.setAttribute("aria-selected", "true");
+        wallHintEl.classList.add("hidden");
+
+        coverStripEl.classList.add("pulled-away");
+        spineEls[shelfIdx].el.classList.add("pulled");
+
+        renderCoverInto(activeSleeveArtEl, album, 520);
+        renderCoverInto(playerThumbEl, album, 80);
+
+        vinylLabelEl.style.backgroundColor = album.color;
+        vinylLabelEl.style.color = isLightColor(album.color) ? "#17181c" : "#f6f3ec";
+
+        metaArtistEl.textContent = album.artist;
+        metaTitleEl.textContent = album.title;
+        metaDetailsEl.textContent = `${album.grade} · LP · €${album.price} · ${album.year}`;
+
+        playerLine1El.textContent = `${album.title} · ${album.artist}`;
+        playerLine2El.textContent = album.track;
+
+        vinylDiscEl.classList.remove("out");
+        tonearmEl.classList.remove("visible");
+        positionPulledElements();
+
+        const start = getSpineStartRectInWall(shelfIdx);
+        const end = getTargetSleeveRect();
+        const reduced = prefersReducedMotion();
+
+        activeSleeveEl.style.opacity = "1";
+        activeSleeveEl.classList.add("interactive");
+
+        if (reduced) {
+          activeSleeveEl.style.left = `${end.left}px`;
+          activeSleeveEl.style.top = `${end.top}px`;
+          activeSleeveEl.style.width = `${end.width}px`;
+          activeSleeveEl.style.height = `${end.height}px`;
+          activeSleeveEl.style.filter = "brightness(1)";
+          vinylDiscEl.classList.add("out");
+          tonearmEl.classList.add("visible");
+          recordMetaEl.classList.add("visible");
+          playerCardEl.classList.add("visible");
+          return;
+        }
+
+        const midLeft = start.left + (end.left - start.left) * 0.58;
+        const midTop = end.top + 16;
+        const midWidth = 66;
+        const midHeight = 224;
+
+        state.sleeveAnim = activeSleeveEl.animate(
+          [
+            {
+              left: `${start.left}px`,
+              top: `${start.top}px`,
+              width: `${start.width}px`,
+              height: `${start.height}px`,
+              filter: "brightness(0.7)"
+            },
+            {
+              offset: 0.48,
+              left: `${midLeft}px`,
+              top: `${midTop}px`,
+              width: `${midWidth}px`,
+              height: `${midHeight}px`,
+              filter: "brightness(0.88)"
+            },
+            {
+              left: `${end.left}px`,
+              top: `${end.top}px`,
+              width: `${end.width}px`,
+              height: `${end.height}px`,
+              filter: "brightness(1)"
+            }
+          ],
+          {
+            duration: 820,
+            easing: "cubic-bezier(0.3, 0.7, 0.2, 1)",
+            fill: "forwards"
+          }
+        );
+
+        state.sleeveAnim.onfinish = () => {
+          activeSleeveEl.style.left = `${end.left}px`;
+          activeSleeveEl.style.top = `${end.top}px`;
+          activeSleeveEl.style.width = `${end.width}px`;
+          activeSleeveEl.style.height = `${end.height}px`;
+          activeSleeveEl.style.filter = "brightness(1)";
+          if (state.sleeveAnim) {
+            state.sleeveAnim.cancel();
+            state.sleeveAnim = null;
+          }
+          if (state.pulledShelfIdx === shelfIdx) {
+            vinylDiscEl.classList.add("out");
+            tonearmEl.classList.add("visible");
+            recordMetaEl.classList.add("visible");
+            playerCardEl.classList.add("visible");
+          }
+        };
+      }
+
+      function putRecordBack() {
+        if (state.pulledShelfIdx === null) return;
+        const shelfIdx = state.pulledShelfIdx;
+
+        setPlaybackState(false);
+
+        if (state.sleeveAnim) {
+          state.sleeveAnim.cancel();
+          state.sleeveAnim = null;
+        }
+
+        vinylDiscEl.classList.remove("out");
+        tonearmEl.classList.remove("visible");
+        recordMetaEl.classList.remove("visible");
+        playerCardEl.classList.remove("visible");
+        activeSleeveEl.classList.remove("interactive");
+
+        btnModeShelf.classList.remove("active");
+        btnModeShelf.setAttribute("aria-selected", "false");
+        btnModeWall.classList.add("active");
+        btnModeWall.setAttribute("aria-selected", "true");
+
+        const finishReturn = () => {
+          activeSleeveEl.style.opacity = "0";
+          spineEls[shelfIdx].el.classList.remove("pulled");
+          state.pulledShelfIdx = null;
+          coverStripEl.classList.remove("pulled-away");
+          wallHintEl.classList.remove("hidden");
+        };
+
+        if (prefersReducedMotion()) {
+          finishReturn();
+          return;
+        }
+
+        state.putBackTimer = window.setTimeout(() => {
+          const current = getTargetSleeveRect();
+          const dest = getSpineStartRectInWall(shelfIdx);
+
+          state.sleeveAnim = activeSleeveEl.animate(
+            [
+              {
+                left: `${current.left}px`,
+                top: `${current.top}px`,
+                width: `${current.width}px`,
+                height: `${current.height}px`,
+                filter: "brightness(1)",
+                opacity: 1
+              },
+              {
+                left: `${dest.left}px`,
+                top: `${dest.top}px`,
+                width: `${dest.width}px`,
+                height: `${dest.height}px`,
+                filter: "brightness(0.7)",
+                opacity: 0.9
+              }
+            ],
+            {
+              duration: 520,
+              easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+              fill: "forwards"
+            }
+          );
+
+          state.sleeveAnim.onfinish = () => {
+            if (state.sleeveAnim) {
+              state.sleeveAnim.cancel();
+              state.sleeveAnim = null;
+            }
+            finishReturn();
+          };
+        }, 220);
+      }
+
+      /* ========================================================================
+         INTERACTION EVENT BINDINGS
+         ======================================================================== */
+      btnModeWall.addEventListener("click", () => {
+        if (state.pulledShelfIdx !== null) {
+          putRecordBack();
+        }
+      });
+
+      btnModeShelf.addEventListener("click", () => {
+        if (state.pulledShelfIdx === null) {
+          const shelfIdx = SHELF_ALBUMS.findIndex((a) => a.illustratedIndex === state.focusedCoverIdx);
+          pullRecord(shelfIdx !== -1 ? shelfIdx : 0);
+        }
+      });
+
+      activeSleeveEl.addEventListener("click", putRecordBack);
+      activeSleeveEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          putRecordBack();
+        }
+      });
+
+      const togglePlay = () => {
+        if (state.pulledShelfIdx === null) return;
+        setPlaybackState(!state.isPlaying);
+      };
+
+      vinylDiscEl.addEventListener("click", togglePlay);
+      vinylDiscEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          togglePlay();
+        }
+      });
+      btnPlay.addEventListener("click", togglePlay);
+
+      const stepShelfRecord = (dir) => {
+        if (state.pulledShelfIdx === null) return;
+        const count = state.visibleSpineCount;
+        const nextIdx = (state.pulledShelfIdx + dir + count) % count;
+        pullRecord(nextIdx);
+      };
+
+      btnPrev.addEventListener("click", () => stepShelfRecord(-1));
+      btnNext.addEventListener("click", () => stepShelfRecord(1));
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (state.pulledShelfIdx !== null) {
+            e.preventDefault();
+            putRecordBack();
+          }
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          if (state.pulledShelfIdx !== null) {
+            stepShelfRecord(-1);
+          } else {
+            setFocusedCover(state.focusedCoverIdx - 1);
+          }
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          if (state.pulledShelfIdx !== null) {
+            stepShelfRecord(1);
+          } else {
+            setFocusedCover(state.focusedCoverIdx + 1);
+          }
+        } else if (e.code === "Space" && state.pulledShelfIdx !== null) {
+          if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
+          e.preventDefault();
+          togglePlay();
+        }
+      });
+
+      window.addEventListener("resize", updateLayout);
+
+      /* ========================================================================
+         INITIALIZE SCENE
+         ======================================================================== */
+      initCarousel();
+      initShelf();
+      updateLayout();
+    })();
+  </script>
+</body>
+</html>

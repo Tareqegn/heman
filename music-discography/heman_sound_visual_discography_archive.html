@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEMAN SOUND° — Visual Discography Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --txt: #141518;
+      --fg: #141518;
+      --bg: #a9acac;
+      --ink: #121214;
+      --mute: rgba(20, 21, 24, 0.56);
+      --muted: #4a4b4f;
+      --line: rgba(20, 21, 24, 0.24);
+      --glass: rgba(20, 21, 24, 0.06);
+      --glass-h: rgba(20, 21, 24, 0.14);
+      --base: #a9acac;
+      --nav-yellow: #f0b429;
+      --n: calc(100vw / 1440);
+      --topbar-h: max(68px, calc(92 * var(--n)));
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--base);
+      color: var(--txt);
+      font-family: 'JetBrains Mono', monospace;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    #gl {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Giant faint HEMAN watermark behind the strip */
+    .watermark {
+      position: fixed;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%);
+      font-size: 23vw;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: rgba(20, 21, 24, 0.055);
+      pointer-events: none;
+      z-index: 2;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    /* Tiled static GIF noise overlay matching main index.html */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('./images/5d683b6434ccc335fd58fbcd_5c06f51d6e75c933fe05c728_giphy.gif');
+      background-repeat: repeat;
+      background-size: 220px 220px;
+      opacity: 0.085;
+      mix-blend-mode: overlay;
+      pointer-events: none;
+      z-index: 16;
+    }
+
+    /* Vertical studio edge tag matching main index.html */
+    .side-tag {
+      position: fixed;
+      left: 1.1%;
+      top: 50%;
+      transform: translateY(-50%) rotate(-90deg);
+      transform-origin: left center;
+      font-size: max(8px, 0.58vw);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--mute);
+      pointer-events: none;
+      z-index: 10;
+      white-space: nowrap;
+      transition: opacity 0.35s ease;
+    }
+
+    /* Top Bar */
+    #topbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: var(--topbar-h);
+      padding: 0 calc(46 * var(--n));
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--fg);
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-bottom: 0;
+      z-index: 70;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: calc(34 * var(--n));
+      white-space: nowrap;
+    }
+
+    .nav-group-left {
+      justify-self: start;
+    }
+
+    .nav-group-right {
+      justify-self: end;
+      gap: calc(30 * var(--n));
+    }
+
+    .top-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 0;
+      font-size: max(12px, calc(15 * var(--n)));
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--fg);
+      opacity: 0.88;
+      transition: color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .top-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 100%;
+      height: 1.5px;
+      background: var(--nav-yellow);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .top-link::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -5px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--nav-yellow);
+      transform: translate(-50%, 3px) scale(0);
+      opacity: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .top-link:hover,
+    .top-link:focus-visible,
+    .top-link.active {
+      color: var(--nav-yellow);
+      opacity: 1;
+      transform: translateY(-1.5px);
+      outline: none;
+    }
+
+    .top-link:hover::after,
+    .top-link:focus-visible::after,
+    .top-link.active::after {
+      transform: scaleX(1);
+    }
+
+    .top-link:hover::before,
+    .top-link.active::before {
+      transform: translate(-50%, 0) scale(1);
+      opacity: 1;
+    }
+
+    #brand-center {
+      position: relative;
+      justify-self: center;
+      font-size: max(24px, calc(34 * var(--n)));
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1;
+      white-space: nowrap;
+      transition: color 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #brand-center:hover {
+      color: var(--nav-yellow);
+      transform: translateY(-1px);
+    }
+
+    #mobile-brand {
+      display: none;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      transition: color 0.22s ease;
+    }
+
+    #mobile-brand:hover {
+      color: var(--nav-yellow);
+    }
+
+    #mobile-brand sup {
+      font-size: 0.5em;
+      vertical-align: 0.9em;
+    }
+
+    #mobile-controls {
+      display: none;
+      align-items: center;
+      justify-self: end;
+      gap: 10px;
+    }
+
+    #hamburger-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease, transform 0.24s ease;
+    }
+
+    #hamburger-btn:hover,
+    #hamburger-btn[aria-expanded="true"] {
+      border-color: var(--nav-yellow);
+      color: var(--nav-yellow);
+      background: rgba(18, 18, 20, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .burger-lines {
+      position: relative;
+      width: 14px;
+      height: 10px;
+    }
+
+    .burger-lines span {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 1.3px;
+      background: currentColor;
+      border-radius: 2px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .burger-lines span:nth-child(1) { top: 0; }
+    .burger-lines span:nth-child(2) { top: 4.3px; }
+    .burger-lines span:nth-child(3) { top: 8.6px; }
+
+    #hamburger-btn[aria-expanded="true"] .burger-lines span:nth-child(1) {
+      top: 4.3px;
+      transform: rotate(45deg);
+    }
+
+    #hamburger-btn[aria-expanded="true"] .burger-lines span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0.2);
+    }
+
+    #hamburger-btn[aria-expanded="true"] .burger-lines span:nth-child(3) {
+      top: 4.3px;
+      transform: rotate(-45deg);
+    }
+
+    #mobile-drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(169, 172, 172, 0.97);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 84px 28px 40px;
+      gap: 18px;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      z-index: 65;
+    }
+
+    #mobile-drawer.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .drawer-link,
+    .drawer-sublink {
+      position: relative;
+      display: inline-block;
+      padding: 2px 0;
+      text-transform: uppercase;
+      transition: color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer-link {
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      color: var(--fg);
+    }
+
+    .drawer-sublink {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      color: var(--mute);
+    }
+
+    .drawer-link::after,
+    .drawer-sublink::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 1.5px;
+      background: var(--nav-yellow);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer-link:hover,
+    .drawer-sublink:hover {
+      color: var(--nav-yellow);
+      transform: translateX(6px);
+    }
+
+    .drawer-link:hover::after,
+    .drawer-sublink:hover::after {
+      transform: scaleX(1);
+    }
+
+    .drawer-divider {
+      width: 48px;
+      height: 1px;
+      background: var(--line);
+      margin: 4px 0;
+    }
+
+    .ui-text {
+      font-size: max(9px, 0.74vw);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 500;
+      color: var(--txt);
+    }
+
+    .ui-link {
+      position: relative;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      color: var(--txt);
+      padding: 2px 0;
+    }
+
+    /* Card Labels Layer */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      transition: opacity 0.35s ease;
+    }
+
+    .card-label {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: max(9px, 0.74vw);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgba(20, 21, 24, 0.82);
+      font-weight: 500;
+      transform-origin: 0% 100%;
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    /* Giant Monospace Title */
+    #hero-title {
+      position: fixed;
+      left: 29%;
+      top: 85.7%;
+      transform: translateY(-50%);
+      font-size: 4.5vw;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      white-space: pre;
+      color: var(--txt);
+      z-index: 7;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Progress Rule & Sliding Tick */
+    #rule {
+      position: fixed;
+      left: 57.1%;
+      top: 89.7%;
+      width: 13.8%;
+      height: 1px;
+      background: rgba(20, 21, 24, 0.42);
+      z-index: 7;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #rule-tick {
+      position: absolute;
+      left: 0%;
+      top: -3px;
+      width: 1px;
+      height: 7px;
+      background: var(--txt);
+      transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Bottom Controls & Palette Selector */
+    #sfx-btn {
+      position: fixed;
+      left: 1.1%;
+      bottom: 2.1%;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--txt);
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.35s ease;
+    }
+
+    #sfx-btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: var(--txt);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    #sfx-waves {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    #sfx-btn.is-on #sfx-waves {
+      opacity: 1;
+    }
+
+    #footer-hub {
+      position: fixed;
+      left: 29.1%;
+      bottom: 2.1%;
+      z-index: 10;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    #footer-brand {
+      position: fixed;
+      left: 50%;
+      bottom: 2.1%;
+      transform: translateX(-50%);
+      z-index: 10;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    #footer-copy {
+      position: fixed;
+      left: 68.8%;
+      bottom: 2.1%;
+      z-index: 10;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    /* Tucked Footer Toggle Pill & Drawer */
+    #footer-toggle-btn {
+      position: fixed;
+      right: calc(46 * var(--n));
+      bottom: calc(56 * var(--n));
+      padding: 10px 18px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--bg) 76%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: max(10px, calc(11 * var(--n)));
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--fg);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 55;
+      transition: border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    #footer-toggle-btn:hover,
+    body.footer-open #footer-toggle-btn {
+      border-color: var(--nav-yellow);
+      color: var(--nav-yellow);
+      background: var(--glass-h);
+      transform: translateY(-2px);
+    }
+
+    #footer-toggle-arrow {
+      display: inline-block;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.footer-open #footer-toggle-arrow {
+      transform: rotate(180deg);
+    }
+
+    #palette-list {
+      position: fixed;
+      right: 1%;
+      bottom: 2.1%;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      list-style: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .pal-item {
+      background: none;
+      border: none;
+      color: var(--txt);
+      font-family: inherit;
+      font-size: max(8px, 0.66vw);
+      line-height: 1.18;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.56;
+      cursor: pointer;
+      padding: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .pal-item:hover {
+      opacity: 0.9;
+    }
+
+    .pal-item.is-active {
+      opacity: 1;
+      font-weight: 500;
+    }
+
+    .pal-item.is-active::before {
+      content: "▪ ";
+    }
+
+    /* Expandable Footer Drawer */
+    #footer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 20, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 75;
+    }
+
+    body.footer-open #footer-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #site-footer-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: rgba(181, 182, 184, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(18, 18, 20, 0.24);
+      padding: calc(48 * var(--n)) calc(46 * var(--n)) calc(28 * var(--n));
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      z-index: 85;
+    }
+
+    body.footer-open #site-footer-drawer {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .footer-inner {
+      max-width: 1348px;
+      margin: 0 auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr 1fr;
+      gap: 40px calc(36 * var(--n));
+      padding-bottom: calc(44 * var(--n));
+    }
+
+    .footer-brand-title {
+      font-size: max(13px, calc(14 * var(--n)));
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .footer-tagline {
+      font-size: max(11px, calc(12 * var(--n)));
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      line-height: 1.75;
+      color: var(--muted);
+      max-width: 34ch;
+    }
+
+    .footer-col-heading {
+      font-size: max(11px, calc(12 * var(--n)));
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-link {
+      position: relative;
+      display: inline-block;
+      font-size: max(10.5px, calc(11.5 * var(--n)));
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 2px 0;
+      transition: color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .footer-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 1.5px;
+      background: var(--nav-yellow);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .footer-link:hover,
+    .footer-link:focus-visible,
+    .footer-link.active {
+      color: var(--nav-yellow);
+      transform: translateX(4px);
+      outline: none;
+    }
+
+    .footer-link:hover::after,
+    .footer-link:focus-visible::after,
+    .footer-link.active::after {
+      transform: scaleX(1);
+    }
+
+    .footer-rule {
+      border: none;
+      border-top: 1px solid rgba(18, 18, 20, 0.14);
+    }
+
+    .footer-mid-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 0 34px;
+    }
+
+    #back-to-top-btn {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(18, 18, 20, 0.16);
+      background: rgba(18, 18, 20, 0.05);
+      font-size: max(10px, calc(11 * var(--n)));
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink);
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+    }
+
+    #back-to-top-btn:hover {
+      background: var(--nav-yellow);
+      border-color: var(--nav-yellow);
+      color: #121214;
+      transform: translateY(-1px);
+    }
+
+    .footer-status {
+      font-size: max(10px, calc(11 * var(--n)));
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .footer-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 18px;
+      font-size: max(9.5px, calc(10.5 * var(--n)));
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    body.footer-open #labels-layer,
+    body.footer-open #hero-title,
+    body.footer-open #rule,
+    body.footer-open #footer-hub,
+    body.footer-open #footer-brand,
+    body.footer-open #footer-copy,
+    body.footer-open #palette-list,
+    body.footer-open .side-tag {
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.96);
+      z-index: 80;
+      background: rgba(20, 21, 24, 0.92);
+      border: 1px solid rgba(231, 228, 238, 0.18);
+      padding: 12px 20px;
+      font-size: max(10px, 0.8vw);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #e7e4ee;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+
+    #toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Detail Overlay */
+    #detail-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 14, 20, 0.94);
+      color: #e7e4ee;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 6vh 8vw;
+      gap: 6vw;
+      clip-path: inset(50% 0 50% 0);
+      pointer-events: none;
+      cursor: pointer;
+      transition: clip-path 0.7s cubic-bezier(0.77, 0, 0.18, 1);
+    }
+
+    #detail-overlay.is-open {
+      clip-path: inset(0 0 0 0);
+      pointer-events: auto;
+    }
+
+    #detail-close {
+      position: fixed;
+      right: 3.2%;
+      top: 3.2%;
+      z-index: 95;
+      color: #e7e4ee;
+    }
+
+    #detail-media-col {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    #detail-frame {
+      position: relative;
+      height: 70vh;
+      aspect-ratio: 0.68;
+      border-radius: 0.6vw;
+      overflow: hidden;
+      background: #0d0c12;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      pointer-events: auto;
+      cursor: default;
+    }
+
+    #detail-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #detail-blocks {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(7, 1fr);
+      pointer-events: none;
+    }
+
+    .d-block {
+      background: #0b0b0f;
+      opacity: 1;
+      transition: opacity 0.22s ease;
+    }
+
+    .d-block.is-clear {
+      opacity: 0;
+    }
+
+    #detail-info-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #detail-index,
+    #detail-title,
+    #detail-credits,
+    #detail-desc,
+    .detail-streaming-links {
+      pointer-events: auto;
+      cursor: default;
+    }
+
+    #detail-index {
+      font-size: max(10px, 0.78vw);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(231, 228, 238, 0.56);
+      margin-bottom: 1.2vh;
+    }
+
+    #detail-title {
+      font-size: 4.5vw;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      color: #e7e4ee;
+      margin-bottom: 2vh;
+    }
+
+    #detail-credits {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: max(11px, 0.85vw);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      line-height: 1.65;
+      color: var(--nav-yellow);
+      margin-bottom: 1.8vh;
+    }
+
+    #detail-desc {
+      font-size: max(12px, 0.92vw);
+      line-height: 1.7;
+      color: rgba(231, 228, 238, 0.78);
+      max-width: 44ch;
+    }
+
+    .detail-streaming-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 2.6vh;
+    }
+
+    .detail-stream-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid rgba(231, 228, 238, 0.24);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: max(10px, 0.75vw);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #e7e4ee;
+      cursor: pointer;
+      transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+    }
+
+    .detail-stream-link:hover,
+    .detail-stream-link:focus-visible {
+      border-color: var(--nav-yellow);
+      background: rgba(240, 180, 41, 0.14);
+      color: var(--nav-yellow);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .detail-stream-link img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Grid mode hides strip HUD */
+    body.is-grid #hero-title,
+    body.is-grid #rule {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 960px) {
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px 24px;
+      }
+    }
+
+    /* Mobile Topbar & Footer Adjustments (<= 820px) */
+    @media (max-width: 820px) {
+      #topbar {
+        padding: 0 20px;
+        grid-template-columns: auto 1fr auto;
+      }
+
+      .nav-group-left,
+      .nav-group-right,
+      #brand-center {
+        display: none;
+      }
+
+      #mobile-brand {
+        display: block;
+        justify-self: start;
+      }
+
+      #mobile-controls {
+        display: flex;
+      }
+
+      #footer-toggle-btn {
+        right: 20px;
+        bottom: 26px;
+        padding: 8px 14px;
+        font-size: 10px;
+        letter-spacing: 0.18em;
+      }
+
+      #site-footer-drawer {
+        padding: 32px 20px 24px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .footer-mid-bar,
+      .footer-bottom-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* Responsive (<760px) */
+    @media (max-width: 759px) {
+      #footer-hub,
+      #footer-copy,
+      .side-tag {
+        display: none;
+      }
+
+      .card-label {
+        font-size: 7.5px;
+      }
+
+      #hero-title {
+        left: 6%;
+        top: 82%;
+        font-size: 10vw;
+      }
+
+      #rule {
+        left: 6%;
+        top: 89%;
+        width: 50%;
+      }
+
+      #sfx-btn {
+        left: 5%;
+        bottom: 2.2%;
+        font-size: 9px;
+      }
+
+      #footer-brand {
+        bottom: 2.2%;
+        font-size: 9px;
+      }
+
+      #footer-toggle-btn {
+        right: 17%;
+        bottom: 2.2%;
+        padding: 5px 10px;
+        font-size: 8px;
+        letter-spacing: 0.16em;
+      }
+
+      #palette-list {
+        right: 5%;
+        bottom: 2.2%;
+      }
+
+      .pal-item {
+        font-size: 8px;
+        line-height: 1.25;
+      }
+
+      #detail-overlay {
+        grid-template-columns: 1fr;
+        padding: 8vh 6vw 5vh;
+        gap: 3vh;
+        overflow-y: auto;
+      }
+
+      #detail-media-col {
+        justify-content: center;
+      }
+
+      #detail-frame {
+        height: 44vh;
+        border-radius: 2vw;
+      }
+
+      #detail-title {
+        font-size: 9.5vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+
+  <!-- Giant Faint HEMAN Watermark -->
+  <div class="watermark" aria-hidden="true">HEMAN</div>
+
+  <!-- Vertical Edge Studio Tag -->
+  <div class="side-tag">HEMAN SOUND STUDIO · ADDIS ABABA</div>
+
+  <!-- Top Bar -->
+  <header id="topbar">
+    <nav class="nav-group nav-group-left" aria-label="Primary Left">
+      <a class="top-link" href="../music-scroll/live.html">LIVE</a>
+      <a class="top-link active" href="./heman_sound_visual_discography_archive_2.html">MUSIC</a>
+      <a class="top-link" href="../music-scroll/music.html">SESSIONS</a>
+    </nav>
+
+    <a id="brand-center" href="../index.html">HEMAN SOUND</a>
+    <a id="mobile-brand" href="../index.html">HEMAN SOUND<sup>°</sup></a>
+
+    <div class="nav-group nav-group-right">
+      <a class="top-link" href="../mix-produce-workflow/mix.html">MIXING</a>
+      <a class="top-link" href="../about.html">ABOUT</a>
+      <a class="top-link" href="../contact.html">CONTACT</a>
+    </div>
+
+    <div id="mobile-controls">
+      <button id="hamburger-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+        <span class="burger-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <div id="mobile-drawer" aria-hidden="true">
+    <a class="drawer-link" href="../index.html">Home</a>
+    <a class="drawer-link" href="../music-scroll/live.html">Live</a>
+    <a class="drawer-link" href="./heman_sound_visual_discography_archive_2.html">Music</a>
+    <a class="drawer-link" href="../music-scroll/music.html">Sessions</a>
+    <a class="drawer-link" href="../mix-produce-workflow/mix.html">Mixing</a>
+    <a class="drawer-link" href="../about.html">About</a>
+    <a class="drawer-link" href="../contact.html">Contact</a>
+    <div class="drawer-divider"></div>
+    <a class="drawer-sublink" href="../discography.html">Discography</a>
+    <a class="drawer-sublink" href="../contact.html">Bookings</a>
+    <a class="drawer-sublink" href="../jesus.html">Jesus Saves</a>
+    <a class="drawer-sublink" href="../news.html">News</a>
+  </div>
+
+  <!-- Dynamic Card Labels -->
+  <div id="labels-layer"></div>
+
+  <!-- Giant Scrambling Title & Progress Rule -->
+  <h1 id="hero-title">Noel</h1>
+  <div id="rule"><div id="rule-tick"></div></div>
+
+  <!-- Bottom Bar & Palette Selector -->
+  <button id="sfx-btn" class="ui-text" type="button" aria-pressed="false">
+    <svg viewBox="0 0 16 16">
+      <path d="M2 6H5L9 3V13L5 10H2V6Z" />
+      <g id="sfx-waves">
+        <path d="M11.5 5.5C12.4 6.4 12.4 9.6 11.5 10.5" />
+        <path d="M13.5 3.5C15.2 5.4 15.2 10.6 13.5 12.5" />
+      </g>
+    </svg>
+    <span>SFX</span>
+  </button>
+
+  <div id="footer-hub" class="ui-text">VISUAL DISCOGRAPHY</div>
+  <div id="footer-brand" class="ui-text">HEMAN SOUND</div>
+  <div id="footer-copy" class="ui-text">©2026</div>
+
+  <button id="footer-toggle-btn" type="button" aria-expanded="false" aria-controls="site-footer-drawer">
+    <span>FOOTER</span>
+    <span id="footer-toggle-arrow" aria-hidden="true">↑</span>
+  </button>
+
+  <ul id="palette-list" aria-label="Background palette">
+    <li><button class="pal-item is-active" data-pal="GREY" type="button">GREY</button></li>
+    <li><button class="pal-item" data-pal="SILVER" type="button">SILVER</button></li>
+    <li><button class="pal-item" data-pal="SAGE" type="button">SAGE</button></li>
+    <li><button class="pal-item" data-pal="SAND" type="button">SAND</button></li>
+    <li><button class="pal-item" data-pal="SLATE" type="button">SLATE</button></li>
+  </ul>
+
+  <div id="footer-backdrop" aria-hidden="true"></div>
+
+  <footer id="site-footer-drawer" aria-label="Site Footer" aria-hidden="true">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand-title">HEMAN SOUND</div>
+          <p class="footer-tagline">
+            A LIVE MUSICAL MINISTRY AND PROFESSIONAL RECORDING STUDIO BASED IN ADDIS ABABA, ETHIOPIA.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-col-heading">PAGES</div>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="../index.html">HOME</a></li>
+            <li><a class="footer-link" href="../music-scroll/live.html">LIVE</a></li>
+            <li><a class="footer-link" href="../about.html">ABOUT</a></li>
+            <li><a class="footer-link active" href="./heman_sound_visual_discography_archive_2.html">MUSIC</a></li>
+            <li><a class="footer-link" href="./store2.html">STORE</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-heading">STUDIO &amp; SOUND</div>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="../studio-sessions.html">STUDIO WORKSPACE</a></li>
+            <li><a class="footer-link" href="../mixing.html">MIXING</a></li>
+            <li><a class="footer-link" href="../discography.html">DISCOGRAPHY</a></li>
+            <li><a class="footer-link" href="../bookings.html">BOOKINGS</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-heading">MINISTRY &amp; MORE</div>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="https://www.youtube.com/@heman_sound" target="_blank" rel="noopener noreferrer">YOUTUBE CHANNEL</a></li>
+            <li><a class="footer-link" href="../jesus.html">JESUS SAVES</a></li>
+            <li><a class="footer-link" href="../news.html">NEWS</a></li>
+            <li><a class="footer-link" href="../contact.html">CONTACT</a></li>
+            <li><a class="footer-link" href="../style-guide.html">STYLE GUIDE</a></li>
+            <li><a class="footer-link" href="../licensing.html">LICENSING</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="footer-rule" />
+
+      <div class="footer-mid-bar">
+        <button id="back-to-top-btn" type="button">BACK TO TOP ↑</button>
+        <div class="footer-status">• STUDIO ACTIVE — ADDIS ABABA</div>
+      </div>
+
+      <hr class="footer-rule" />
+
+      <div class="footer-bottom-bar">
+        <div>© 2026 - HEMAN SOUND</div>
+        <div>DESIGNED AND DEVELOPED BY JVCK — ADDIS ABABA, ETHIOPIA</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Tiled Static Noise Overlay -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Detail Overlay -->
+  <div id="detail-overlay" aria-hidden="true">
+    <button id="detail-close" class="ui-link ui-text" type="button">CLOSE</button>
+    <div id="detail-media-col">
+      <div id="detail-frame">
+        <img id="detail-img" src="" alt="" />
+        <div id="detail-blocks"></div>
+      </div>
+    </div>
+    <div id="detail-info-col">
+      <div id="detail-index">ARCHIVE 01</div>
+      <h2 id="detail-title">Noel</h2>
+      <div id="detail-credits">WITH AHAVAH GOSPEL SINGERS · MIXED BY NEHEMIAH TAREKEGN</div>
+      <p id="detail-desc"></p>
+      <div class="detail-streaming-links">
+        <a id="detail-youtube-link" class="detail-stream-link" href="https://www.youtube.com/watch?v=KCWmtRpcDig" target="_blank" rel="noopener noreferrer" aria-label="Listen on YouTube">
+          <img src="./images/youtube.png" alt="YouTube" />
+          <span>YouTube</span>
+        </a>
+        <a id="detail-spotify-link" class="detail-stream-link" href="http://spotify.com" target="_blank" rel="noopener noreferrer" aria-label="Listen on Spotify">
+          <img src="./images/spotify.png" alt="Spotify" />
+          <span>Spotify</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (() => {
+      const EXPERIMENTS = [
+        {
+          file: "noel-new.jpg",
+          title: "Noel",
+          credits: "WITH AHAVAH GOSPEL SINGERS · MIXED BY NEHEMIAH TAREKEGN",
+          desc: "Multi-vocal live ensemble performance — Heman Sound visual archive.",
+          youtube: "https://www.youtube.com/watch?v=KCWmtRpcDig",
+          spotify: "http://spotify.com"
+        },
+        {
+          file: "belbetslatlay-new.png",
+          title: "Belbe tslat",
+          credits: "REARRANGED BY ELTO KASSAHUN · LEAD VOCALS: ADDIS ALEMAYEHU",
+          desc: "Live session capture featuring Singer Addis Alemayehu — Kaleb Record & Heman Sound Studio, Addis Ababa.",
+          youtube: "https://www.youtube.com/watch?v=teGLG3mUAtw",
+          spotify: "http://spotify.com"
+        },
+        {
+          file: "kberbye -new.jpg",
+          title: "Kber bye",
+          credits: "ARRANGED BY ELTO KASSAHUN · LEAD VOCALS: YAKOB MILLION",
+          desc: "Monochrome acoustic arrangement and vocal session — recorded at Heman Sound Studio.",
+          youtube: "https://www.youtube.com/watch?v=jEzoVqW__Xw&list=RDjEzoVqW__Xw&start_radio=1&pp=oAcB",
+          spotify: "http://spotify.com"
+        },
+        {
+          file: "mndnew-new.jpg",
+          title: "Mndnew des yemilegn",
+          credits: "PERFORMED BY BETELHEM ALESSA · PRODUCED BY KALEB BIRHANU",
+          desc: "Multi-track recording and custom live ensemble arrangement — Heman Sound Studio.",
+          youtube: "https://www.youtube.com/watch?v=2RLTIeKLtLs",
+          spotify: "http://spotify.com"
+        },
+        {
+          file: "baletegnetih-new.jpg",
+          title: "Baletegnetih",
+          credits: "REWORKED WITH MEKLIT · ARRANGE: ELTO, PROD: KALEB",
+          desc: "Live vocal session framed under warm stage optics — Heman Sound Studio.",
+          youtube: "https://www.youtube.com/watch?v=M1xIYSp82ao",
+          spotify: "http://spotify.com"
+        },
+        {
+          file: "ohgetahoy-new.png",
+          title: "Oh geta hoy",
+          credits: "FULL ENSEMBLE PERFORMANCE · LEAD VOCALS: YAKOB MILLION",
+          desc: "Full ensemble performance led by Singer Yakob Million — Kaleb Record & Heman Sound Studio.",
+          youtube: "https://www.youtube.com/@heman_sound",
+          spotify: "http://spotify.com"
+        }
+      ];
+
+      const PALETTES = {
+        GREY:   [0.663, 0.675, 0.675],
+        SILVER: [0.715, 0.725, 0.735],
+        SAGE:   [0.635, 0.668, 0.650],
+        SAND:   [0.695, 0.678, 0.648],
+        SLATE:  [0.575, 0.595, 0.620]
+      };
+
+      const imgUrl = (file) => `./images/${encodeURIComponent(file)}`;
+
+      function createRoundedAlphaMask() {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 752;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        const r = 26;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.lineTo(c.width - r, 0);
+        ctx.quadraticCurveTo(c.width, 0, c.width, r);
+        ctx.lineTo(c.width, c.height - r);
+        ctx.quadraticCurveTo(c.width, c.height, c.width - r, c.height);
+        ctx.lineTo(r, c.height);
+        ctx.quadraticCurveTo(0, c.height, 0, c.height - r);
+        ctx.lineTo(0, r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function createFallbackTexture(label, idx) {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 752;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#16171c";
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        const accents = ["#e7e4ee", "#d89a5b", "#7fb3b0", "#b89fd4", "#c97a7a", "#e6c37a"];
+        const col = accents[idx % accents.length];
+
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 4;
+        for (let r = 40; r < 220; r += 26) {
+          ctx.beginPath();
+          ctx.arc(256, 360, r, 0.25 * Math.PI, 1.75 * Math.PI);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = col;
+        ctx.font = "500 28px 'JetBrains Mono', monospace";
+        ctx.fillText(`0${idx + 1}`.slice(-2), 42, 68);
+        ctx.fillText(label, 42, 690);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      const canvas = document.getElementById("gl");
+      const labelsLayer = document.getElementById("labels-layer");
+      const heroTitle = document.getElementById("hero-title");
+      const ruleTick = document.getElementById("rule-tick");
+      const navGrid = document.getElementById("nav-grid");
+      const navLab = document.getElementById("nav-lab");
+      const mobileGridBtn = document.getElementById("mobile-grid-btn");
+      const hamburgerBtn = document.getElementById("hamburger-btn");
+      const mobileDrawer = document.getElementById("mobile-drawer");
+      const sfxBtn = document.getElementById("sfx-btn");
+      const footerToggleBtn = document.getElementById("footer-toggle-btn");
+      const footerBackdrop = document.getElementById("footer-backdrop");
+      const footerDrawer = document.getElementById("site-footer-drawer");
+      const backToTopBtn = document.getElementById("back-to-top-btn");
+      const toastEl = document.getElementById("toast");
+      const palButtons = Array.from(document.querySelectorAll(".pal-item"));
+
+      const detailOverlay = document.getElementById("detail-overlay");
+      const detailClose = document.getElementById("detail-close");
+      const detailImg = document.getElementById("detail-img");
+      const detailBlocks = document.getElementById("detail-blocks");
+      const detailIndex = document.getElementById("detail-index");
+      const detailTitle = document.getElementById("detail-title");
+      const detailCredits = document.getElementById("detail-credits");
+      const detailDesc = document.getElementById("detail-desc");
+      const detailYoutubeLink = document.getElementById("detail-youtube-link");
+      const detailSpotifyLink = document.getElementById("detail-spotify-link");
+
+      let drawerOpen = false;
+      let isFooterOpen = false;
+      let pos = 0;
+      let target = 0;
+      let centreCard = null;
+      let centreExpIndex = 0;
+      let gridMode = false;
+      let gridProgress = 0;
+      let overlayOpen = false;
+
+      function setDrawerState(open) {
+        drawerOpen = open;
+        mobileDrawer.classList.toggle("open", open);
+        mobileDrawer.setAttribute("aria-hidden", open ? "false" : "true");
+        hamburgerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        hamburgerBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      }
+
+      function setFooterState(open) {
+        if (open && overlayOpen) closeDetail();
+        if (open && drawerOpen) setDrawerState(false);
+
+        isFooterOpen = open;
+        document.body.classList.toggle("footer-open", open);
+        footerDrawer.setAttribute("aria-hidden", open ? "false" : "true");
+        footerToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) {
+          footerDrawer.scrollTop = 0;
+        }
+      }
+
+      hamburgerBtn.addEventListener("click", () => setDrawerState(!drawerOpen));
+      mobileDrawer.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => setDrawerState(false));
+      });
+
+      footerToggleBtn.addEventListener("click", () => setFooterState(!isFooterOpen));
+      footerBackdrop.addEventListener("click", () => setFooterState(false));
+
+      backToTopBtn.addEventListener("click", () => {
+        footerDrawer.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(() => {
+          setFooterState(false);
+          pos = 0;
+          target = 0;
+        }, 220);
+      });
+
+      let audioCtx = null;
+      let sfxEnabled = false;
+
+      function playBlip(freq) {
+        if (!sfxEnabled) return;
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.032, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } catch (e) {}
+      }
+
+      sfxBtn.addEventListener("click", () => {
+        sfxEnabled = !sfxEnabled;
+        sfxBtn.classList.toggle("is-on", sfxEnabled);
+        sfxBtn.setAttribute("aria-pressed", String(sfxEnabled));
+        if (sfxEnabled) playBlip(660);
+      });
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("is-visible");
+        }, 1800);
+      }
+
+      if (navLab) {
+        navLab.addEventListener("click", () => showToast("ARCHIVE.06 — 6 STUDIO SONGS"));
+      }
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance"
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let dpr = renderer.getPixelRatio();
+      renderer.setSize(W, H, false);
+
+      let renderTarget = new THREE.WebGLRenderTarget(
+        Math.max(1, Math.floor(W * dpr)),
+        Math.max(1, Math.floor(H * dpr)),
+        {
+          minFilter: THREE.LinearFilter,
+          magFilter: THREE.LinearFilter,
+          format: THREE.RGBAFormat
+        }
+      );
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(0, W, H, 0, -100, 100);
+
+      const bgUniforms = {
+        uBase: { value: new THREE.Vector3(...PALETTES.GREY) },
+        uTargetBase: { value: new THREE.Vector3(...PALETTES.GREY) },
+        uRes: { value: new THREE.Vector2(W, H) },
+        uTime: { value: 0 }
+      };
+
+      const bgMat = new THREE.ShaderMaterial({
+        depthWrite: false,
+        depthTest: false,
+        uniforms: bgUniforms,
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          precision highp float;
+          varying vec2 vUv;
+          uniform vec3 uBase;
+          uniform vec2 uRes;
+          uniform float uTime;
+
+          float hash12(vec2 p) {
+            vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+            p3 += dot(p3, p3.yzx + 33.33);
+            return fract((p3.x + p3.y) * p3.z);
+          }
+
+          void main() {
+            vec2 center = vec2(0.5, 0.48);
+            vec2 diff = (vUv - center) * vec2(uRes.x / max(uRes.y, 1.0), 1.0);
+            float radial = clamp(length(diff) * 1.15, 0.0, 1.0);
+            vec3 col = uBase * (1.0 + 0.06 * (1.0 - radial));
+            float grain = (hash12(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5) * 0.016;
+            col += grain;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+
+      const bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bgMat);
+      bgMesh.scale.set(W, H, 1);
+      bgMesh.position.set(W * 0.5, H * 0.5, -10);
+      scene.add(bgMesh);
+
+      palButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          palButtons.forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          const rgb = PALETTES[btn.dataset.pal];
+          if (rgb) bgUniforms.uTargetBase.value.set(rgb[0], rgb[1], rgb[2]);
+        });
+      });
+
+      const roundedAlpha = createRoundedAlphaMask();
+      const initialTextures = EXPERIMENTS.map((exp, idx) => createFallbackTexture(exp.title, idx));
+
+      const SONG_COUNT = EXPERIMENTS.length;
+      const CARD_COUNT = 24;
+      const PITCH = 0.22;
+      const SPAN = CARD_COUNT * PITCH;
+      const SEGS_X = 24;
+      const cards = [];
+
+      function getGridRect(expIdx, w, h) {
+        const isMob = w < 760;
+        const cols = isMob ? 2 : 3;
+        const rows = isMob ? 3 : 2;
+
+        if (isMob) {
+          const maxGridH = h * 0.72;
+          const gapY = h * 0.018;
+          const labelReserve = h * 0.018;
+          const ch = Math.min(h * 0.16, (maxGridH - (rows - 1) * (gapY + labelReserve)) / rows);
+          const cw = ch * 0.68;
+          const gapX = w * 0.06;
+
+          const totalW = cols * cw + (cols - 1) * gapX;
+          const totalH = rows * ch + (rows - 1) * (gapY + labelReserve);
+          const startX = (w - totalW) * 0.5 + cw * 0.5;
+          const startY = (h - totalH) * 0.5 + ch * 0.5;
+
+          const col = expIdx % cols;
+          const row = Math.floor(expIdx / cols);
+          return [
+            startX + col * (cw + gapX),
+            startY + row * (ch + gapY + labelReserve),
+            cw,
+            ch
+          ];
+        }
+
+        const ch = Math.min(h * 0.27, (w * 0.14) / 0.68);
+        const cw = ch * 0.68;
+        const gapX = 0.036 * w;
+        const gapY = 0.055 * h;
+
+        const totalW = cols * cw + (cols - 1) * gapX;
+        const totalH = rows * ch + (rows - 1) * gapY;
+        const startX = (w - totalW) * 0.5 + cw * 0.5;
+        const startY = (h - totalH) * 0.5 + ch * 0.5;
+
+        const col = expIdx % cols;
+        const row = Math.floor(expIdx / cols);
+        return [
+          startX + col * (cw + gapX),
+          startY + row * (ch + gapY),
+          cw,
+          ch
+        ];
+      }
+
+      for (let i = 0; i < CARD_COUNT; i++) {
+        const expIndex = i % SONG_COUNT;
+        const exp = EXPERIMENTS[expIndex];
+
+        const labelEl = document.createElement("div");
+        labelEl.className = "card-label";
+        labelEl.textContent = exp.title;
+        labelsLayer.appendChild(labelEl);
+
+        const geom = new THREE.PlaneGeometry(1, 1, SEGS_X, 1);
+        const mat = new THREE.MeshBasicMaterial({
+          map: initialTextures[expIndex],
+          alphaMap: roundedAlpha,
+          transparent: true,
+          depthWrite: false,
+          depthTest: false,
+          side: THREE.DoubleSide
+        });
+
+        const mesh = new THREE.Mesh(geom, mat);
+        mesh.frustumCulled = false;
+        mesh.position.z = 1 + i * 0.01;
+        scene.add(mesh);
+
+        cards.push({
+          index: i,
+          expIndex,
+          mesh,
+          geom,
+          mat,
+          labelEl,
+          gridRect: getGridRect(expIndex, W, H),
+          x: 0,
+          hover: 0,
+          scale: 1
+        });
+      }
+
+      const loader = new THREE.TextureLoader();
+      loader.setCrossOrigin("anonymous");
+
+      EXPERIMENTS.forEach((exp, idx) => {
+        loader.load(
+          imgUrl(exp.file),
+          (tex) => {
+            tex.minFilter = THREE.LinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.generateMipmaps = false;
+            tex.needsUpdate = true;
+            cards.forEach((c) => {
+              if (c.expIndex === idx) {
+                c.mat.map = tex;
+                c.mat.needsUpdate = true;
+              }
+            });
+          }
+        );
+      });
+
+      function smoothstep(edge0, edge1, x) {
+        const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function cardPt(card, u, v, gridMix) {
+        const isMob = W < 760;
+        const cardW = 0.174 * W;
+        const cx = (0.5 + card.x) * W;
+        const vx = cx + (u - 0.5) * cardW;
+        const dxn = (vx - 0.5 * W) / W;
+
+        const distScale = isMob ? 1.6 : 1.0;
+        const topBase = isMob ? 0.26 : 0.217;
+        const botBase = isMob ? 0.60 : 0.659;
+
+        const topY = H * (topBase - 0.03 * smoothstep(0.30, 0.45, Math.abs(dxn) * distScale));
+        const botY = H * (botBase - 0.135 * smoothstep(0.12, 0.39, Math.abs(card.x) * distScale));
+        const midY = 0.5 * (topY + botY);
+        const cardH = Math.max(1, botY - topY);
+
+        const s = card.scale;
+        const sx = cx + (vx - cx) * s;
+        const sy = midY + (v - 0.5) * cardH * s;
+
+        const gr = card.gridRect;
+        const gx = gr[0] + (u - 0.5) * gr[2] * s;
+        const gy = gr[1] + (v - 0.5) * gr[3] * s;
+
+        return {
+          x: sx + (gx - sx) * gridMix,
+          y: sy + (gy - sy) * gridMix
+        };
+      }
+
+      function updateCardGeometry(card, gridMix) {
+        const posAttr = card.geom.attributes.position;
+        const arr = posAttr.array;
+        const cols = SEGS_X + 1;
+
+        for (let col = 0; col < cols; col++) {
+          const u = col / SEGS_X;
+          const topPt = cardPt(card, u, 0, gridMix);
+          const botPt = cardPt(card, u, 1, gridMix);
+
+          const idxTop = col * 3;
+          arr[idxTop] = topPt.x;
+          arr[idxTop + 1] = H - topPt.y;
+          arr[idxTop + 2] = 0;
+
+          const idxBot = (cols + col) * 3;
+          arr[idxBot] = botPt.x;
+          arr[idxBot + 1] = H - botPt.y;
+          arr[idxBot + 2] = 0;
+        }
+        posAttr.needsUpdate = true;
+      }
+
+      const postScene = new THREE.Scene();
+      const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+      const postUniforms = {
+        uTex: { value: renderTarget.texture },
+        uRes: { value: new THREE.Vector2(W * dpr, H * dpr) },
+        uTime: { value: 0 }
+      };
+
+      const postMat = new THREE.ShaderMaterial({
+        depthWrite: false,
+        depthTest: false,
+        uniforms: postUniforms,
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          precision highp float;
+          varying vec2 vUv;
+          uniform sampler2D uTex;
+          uniform vec2 uRes;
+          uniform float uTime;
+
+          float insideRectSDF(vec2 px, vec2 res, float r) {
+            vec2 halfSize = 0.5 * res;
+            vec2 p = px - halfSize;
+            vec2 q = abs(p) - (halfSize - r);
+            float outside = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+            return -outside;
+          }
+
+          void main() {
+            vec2 px = vUv * uRes;
+            float minDim = min(uRes.x, uRes.y);
+            float cornerR = 0.22 * minDim;
+
+            float d = insideRectSDF(px, uRes, cornerR);
+            float rim = 0.17 * minDim * (1.0 + 0.30 * smoothstep(0.25, 0.0, vUv.y));
+            float t = clamp(1.0 - d / max(rim, 1.0), 0.0, 1.0);
+
+            float eps = 2.0;
+            float dx = insideRectSDF(px + vec2(eps, 0.0), uRes, cornerR) - insideRectSDF(px - vec2(eps, 0.0), uRes, cornerR);
+            float dy = insideRectSDF(px + vec2(0.0, eps), uRes, cornerR) - insideRectSDF(px - vec2(0.0, eps), uRes, cornerR);
+            vec2 n = normalize(-vec2(dx, dy) + vec2(1e-6));
+            vec2 tang = vec2(-n.y, n.x);
+
+            float refrMag = t * t * rim * 0.42;
+            float spread = t * t * t * 0.0028 * minDim;
+
+            vec3 col = vec3(0.0);
+            for (int i = -2; i <= 2; i++) {
+              float fi = float(i) * 0.5;
+              vec2 tOff = tang * fi * spread;
+              vec2 uvR = clamp((px - n * refrMag * 1.06 + tOff) / uRes, 0.001, 0.999);
+              vec2 uvG = clamp((px - n * refrMag * 1.00 + tOff) / uRes, 0.001, 0.999);
+              vec2 uvB = clamp((px - n * refrMag * 0.94 + tOff) / uRes, 0.001, 0.999);
+
+              col.r += texture2D(uTex, uvR).r;
+              col.g += texture2D(uTex, uvG).g;
+              col.b += texture2D(uTex, uvB).b;
+            }
+            col /= 5.0;
+
+            float ang = atan((px.y - 0.5 * uRes.y) / uRes.y, (px.x - 0.5 * uRes.x) / uRes.x);
+            float T = uTime;
+
+            float lr = 0.5 + 0.5 * (0.62 * sin(2.0 * ang + 0.55 * T) + 0.38 * sin(3.0 * ang - 0.41 * T + 1.7));
+            float lg = 0.5 + 0.5 * (0.62 * sin(2.0 * ang - 0.47 * T + 2.3) + 0.38 * sin(ang - 0.33 * T + 4.1));
+            float lb = 0.5 + 0.5 * (0.62 * sin(ang + 0.38 * T + 4.6) + 0.38 * sin(3.0 * ang + 0.52 * T + 0.9));
+
+            lr = smoothstep(0.32, 0.90, lr);
+            lg = smoothstep(0.32, 0.90, lg);
+            lb = smoothstep(0.32, 0.90, lb);
+            lg *= (1.0 - 0.65 * lr);
+
+            float xEdge = min(px.x, uRes.x - px.x);
+            float bottomEdge = px.y;
+            float topEdge = uRes.y - px.y;
+
+            float k = clamp(min(xEdge / (0.12 * uRes.x), min(bottomEdge / (0.19 * uRes.y), topEdge / (0.09 * uRes.y))), 0.0, 1.0);
+            float mask = pow(1.0 - k, 1.7);
+
+            vec3 light = vec3(lr, lg, lb) + vec3(0.16, 0.15, 0.34);
+            float luma = dot(light, vec3(0.299, 0.587, 0.114));
+            light = mix(light, vec3(luma), 0.12);
+
+            col += light * mask * 0.24;
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+
+      const postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat);
+      postScene.add(postQuad);
+
+      function wrapX(val) {
+        return ((val + SPAN * 0.5) % SPAN + SPAN) % SPAN - SPAN * 0.5;
+      }
+
+      window.addEventListener(
+        "wheel",
+        (e) => {
+          if (overlayOpen || gridMode || isFooterOpen) return;
+          e.preventDefault();
+          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          const mult = W < 760 ? 2.0 : 1.0;
+          target += delta * 0.00042 * mult;
+        },
+        { passive: false }
+      );
+
+      let isDragging = false;
+      let dragMoved = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragStartTarget = 0;
+      let hoveredCard = null;
+
+      function pickCard(clientX, clientY) {
+        if (overlayOpen || isFooterOpen) return null;
+        let hit = null;
+        for (let i = 0; i < cards.length; i++) {
+          const c = cards[i];
+          if (gridMode && c.index >= SONG_COUNT) continue;
+          if (!gridMode && Math.abs(c.x) > 0.72) continue;
+
+          const p00 = cardPt(c, 0, 0, gridProgress);
+          const p11 = cardPt(c, 1, 1, gridProgress);
+          const minX = Math.min(p00.x, p11.x);
+          const maxX = Math.max(p00.x, p11.x);
+          const minY = Math.min(p00.y, p11.y);
+          const maxY = Math.max(p00.y, p11.y);
+
+          if (clientX >= minX && clientX <= maxX && clientY >= minY && clientY <= maxY) {
+            hit = c;
+          }
+        }
+        return hit;
+      }
+
+      window.addEventListener("pointerdown", (e) => {
+        if (overlayOpen || isFooterOpen) return;
+        if (e.target.closest("header, #mobile-drawer, #site-footer-drawer, button, #detail-overlay")) return;
+        isDragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragStartTarget = target;
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (isDragging && !gridMode && !isFooterOpen) {
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          if (Math.hypot(dx, dy) > 5) dragMoved = true;
+          target = dragStartTarget - (dx / Math.max(W, 1)) * 1.1;
+        }
+
+        if (!overlayOpen && !isFooterOpen) {
+          hoveredCard = pickCard(e.clientX, e.clientY);
+          document.body.style.cursor = hoveredCard ? "pointer" : isDragging ? "grabbing" : "default";
+        } else {
+          hoveredCard = null;
+          document.body.style.cursor = "default";
+        }
+      });
+
+      window.addEventListener("pointerup", (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        document.body.style.cursor = hoveredCard ? "pointer" : "default";
+
+        if (!dragMoved && !overlayOpen && !isFooterOpen) {
+          const clicked = pickCard(e.clientX, e.clientY);
+          if (clicked) {
+            openDetail(clicked.expIndex);
+          }
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (isFooterOpen) {
+            setFooterState(false);
+            return;
+          }
+          if (overlayOpen) {
+            closeDetail();
+            return;
+          }
+          if (drawerOpen) {
+            setDrawerState(false);
+            return;
+          }
+        }
+        if (overlayOpen || gridMode || isFooterOpen) return;
+        if (e.key === "ArrowRight") {
+          target = Math.round(target / PITCH + 1) * PITCH;
+        } else if (e.key === "ArrowLeft") {
+          target = Math.round(target / PITCH - 1) * PITCH;
+        }
+      });
+
+      function toggleGridMode() {
+        if (overlayOpen) return;
+        if (isFooterOpen) setFooterState(false);
+        gridMode = !gridMode;
+        document.body.classList.toggle("is-grid", gridMode);
+        if (navGrid) navGrid.classList.toggle("active", gridMode);
+        if (mobileGridBtn) mobileGridBtn.textContent = gridMode ? "LIST" : "GRID";
+      }
+
+      if (navGrid) navGrid.addEventListener("click", toggleGridMode);
+      if (mobileGridBtn) mobileGridBtn.addEventListener("click", toggleGridMode);
+
+      function openDetail(expIdx) {
+        if (isFooterOpen) setFooterState(false);
+        const exp = EXPERIMENTS[expIdx];
+        if (!exp) return;
+        overlayOpen = true;
+        playBlip(440);
+
+        detailIndex.textContent = `ARCHIVE ${String(expIdx + 1).padStart(2, "0")}`;
+        detailTitle.textContent = exp.title;
+        detailCredits.textContent = exp.credits;
+        detailDesc.textContent = exp.desc;
+        detailImg.src = imgUrl(exp.file);
+        detailImg.alt = exp.title;
+        detailYoutubeLink.href = exp.youtube;
+        detailSpotifyLink.href = exp.spotify;
+
+        detailBlocks.innerHTML = "";
+        for (let i = 0; i < 35; i++) {
+          const blk = document.createElement("div");
+          blk.className = "d-block";
+          detailBlocks.appendChild(blk);
+          const delay = 300 + Math.random() * 700;
+          setTimeout(() => {
+            blk.classList.add("is-clear");
+          }, delay);
+        }
+
+        detailOverlay.classList.add("is-open");
+        detailOverlay.setAttribute("aria-hidden", "false");
+      }
+
+      function closeDetail() {
+        overlayOpen = false;
+        detailOverlay.classList.remove("is-open");
+        detailOverlay.setAttribute("aria-hidden", "true");
+      }
+
+      detailClose.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeDetail();
+      });
+
+      detailOverlay.addEventListener("click", (e) => {
+        if (!overlayOpen) return;
+        if (e.target.closest("#detail-frame, #detail-index, #detail-title, #detail-credits, #detail-desc, .detail-streaming-links, #detail-close")) {
+          return;
+        }
+        closeDetail();
+      });
+
+      function onResize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(W, H, false);
+        renderTarget.setSize(Math.max(1, Math.floor(W * dpr)), Math.max(1, Math.floor(H * dpr)));
+
+        camera.right = W;
+        camera.top = H;
+        camera.updateProjectionMatrix();
+
+        bgMesh.scale.set(W, H, 1);
+        bgMesh.position.set(W * 0.5, H * 0.5, -10);
+        bgUniforms.uRes.value.set(W, H);
+        postUniforms.uRes.value.set(W * dpr, H * dpr);
+
+        cards.forEach((c) => {
+          c.gridRect = getGridRect(c.expIndex, W, H);
+        });
+      }
+
+      window.addEventListener("resize", onResize);
+
+      const CODE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      function randomBlock(len) {
+        let s = "";
+        for (let i = 0; i < len; i++) {
+          s += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+        }
+        return s;
+      }
+
+      function generateScrambleCode() {
+        const len1 = 2 + Math.floor(Math.random() * 2);
+        const len2 = 3 + Math.floor(Math.random() * 2);
+        return `${randomBlock(len1)} ${randomBlock(len2)}`;
+      }
+
+      let startTime = null;
+      let lastTime = null;
+      let frameCount = 0;
+
+      function animate(nowMs) {
+        requestAnimationFrame(animate);
+        if (startTime === null) {
+          startTime = nowMs;
+          lastTime = nowMs;
+        }
+        const dt = Math.min((nowMs - lastTime) * 0.001, 0.1);
+        lastTime = nowMs;
+        const elapsed = (nowMs - startTime) * 0.001;
+        frameCount++;
+
+        const ease = 1 - Math.pow(1 - 0.12, dt * 30);
+        pos += (target - pos) * ease;
+
+        const targetGrid = gridMode ? 1 : 0;
+        gridProgress += (targetGrid - gridProgress) * (1 - Math.pow(0.88, dt * 60));
+        if (Math.abs(targetGrid - gridProgress) < 0.0005) gridProgress = targetGrid;
+
+        bgUniforms.uBase.value.lerp(bgUniforms.uTargetBase.value, 0.05);
+        bgUniforms.uTime.value = elapsed;
+        postUniforms.uTime.value = elapsed;
+
+        let minAbsX = Infinity;
+        let closestCard = null;
+
+        for (let i = 0; i < cards.length; i++) {
+          const c = cards[i];
+          c.x = wrapX(i * PITCH - pos);
+
+          if (Math.abs(c.x) < minAbsX) {
+            minAbsX = Math.abs(c.x);
+            closestCard = c;
+          }
+
+          const isHov = hoveredCard === c ? 1 : 0;
+          c.hover += (isHov - c.hover) * 0.18;
+          c.scale = 1.0 + 0.018 * c.hover;
+
+          const hideExtraInGrid = gridProgress > 0.5 && c.index >= SONG_COUNT;
+          const offStrip = gridProgress < 0.5 && Math.abs(c.x) > 0.85;
+
+          if (hideExtraInGrid || offStrip) {
+            c.mesh.visible = false;
+            c.labelEl.style.opacity = "0";
+          } else {
+            c.mesh.visible = true;
+            updateCardGeometry(c, gridProgress);
+
+            const topLeft = cardPt(c, 0, 0, gridProgress);
+            const topRight = cardPt(c, 1, 0, gridProgress);
+            const angleRad = Math.atan2(topRight.y - topLeft.y, topRight.x - topLeft.x);
+            const lx = topLeft.x + 2;
+            const ly = topLeft.y - 0.005 * H;
+            c.labelEl.style.opacity = isFooterOpen ? "0.18" : "1";
+            c.labelEl.style.transform = `translate(${lx.toFixed(2)}px, ${ly.toFixed(2)}px) translateY(-100%) rotate(${angleRad.toFixed(5)}rad)`;
+          }
+        }
+
+        if (closestCard && closestCard !== centreCard) {
+          const prevExp = centreExpIndex;
+          centreCard = closestCard;
+          centreExpIndex = closestCard.expIndex;
+          ruleTick.style.left = `${(centreExpIndex / Math.max(1, SONG_COUNT - 1)) * 100}%`;
+          if (prevExp !== centreExpIndex && elapsed > 0.3) {
+            playBlip(1400);
+          }
+        }
+
+        if (Math.abs(target - pos) > 0.004) {
+          if (frameCount % 3 === 0) {
+            heroTitle.textContent = generateScrambleCode();
+          }
+        } else if (centreCard) {
+          heroTitle.textContent = EXPERIMENTS[centreExpIndex].title;
+        }
+
+        renderer.setRenderTarget(renderTarget);
+        renderer.clear();
+        renderer.render(scene, camera);
+
+        renderer.setRenderTarget(null);
+        renderer.render(postScene, postCam);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

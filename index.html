@@ -1,4 +1,11 @@
-<!DOCTYPE html><!-- Handled by Exflow.site --><html data-wf-page="6683c21d2e6117c63a471e50" data-wf-site="6683c21d2e6117c63a471e41" lang="en"><head><meta charset="utf-8"/><link href="https://cdn.prod.website-files.com" rel="preconnect" /><title>HEMAN SOUND - LIVE WORSHIP COLLECTIVE &amp; STUDIO</title><meta content="HEMAN SOUND, LIVE MUSICAL MINISTRY AND PROFESSIONAL RECORDING STUDIO BASED IN ADDIS ABABA. FEATURING LIVE WORSHIP SESSIONS, RELEASES, SHOWS, AND OFFICIAL MERCH." name="description"/><meta content="HEMAN SOUND, LIVE WORSHIP COLLECTIVE &amp; STUDIO" property="og:title"/><meta content="HEMAN SOUND, LIVE MUSICAL MINISTRY AND PROFESSIONAL RECORDING STUDIO BASED IN ADDIS ABABA. FEATURING LIVE WORSHIP SESSIONS, RELEASES, SHOWS, AND OFFICIAL MERCH." property="og:description"/><meta content="https://heman-eosin.vercel.app/images/hero-image.png" property="og:image"/><meta content="HEMAN SOUND, LIVE WORSHIP COLLECTIVE &amp; STUDIO" name="twitter:title"/><meta content="HEMAN SOUND, LIVE WORSHIP COLLECTIVE &amp; STUDIO" name="twitter:description"/><meta content="https://heman-eosin.vercel.app/images/hero-image.png" name="twitter:image"/><meta property="og:type" content="website"/><meta content="summary_large_image" name="twitter:card"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="Webflow" name="generator"/><link href="css/heman.css" rel="stylesheet" type="text/css"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link href="https://fonts.gstatic.com" rel="preconnect" /><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><script src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js" type="text/javascript"></script><script type="text/javascript">WebFont.load({  google: {    families: ["Syncopate:regular,700","Inter:regular,500,600,700"]  }});</script><style>
+<!DOCTYPE html><!-- Handled by Exflow.site --><html data-wf-page="6683c21d2e6117c63a471e50" data-wf-site="6683c21d2e6117c63a471e41" lang="en"><head><meta charset="utf-8"/><link href="https://cdn.prod.website-files.com" rel="preconnect" /><title>HEMAN SOUND - LIVE WORSHIP COLLECTIVE &amp; STUDIO</title><meta content="HEMAN SOUND, LIVE MUSICAL MINISTRY AND PROFESSIONAL RECORDING STUDIO BASED IN ADDIS ABABA. FEATURING LIVE WORSHIP SESSIONS, RELEASES, SHOWS, AND OFFICIAL MERCH." name="description"/><meta content="HEMAN SOUND, LIVE WORSHIP COLLECTIVE &amp; STUDIO" property="og:title"/><meta content="HEMAN SOUND, LIVE MUSICAL MINISTRY AND PROFESSIONAL RECORDING STUDIO BASED IN ADDIS ABABA. FEATURING LIVE WORSHIP SESSIONS, RELEASES, SHOWS, AND OFFICIAL MERCH." property="og:description"/><meta content="https://heman-eosin.vercel.app/images/hero-image.png" property="og:image"/><meta content="HEMAN SOUND, LIVE WORSHIP COLLECTIVE &amp; STUDIO" name="twitter:title"/><meta content="HEMAN SOUND, LIVE MUSICAL MINISTRY AND PROFESSIONAL RECORDING STUDIO BASED IN ADDIS ABABA. FEATURING LIVE WORSHIP SESSIONS, RELEASES, SHOWS, AND OFFICIAL MERCH." name="twitter:description"/><meta content="https://heman-eosin.vercel.app/images/hero-image.png" name="twitter:image"/><meta property="og:type" content="website"/><meta content="summary_large_image" name="twitter:card"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="Webflow" name="generator"/><link href="css/heman.css" rel="stylesheet" type="text/css"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link href="https://fonts.gstatic.com" rel="preconnect" /><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><script src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js" type="text/javascript"></script><script type="text/javascript">WebFont.load({  google: {    families: ["Syncopate:regular,700","Inter:regular,500,600,700"]  }});</script><script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    }
+  }
+</script><style>
   /* UNIFORM TYPOGRAPHY & EXACT MATCHING TO STUDIO & SESSIONS PAGES */
   html, body {
     overflow-x: hidden;
@@ -73,64 +80,154 @@
     display: block;
   }
 
-  /* HERO VIDEO STYLING */
+  /* HERO SHATTERED GLASS VIDEO STYLING */
+  .hero {
+    position: relative;
+    overflow: hidden;
+  }
   .hero-video {
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #heman-hero-glass {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    display: block;
     z-index: 0;
-    transform: scale(1.2);
+  }
+  .hero-text,
+  .container-hero,
+  .card-wipe-r,
+  .card-opacity {
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .hero-feature-music,
+  .hero-feature-music a {
+    pointer-events: auto;
   }
 
-  /* NAVBAR STYLING WITH ENLARGED BRANDING & ANIMATED HAMBURGER */
-  .navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 24px 40px;
-    position: absolute;
+  /* STUDIO.HTML LIVE-MATCHED NAVBAR & FULL-BLEED MOBILE DRAWER */
+  .hs-live-topbar {
+    position: fixed;
     top: 0;
     left: 0;
-    width: 100%;
+    right: 0;
     z-index: 100;
+    height: 74px;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom: none;
     box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
   }
-  .nav-group-left {
+  .hs-live-nav-left,
+  .hs-live-nav-right {
     display: flex;
     align-items: center;
     gap: 30px;
-    flex: 1;
   }
-  .nav-group-right {
-    display: flex;
+  .hs-live-nav-left {
+    justify-self: start;
+  }
+  .hs-live-nav-right {
+    justify-self: end;
+  }
+  .hs-live-link {
+    position: relative;
+    display: inline-flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: 30px;
-    flex: 1;
+    padding: 6px 0;
+    font-family: 'Syncopate', sans-serif !important;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #111111;
+    opacity: 0.88;
+    white-space: nowrap;
+    transition: color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
   }
-  .navbar-brand-center {
+  .hs-live-link::before {
+    content: "";
     position: absolute;
     left: 50%;
-    transform: translateX(-50%);
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    top: -4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #f0b429;
+    transform: translate(-50%, 3px) scale(0);
+    opacity: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
   }
-  .all-caps-text {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
+  .hs-live-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1.5px;
+    background: #f0b429;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hs-live-link:hover,
+  .hs-live-link:focus-visible,
+  .hs-live-link.active {
+    color: #b45309;
+    opacity: 1;
+    transform: translateY(-1.5px);
+    outline: none;
+  }
+  .hs-live-link:hover::before,
+  .hs-live-link.active::before {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+  .hs-live-link:hover::after,
+  .hs-live-link:focus-visible::after,
+  .hs-live-link.active::after {
+    transform: scaleX(1);
+  }
+  .hs-live-brand {
+    justify-self: center;
+    text-decoration: none;
     color: #111111;
-    text-decoration: none;
-    transition: opacity 0.3s ease;
+    white-space: nowrap;
+    transition: color 0.22s ease, transform 0.24s ease;
   }
-  .all-caps-text:hover {
-    opacity: 0.6;
+  .hs-live-brand:hover {
+    color: #b45309;
+    transform: translateY(-1px);
+  }
+  .hs-live-mobile-brand {
+    display: none;
+    text-decoration: none;
+    color: #111111;
+    font-family: 'Syncopate', sans-serif !important;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .hs-live-mobile-brand sup {
+    font-size: 0.55em;
+    vertical-align: 0.7em;
   }
 
   /* Animated Mobile Hamburger Toggle Button */
@@ -166,39 +263,65 @@
     transform: translateY(-9px) rotate(-45deg);
   }
 
-  /* Mobile Dropdown Drawer with Smooth Slide & Fade */
+  /* Full-bleed Mobile Dropdown Drawer */
   .mobile-dropdown-menu {
     display: flex;
-    position: absolute;
-    top: 100%;
-    left: 15px;
-    right: 15px;
-    background-color: #ffffff;
+    position: fixed;
+    inset: 0;
+    top: 64px;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+    background: rgba(188, 188, 188, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     flex-direction: column;
-    padding: 0 24px;
-    border-radius: 12px;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    justify-content: center;
+    align-items: flex-start;
+    padding: 36px 28px 40px;
     z-index: 101;
-    gap: 0;
-    max-height: 0;
-    overflow: hidden;
+    gap: 16px;
+    overflow-y: auto;
     opacity: 0;
-    transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, padding 0.3s ease;
+    transform: translateY(-10px);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s ease;
   }
   .mobile-dropdown-menu.open {
-    max-height: 350px;
     opacity: 1;
-    padding: 24px;
-    gap: 16px;
+    transform: translateY(0);
+    pointer-events: auto;
   }
   .mobile-dropdown-menu a {
     font-family: 'Syncopate', sans-serif !important;
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
     color: #111111;
     text-decoration: none;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(0,0,0,0.06);
+    padding: 2px 0;
+    border-bottom: 0;
+    text-transform: uppercase;
+    transition: color 0.25s ease, transform 0.25s ease;
+  }
+  .mobile-dropdown-menu a:hover {
+    color: #b45309;
+    transform: translateX(6px);
+  }
+  .hs-drawer-divider {
+    width: 48px;
+    height: 1px;
+    background: rgba(17, 17, 17, 0.16);
+    margin: 6px 0;
+  }
+  .mobile-dropdown-menu a.hs-drawer-sub {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(17, 17, 17, 0.65);
   }
 
   /* ACCENT & CTA BUTTON MATCHING */
@@ -487,46 +610,58 @@
     object-fit: cover;
   }
 
-  /* REFINED PROFESSIONAL FOOTER WITH YELLOW HOVER INTERACTIONS */
-  .heman-footer {
-    position: relative;
-    padding: 80px 8vw 40px 8vw;
-    background-color: transparent !important;
+  /* STUDIO.HTML ORGANIZED SHARED FOOTER */
+  .sonic-footer {
+    padding: 64px 8vw 36px 8vw;
     border-top: 1px solid rgba(0, 0, 0, 0.15);
-    z-index: 2;
+    background-color: transparent !important;
+    position: relative;
+    z-index: 10;
   }
-  .footer-top-row {
+  .sonic-footer-grid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 40px;
-    padding-bottom: 50px;
+    grid-template-columns: 1.8fr repeat(3, minmax(0, 1fr));
+    gap: 36px 40px;
+    align-items: start;
+    padding-bottom: 40px;
     border-bottom: 1px solid rgba(17, 17, 17, 0.15);
-    margin-bottom: 40px;
+    margin-bottom: 28px;
   }
   @media screen and (max-width: 900px) {
-    .footer-top-row {
+    .sonic-footer {
+      padding: 56px 20px 32px 20px;
+    }
+    .sonic-footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 24px;
+    }
+    .footer-col-brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media screen and (max-width: 540px) {
+    .sonic-footer-grid {
       grid-template-columns: 1fr;
-      gap: 30px;
     }
   }
   .footer-col-brand h3 {
     font-size: 1.1rem;
     font-weight: 700;
-    margin-bottom: 15px;
+    margin: 0 0 12px 0;
     color: #111111;
   }
   .footer-col-brand p {
     font-size: 0.8rem;
     line-height: 1.6;
-    opacity: 0.7;
-    margin-bottom: 25px;
+    opacity: 0.72;
+    margin: 0;
     max-width: 320px;
   }
   .footer-col-links h5 {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    margin-bottom: 20px;
+    letter-spacing: 0.12em;
+    margin: 0 0 16px 0;
     color: #111111;
   }
   .footer-col-links ul {
@@ -535,20 +670,20 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
-  .footer-col-links a {
+  .sonic-footer-link {
     text-decoration: none;
     color: #111111;
     font-size: 0.75rem;
     font-family: 'Inter', sans-serif;
     font-weight: 700;
     letter-spacing: 0.1em;
-    opacity: 0.7;
+    opacity: 0.75;
     transition: color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
     display: inline-block;
   }
-  .footer-col-links a:hover {
+  .sonic-footer-link:hover {
     color: #f59e0b !important;
     opacity: 1;
     transform: translateX(4px);
@@ -557,9 +692,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 0;
+    padding: 12px 0;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 16px;
   }
   .footer-bottom-bar {
     display: flex;
@@ -568,11 +703,11 @@
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.1em;
-    margin-top: 30px;
+    margin-top: 20px;
     flex-wrap: wrap;
     gap: 10px;
     border-top: 1px solid rgba(17, 17, 17, 0.1);
-    padding-top: 30px;
+    padding-top: 24px;
   }
   .back-to-top-btn {
     display: inline-flex;
@@ -604,16 +739,19 @@
 
   /* MOBILE RESPONSIVE OVERRIDES */
   @media screen and (max-width: 900px) {
-    .navbar {
-      padding: 18px 20px;
+    .hs-live-topbar {
+      grid-template-columns: 1fr auto;
+      padding: 0 20px;
+      height: 64px;
     }
-    .nav-group-left, .nav-group-right {
+    .hs-live-nav-left,
+    .hs-live-nav-right,
+    .hs-live-brand {
       display: none !important;
     }
-    .navbar-brand-center {
-      position: absolute !important;
-      left: 50% !important;
-      transform: translateX(-50%) !important;
+    .hs-live-mobile-brand {
+      display: block !important;
+      justify-self: start;
     }
     .mobile-menu-toggle {
       display: flex !important;
@@ -672,42 +810,47 @@
   <video id="hover-preview-video" muted loop playsinline></video>
 </div>
 
-<!-- NAVBAR WITH ANIMATED HAMBURGER & CENTERED BRANDING -->
-<div class="navbar">
-  <div class="nav-group-left">
-    <a href="music-scroll/music.html" class="all-caps-text">music</a>
-    <a href="studio-sessions/studio.html" class="all-caps-text" style="color: #f59e0b;">sessions</a>
-    <a href="mix-produce-workflow/mix.html" class="all-caps-text">mixing</a>
-  </div>
+<!-- STUDIO.HTML LIVE-MATCHED NAVBAR WITH FULL-BLEED MOBILE DRAWER -->
+<header class="hs-live-topbar" id="topbar">
+  <nav class="hs-live-nav-left" aria-label="Primary Left">
+    <a class="hs-live-link" href="music-scroll/live.html">LIVE</a>
+    <a class="hs-live-link" href="music-discography/heman_sound_visual_discography_archive.html">MUSIC</a>
+    <a class="hs-live-link" href="music-scroll/music.html">SESSIONS</a>
+  </nav>
 
-  <a href="index.html" class="navbar-brand-center w-inline-block">
+  <a href="index.html" class="hs-live-brand w-inline-block">
     <h3 class="h3-title center" style="margin: 0; font-size: 1.2rem; letter-spacing: 0.15em; font-weight: 700; white-space: nowrap;">Heman Sound</h3>
   </a>
+  <a href="index.html" class="hs-live-mobile-brand">HEMAN SOUND<sup>°</sup></a>
 
-  <div class="nav-group-right">
-    <a href="about us/about.html" class="all-caps-text">about</a>
-    <a href="contact/contact.html" class="all-caps-text">contact</a>
-  </div>
+  <nav class="hs-live-nav-right" aria-label="Primary Right">
+    <a class="hs-live-link" href="mix-produce-workflow/mix.html">MIXING</a>
+    <a class="hs-live-link" href="about us/about.html">ABOUT</a>
+    <a class="hs-live-link" href="contact/contact.html">CONTACT</a>
+  </nav>
 
-  <!-- Animated Mobile Hamburger Button -->
-  <button class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="Toggle Menu">
+  <button class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobileDropdown">
     <span></span>
     <span></span>
     <span></span>
   </button>
+</header>
 
-  <!-- Mobile Dropdown Drawer -->
-  <div class="mobile-dropdown-menu" id="mobileDropdown">
-    <a href="music-scroll/music.html">music</a>
-    <a href="studio-sessions/studio.html" style="color: #f59e0b;">sessions</a>
-    <a href="mix-produce-workflow/mix.html">mixing</a>
-    <a href="about us/about.html">about</a>
-    <a href="contact/contact.html">contact</a>
-  </div>
+<div class="mobile-dropdown-menu" id="mobileDropdown" aria-hidden="true">
+  <a href="index.html">home</a>
+  <a href="music-scroll/live.html">live</a>
+  <a href="music-discography/heman_sound_visual_discography_archive.html">music</a>
+  <a href="music-scroll/music.html">sessions</a>
+  <a href="mix-produce-workflow/mix.html">mixing</a>
+  <a href="about us/about.html">about</a>
+  <a href="contact/contact.html">contact</a>
+  <div class="hs-drawer-divider"></div>
+  <a href="music-discography/discography.html" class="hs-drawer-sub">discography</a>
+  <a href="jesus/jesus.html" class="hs-drawer-sub">jesus saves</a>
 </div>
 
 <!-- HERO SECTION -->
-<section class="hero"><div data-w-id="872e4c3f-5767-6abd-a143-ac2050a67799" class="container-hero"><div data-w-id="8d108eb3-ce19-7110-8b75-3a59ed5a3065" class="hero-feature-music"><div class="w-dyn-list"><div role="list" class="w-dyn-items"><div role="listitem" class="feature-hero-item w-dyn-item"><div class="hero-feat-stream-content"><div class="card-title-wrapper"><div class="card-album-title">MENDNEW DES YEMILEGN</div><div class="format-available-text-wrapper"><div class="hero-feature-listen">LIVE</div><div class="hero-feature-listen">STREAM ON :</div></div></div><div class="hero-stream-infos"><div class="streaming-icons hero-cards"><a href="https://www.youtube.com/@heman_sound" target="_blank" class="stream-link w-inline-block"><img loading="lazy" src="images/youtube-black-1.svg" alt="YouTube link" class="img-stream-icons"/></a><a href="https://spotify.com/" target="_blank" class="stream-link w-inline-block"><img loading="lazy" src="images/spotify-black-1.svg" alt="Spotify link" class="img-stream-icons"/></a></div><div class="wave"><div class="wave-lottie" data-w-id="8d108eb3-ce19-7110-8b75-3a59ed5a307f" data-animation-type="lottie" data-src="js/big-wave.json" data-loop="1" data-direction="1" data-autoplay="1" data-is-ix2-target="0" data-renderer="svg" data-default-duration="2.1666666666666665" data-duration="0" data-loading="eager"></div></div></div></div><a data-w-id="8d108eb3-ce19-7110-8b75-3a59ed5a3080" href="https://www.youtube.com/@heman_sound" target="_blank" class="image-wrapper-hero-album w-inline-block"><img loading="eager" src="images/mndnew.jpg" alt="Mendnew Des Yemilegn" class="cta-img"/><img loading="lazy" src="images/arrow-sonic.svg" alt="View more infos" class="view-more-tips"/><div class="view-more-hero-cta"><div>+</div></div></a></div></div></div></div><div class="card-wipe-r"></div><div class="hero-text"><div class="tagline-wrapper"><div data-w-id="872e4c3f-5767-6abd-a143-ac2050a677ba" style="-webkit-transform:translate3d(0, 70px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 70px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 70px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 70px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0)" class="hero-tagword">LIVE COLLECTIVE</div></div><div class="hero-heading-wrapper"><h1 data-w-id="872e4c3f-5767-6abd-a143-ac2050a677bd" style="-webkit-transform:translate3d(0, 90px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 90px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 90px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 90px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0)" class="hero-heading">HEMAN SOUND</h1></div></div><video autoplay muted loop playsinline class="hero-video"><source src="images/heman-live.webm" type="video/webm"></video><div data-w-id="872e4c3f-5767-6abd-a143-ac2050a677c0" class="card-opacity"></div></div></section>
+<section class="hero"><div data-w-id="872e4c3f-5767-6abd-a143-ac2050a67799" class="container-hero"><div data-w-id="8d108eb3-ce19-7110-8b75-3a59ed5a3065" class="hero-feature-music"><div class="w-dyn-list"><div role="list" class="w-dyn-items"><div role="listitem" class="feature-hero-item w-dyn-item"><div class="hero-feat-stream-content"><div class="card-title-wrapper"><div class="card-album-title">MENDNEW DES YEMILEGN</div><div class="format-available-text-wrapper"><div class="hero-feature-listen">LIVE</div><div class="hero-feature-listen">STREAM ON :</div></div></div><div class="hero-stream-infos"><div class="streaming-icons hero-cards"><a href="https://www.youtube.com/@heman_sound" target="_blank" class="stream-link w-inline-block"><img loading="lazy" src="images/youtube-black-1.svg" alt="YouTube link" class="img-stream-icons"/></a><a href="https://spotify.com/" target="_blank" class="stream-link w-inline-block"><img loading="lazy" src="images/spotify-black-1.svg" alt="Spotify link" class="img-stream-icons"/></a></div><div class="wave"><div class="wave-lottie" data-w-id="8d108eb3-ce19-7110-8b75-3a59ed5a307f" data-animation-type="lottie" data-src="js/big-wave.json" data-loop="1" data-direction="1" data-autoplay="1" data-is-ix2-target="0" data-renderer="svg" data-default-duration="2.1666666666666665" data-duration="0" data-loading="eager"></div></div></div></div><a data-w-id="8d108eb3-ce19-7110-8b75-3a59ed5a3080" href="https://www.youtube.com/@heman_sound" target="_blank" class="image-wrapper-hero-album w-inline-block"><img loading="eager" src="images/mndnew.jpg" alt="Mendnew Des Yemilegn" class="cta-img"/><img loading="lazy" src="images/arrow-sonic.svg" alt="View more infos" class="view-more-tips"/><div class="view-more-hero-cta"><div>+</div></div></a></div></div></div></div><div class="card-wipe-r"></div><div class="hero-text"><div class="tagline-wrapper"><div data-w-id="872e4c3f-5767-6abd-a143-ac2050a677ba" style="-webkit-transform:translate3d(0, 70px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 70px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 70px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 70px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0)" class="hero-tagword">LIVE COLLECTIVE</div></div><div class="hero-heading-wrapper"><h1 data-w-id="872e4c3f-5767-6abd-a143-ac2050a677bd" style="-webkit-transform:translate3d(0, 90px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 90px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 90px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 90px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0)" class="hero-heading">HEMAN SOUND</h1></div></div><video id="hemanHeroVideoSrc" autoplay muted loop playsinline crossorigin="anonymous" class="hero-video"><source src="images/heman-live.mp4" type="video/webm"></video><canvas id="heman-hero-glass" aria-hidden="true"></canvas><div data-w-id="872e4c3f-5767-6abd-a143-ac2050a677c0" class="card-opacity"></div></div></section>
 
 <!-- INTRODUCTION SECTION -->
 <section data-w-id="8b1d981f-995b-3e72-e5d6-01294d7775d5" class="introduction"><div class="w-layout-blockcontainer container w-container"><div class="text-content-flex-v"><div style="width:0px;height:1PX" class="line-separator"></div><h2 style="-webkit-transform:translate3d(0px, 100px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0px, 100px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0px, 100px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0px, 100px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="fsize-small fweight-medium f-allcaps">LIVE WORSHIP MINISTRY - RECORDING STUDIO - ADDIS ABABA</h2><h3 style="-webkit-transform:translate3d(0px, 100px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0px, 100px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0px, 100px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0px, 100px, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="fsize-large">WE ARE HEMAN SOUND — A LIVE MUSICAL MINISTRY AND PROFESSIONAL RECORDING STUDIO BASED IN ADDIS ABABA.</h3></div></div></section>
@@ -836,18 +979,1377 @@
 <!-- UPCOMING SHOWS -->
 <section class="live bg-primary-dark"><div class="w-layout-blockcontainer container w-container"><h2 data-w-id="efc74ace-e8e1-e03e-2795-7049d9ad5d1a" style="opacity:0" class="fweight-extrabold">UPCOMING SHOWS</h2><aside class="home-live-collection w-dyn-list"><div role="list" class="home-live-list w-dyn-items"><div data-w-id="efc74ace-e8e1-e03e-2795-7049d9ad5d1e" style="opacity:0" role="listitem" class="home-live-item w-dyn-item"><a href="https://www.youtube.com/@heman_sound" target="_blank" class="live-link w-inline-block"><div class="live-date"><div class="date-content w-clearfix"><div class="date">NOV 15</div><div class="date">2026</div></div><div class="bg-date-swap"></div></div><div id="w-node-efc74ace-e8e1-e03e-2795-7049d9ad5d27-3a471e50" class="live-item-content"><h3 class="live-item-title fsize-xxsmall">ADDIS LIVE CONCERT HALL</h3><div class="live-details"><div class="localization">ADDIS ABABA, ETHIOPIA</div><div class="separator">●</div><div class="time">6:00 PM</div></div></div><div id="w-node-efc74ace-e8e1-e03e-2795-7049d9ad5d31-3a471e50" class="live-line-white"></div><div id="w-node-efc74ace-e8e1-e03e-2795-7049d9ad5d32-3a471e50" class="live-line-grey"></div></a></div><div data-w-id="efc74ace-e8e1-e03e-2795-7049d9ad5d1e" style="opacity:0" role="listitem" class="home-live-item w-dyn-item"><a href="https://www.youtube.com/@heman_sound" target="_blank" class="live-link w-inline-block"><div class="live-date"><div class="date-content w-clearfix"><div class="date">NOV 28</div><div class="date">2026</div></div><div class="bg-date-swap"></div></div><div id="w-node-efc74ace-e8e1-e03e-2795-7049d9ad5d27-3a471e50" class="live-item-content"><h3 class="live-item-title fsize-xxsmall">ACOUSTIC WORSHIP NIGHT</h3><div class="live-details"><div class="localization">ADDIS ABABA, ETHIOPIA</div><div class="separator">●</div><div class="time">5:30 PM</div></div></div><div id="w-node-efc74ace-e8e1-e03e-2795-7049d9ad5d31-3a471e50" class="live-line-white"></div><div id="w-node-efc74ace-e8e1-e03e-2795-7049d9ad5d32-3a471e50" class="live-line-grey"></div></a></div><div data-w-id="efc74ace-e8e1-e03e-2795-7049d9ad5d1e" style="opacity:0" role="listitem" class="home-live-item w-dyn-item"><a href="https://www.youtube.com/@heman_sound" target="_blank" class="live-link w-inline-block"><div class="live-date"><div class="date-content w-clearfix"><div class="date">DEC 10</div><div class="date">2026</div></div><div class="bg-date-swap"></div></div><div id="w-node-efc74ace-e8e1-e03e-2795-7049d9ad5d27-3a471e50" class="live-item-content"><h3 class="live-item-title fsize-xxsmall">ANNUAL MINISTRY SHOWCASE</h3><div class="live-details"><div class="localization">ADDIS ABABA, ETHIOPIA</div><div class="separator">●</div><div class="time">4:00 PM</div></div></div><div id="w-node-efc74ace-e8e1-e03e-2795-7049d9ad5d31-3a471e50" class="live-line-white"></div><div id="w-node-efc74ace-e8e1-e03e-2795-7049d9ad5d32-3a471e50" class="live-line-grey"></div></a></div></div></aside><div data-w-id="efc74ace-e8e1-e03e-2795-7049d9ad5d36" style="width:0px" class="line-separator"></div><div class="bottom-button-wrapper center"><a href="https://www.youtube.com/@heman_sound" target="_blank" data-w-id="efc74ace-e8e1-e03e-2795-7049d9ad5d38" style="opacity:0" class="button light center w-button">VIEW ALL EVENTS</a><div data-w-id="efc74ace-e8e1-e03e-2795-7049d9ad5d3a" style="width:0px" class="line-separator"></div></div></div></section>
 
-<!-- STORE SECTION -->
-<div class="sticky-store-title"><div class="store-title"><div data-w-id="a6cd0424-4ff7-4d56-f509-418209aac365" class="label-page-title store-label">VINYL - CASSETTE - HOODIE - T-SHIRT &amp; CANVAS TOTE</div><div class="store-feature-label">OFFICIAL MERCH</div><h2 data-w-id="a6cd0424-4ff7-4d56-f509-418209aac369" class="huge-store-title">STORE</h2></div></div><section class="store"><div class="w-dyn-list"><div role="list" class="home-big-feature-list w-dyn-items"><div role="listitem" class="home-big-item w-dyn-item"><div data-w-id="de04026e-6fc7-20d2-3555-d53d35d1b3b4" class="product-content"><a href="heman-store/store.html" class="store-title-link w-inline-block"><h2 data-w-id="de04026e-6fc7-20d2-3555-d53d35d1b3b6" style="opacity:0" class="product-item-title">HEMAN SOUND — OPENING VINYL</h2></a><div data-w-id="de04026e-6fc7-20d2-3555-d53d35d1b3b7" style="opacity:0" class="product-item-details">LIMITED COLLECTOR'S EDITION PRESSING — ADDIS ABABA</div><a data-w-id="de04026e-6fc7-20d2-3555-d53d35d1b3b8" style="opacity:0" href="#" data-order-trigger data-item="Heman Sound - Opening Vinyl" data-price="2,200 ETB" class="price-wrap w-inline-block"><div class="product-item-price">2,200 ETB</div><div class="product-item-buy">BUY</div></a><div class="heman-order-channels"><a href="https://wa.me/251984054034?text=Hello%20Heman%20Sound%2C%20I%20would%20like%20to%20order%20Heman%20Sound%20-%20Opening%20Vinyl%20(2%2C200%20ETB)." target="_blank" class="heman-channel-pill">WhatsApp</a><a href="mailto:booking@hemansound.com?subject=Merch%20Order%20-%20Heman%20Sound%20Opening%20Vinyl&body=Hello%20Heman%20Sound%2C%0A%0AI%20would%20like%20to%20order%3A%20Heman%20Sound%20-%20Opening%20Vinyl%20(2%2C200%20ETB).%0AQuantity%3A%201%0ADelivery%20Location%3A%20" class="heman-channel-pill">Email</a><a href="heman-store/store.html" class="heman-channel-pill">Full Store</a></div><a href="heman-store/store.html" class="prodcut-img-wrap w-inline-block"><img style="opacity:0" data-w-id="de04026e-6fc7-20d2-3555-d53d35d1b3bd" alt="Heman Sound Opening Vinyl" loading="eager" src="heman-store/images/666af325d6bbc0acccd5a1dc_1-opening.webp" class="product-item-thumb"/></a></div></div></div></div><div class="w-dyn-list"><div role="list" class="product-collection-grid-list w-dyn-items"><div role="listitem" class="product-small-item w-dyn-item"><div class="product-item small-item"><div data-w-id="46558cee-680d-6420-644f-41643a244887" class="product-content"><a href="heman-store/store.html" class="store-title-link w-inline-block"><h3 data-w-id="46558cee-680d-6420-644f-41643a244889" style="opacity:0" class="product-item-title">HEMAN SOUND CLASSIC T-SHIRT</h3></a><div data-w-id="46558cee-680d-6420-644f-41643a24488a" style="opacity:0" class="product-item-details">HEAVYWEIGHT 100% COTTON UNISEX T-SHIRT (S, M, L, XL)</div><a data-w-id="46558cee-680d-6420-644f-41643a24488b" style="opacity:0" href="#" data-order-trigger data-item="Heman Sound Classic T-Shirt" data-price="1,500 ETB" class="price-wrap w-inline-block"><div class="product-item-price">1,500 ETB</div><div class="product-item-buy">BUY</div></a><div class="heman-order-channels"><a href="https://wa.me/251984054034?text=Hello%20Heman%20Sound%2C%20I%20would%20like%20to%20order%20Heman%20Sound%20Classic%20T-Shirt%20(1%2C500%20ETB).%20Preferred%20Size%3A%20" target="_blank" class="heman-channel-pill">WhatsApp</a><a href="mailto:booking@hemansound.com?subject=Merch%20Order%20-%20Heman%20Sound%20Classic%20T-Shirt&body=Hello%20Heman%20Sound%2C%0A%0AI%20would%20like%20to%20order%3A%20Heman%20Sound%20Classic%20T-Shirt%20(1%2C500%20ETB).%0ASize%20(S%2FM%2FL%2FXL)%3A%20%0AQuantity%3A%201%0ADelivery%20Location%3A%20" class="heman-channel-pill">Email</a><a href="heman-store/store.html" class="heman-channel-pill">Full Store</a></div><a href="heman-store/store.html" class="prodcut-img-wrap w-inline-block"><img style="opacity:0" data-w-id="46558cee-680d-6420-644f-41643a244890" alt="Heman Sound Classic T-Shirt" loading="eager" src="heman-store/images/6669b9d870180bd7a59c934d_sonic-2520drive-2520t-shirt.jpg" class="product-item-thumb"/></a></div></div></div><div role="listitem" class="product-small-item w-dyn-item"><div class="product-item small-item"><div data-w-id="46558cee-680d-6420-644f-41643a244887" class="product-content"><a href="heman-store/store.html" class="store-title-link w-inline-block"><h3 data-w-id="46558cee-680d-6420-644f-41643a244889" style="opacity:0" class="product-item-title">HEMAN SOUND ANALOG CASSETTE</h3></a><div data-w-id="46558cee-680d-6420-644f-41643a24488a" style="opacity:0" class="product-item-details">LIMITED EDITION ANALOG TAPE RECORDING + LYRIC INSERT</div><a data-w-id="46558cee-680d-6420-644f-41643a24488b" style="opacity:0" href="#" data-order-trigger data-item="Heman Sound Analog Cassette (K7)" data-price="900 ETB" class="price-wrap w-inline-block"><div class="product-item-price">900 ETB</div><div class="product-item-buy">BUY</div></a><div class="heman-order-channels"><a href="https://wa.me/251984054034?text=Hello%20Heman%20Sound%2C%20I%20would%20like%20to%20order%20Heman%20Sound%20Analog%20Cassette%20(900%20ETB)." target="_blank" class="heman-channel-pill">WhatsApp</a><a href="mailto:booking@hemansound.com?subject=Merch%20Order%20-%20Heman%20Sound%20Analog%20Cassette&body=Hello%20Heman%20Sound%2C%0A%0AI%20would%20like%20to%20order%3A%20Heman%20Sound%20Analog%20Cassette%20(900%20ETB).%0AQuantity%3A%201%0ADelivery%20Location%3A%20" class="heman-channel-pill">Email</a><a href="heman-store/store.html" class="heman-channel-pill">Full Store</a></div><a href="heman-store/store.html" class="prodcut-img-wrap w-inline-block"><img style="opacity:0" data-w-id="46558cee-680d-6420-644f-41643a244890" alt="Heman Sound Analog Cassette" loading="eager" src="heman-store/images/667d621716b36e595267ed87_03-abstract-bluek7.jpg" class="product-item-thumb"/></a></div></div></div><div role="listitem" class="product-small-item w-dyn-item"><div class="product-item small-item"><div data-w-id="46558cee-680d-6420-644f-41643a244887" class="product-content"><a href="heman-store/store.html" class="store-title-link w-inline-block"><h3 data-w-id="46558cee-680d-6420-644f-41643a244889" style="opacity:0" class="product-item-title">HEMAN SOUND HOODIE</h3></a><div data-w-id="46558cee-680d-6420-644f-41643a24488a" style="opacity:0" class="product-item-details">HEAVYWEIGHT STUDIO FLEECE WITH AMBER ACCENT (S, M, L, XL)</div><a data-w-id="46558cee-680d-6420-644f-41643a24488b" style="opacity:0" href="#" data-order-trigger data-item="Heman Sound Heavyweight Hoodie" data-price="1,850 ETB" class="price-wrap w-inline-block"><div class="product-item-price">1,850 ETB</div><div class="product-item-buy">BUY</div></a><div class="heman-order-channels"><a href="https://wa.me/251984054034?text=Hello%20Heman%20Sound%2C%20I%20would%20like%20to%20order%20Heman%20Sound%20Heavyweight%20Hoodie%20(1%2C850%20ETB).%20Preferred%20Size%3A%20" target="_blank" class="heman-channel-pill">WhatsApp</a><a href="mailto:booking@hemansound.com?subject=Merch%20Order%20-%20Heman%20Sound%20Heavyweight%20Hoodie&body=Hello%20Heman%20Sound%2C%0A%0AI%20would%20like%20to%20order%3A%20Heman%20Sound%20Heavyweight%20Hoodie%20(1%2C850%20ETB).%0ASize%20(S%2FM%2FL%2FXL)%3A%20%0AQuantity%3A%201%0ADelivery%20Location%3A%20" class="heman-channel-pill">Email</a><a href="heman-store/store.html" class="heman-channel-pill">Full Store</a></div><a href="heman-store/store.html" class="prodcut-img-wrap w-inline-block"><img style="opacity:0" data-w-id="46558cee-680d-6420-644f-41643a244890" alt="Heman Sound Hoodie" loading="eager" src="heman-store/images/heman-hoodie.webp" class="product-item-thumb"/></a></div></div></div><div role="listitem" class="product-small-item w-dyn-item"><div class="product-item small-item"><div data-w-id="46558cee-680d-6420-644f-41643a244887" class="product-content"><a href="heman-store/store.html" class="store-title-link w-inline-block"><h3 data-w-id="46558cee-680d-6420-644f-41643a244889" style="opacity:0" class="product-item-title">HEMAN SOUND CANVAS TOTE</h3></a><div data-w-id="46558cee-680d-6420-644f-41643a24488a" style="opacity:0" class="product-item-details">DURABLE NATURAL COTTON CANVAS CARRY BAG FOR SESSIONS &amp; DAILY USE</div><a data-w-id="46558cee-680d-6420-644f-41643a24488b" style="opacity:0" href="#" data-order-trigger data-item="Heman Sound Canvas Tote Bag" data-price="850 ETB" class="price-wrap w-inline-block"><div class="product-item-price">850 ETB</div><div class="product-item-buy">BUY</div></a><div class="heman-order-channels"><a href="https://wa.me/251984054034?text=Hello%20Heman%20Sound%2C%20I%20would%20like%20to%20order%20Heman%20Sound%20Canvas%20Tote%20Bag%20(850%20ETB)." target="_blank" class="heman-channel-pill">WhatsApp</a><a href="mailto:booking@hemansound.com?subject=Merch%20Order%20-%20Heman%20Sound%20Canvas%20Tote%20Bag&body=Hello%20Heman%20Sound%2C%0A%0AI%20would%20like%20to%20order%3A%20Heman%20Sound%20Canvas%20Tote%20Bag%20(850%20ETB).%0AQuantity%3A%201%0ADelivery%20Location%3A%20" class="heman-channel-pill">Email</a><a href="heman-store/store.html" class="heman-channel-pill">Full Store</a></div><a href="heman-store/store.html" class="prodcut-img-wrap w-inline-block"><img style="opacity:0" data-w-id="46558cee-680d-6420-644f-41643a244890" alt="Heman Sound Canvas Tote Bag" loading="eager" src="heman-store/images/heman-tote-bag.webp" class="product-item-thumb"/></a></div></div></div></div></div><div class="bottom-button-wrapper center" style="margin-top: 32px;"><a href="heman-store/store.html" class="button center w-button">EXPLORE FULL MERCH STORE</a></div></section>
+<!-- STORE SECTION (SMOOTH RING + FLY-TO-BAG + DETAIL POLISH) -->
+<section id="store-section" aria-label="Heman Sound Store">
+  <style>
+    #store-section {
+      --hp-sheet: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261113_115509_577e7e29-0e80-43e6-93ac-e6cf71972818.png&w=3200&q=85");
+      --hp-single-tee: url("heman-store/images/heman-merch-sheet.png");
+      --hp-single-jeans-jacket: url("heman-store/images/heman-hoodie-blue-jacket.png");
+      --hp-single-hoodie: url("heman-store/images/heman-hoodie-peach.png");
+      --hp-single-sweater: url("heman-store/images/heman-sweater.png");
+      --hp-single-jacket: url("heman-store/images/heman-jacket.png");
+
+      --hp-noisy-gif: url("heman-store/images/5d683b6434ccc335fd58fbcd_5c06f51d6e75c933fe05c728_giphy.gif");
+      --hp-bg: #b5b6b8;
+      --hp-ghost: rgba(18, 18, 20, 0.06);
+      --hp-ink: #121214;
+      --hp-muted: #4a4b4f;
+      --hp-line: rgba(18, 18, 20, 0.24);
+      --hp-dot: rgba(18, 18, 20, 0.26);
+      --hp-yellow: #f0b429;
+      --hp-swatch-0: #FEDBDA;
+      --hp-swatch-1: #FCB7CC;
+      --hp-swatch-2: #C8C997;
+      --hp-swatch-3: #F5B55A;
+
+      --hp-n: calc(100vw / 1440);
+      --hp-u: min(100vw / 1440, 100vh / 900);
+
+      position: relative;
+      width: 100%;
+      min-height: 900px;
+      height: min(920px, 100vh);
+      overflow: hidden;
+      background-color: var(--hp-bg);
+      color: var(--hp-ink);
+      font-family: "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      isolation: isolate;
+      z-index: 2;
+    }
+
+    #store-section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--hp-noisy-gif);
+      background-size: 200px 200px;
+      background-repeat: repeat;
+      opacity: 0.085;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #store-section button,
+    #store-section a {
+      font: inherit;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    #store-section button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hp-caps {
+      font-size: max(9px, calc(10.5 * var(--hp-n)));
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      line-height: 1.62;
+    }
+
+    #hp-label-left {
+      position: absolute;
+      left: calc(46 * var(--hp-n));
+      top: max(18px, calc(44 * var(--hp-n)));
+      z-index: 30;
+    }
+
+    #hp-label-right {
+      position: absolute;
+      right: calc(38 * var(--hp-n));
+      top: max(18px, calc(44 * var(--hp-n)));
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 30;
+    }
+
+    #hp-open-bag-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border: 1px solid var(--hp-line);
+      border-radius: 999px;
+      background: rgba(181, 182, 184, 0.85);
+      backdrop-filter: blur(8px);
+      font-size: max(8.5px, calc(9.5 * var(--hp-n)));
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      transition: border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease, transform 0.22s ease;
+    }
+
+    #hp-open-bag-btn:hover {
+      border-color: var(--hp-yellow);
+      color: var(--hp-yellow);
+      background: rgba(18, 18, 20, 0.12);
+      transform: translateY(-1px);
+    }
+
+    #hp-bag-count {
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--hp-ink);
+      color: #f4f4f5;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    #hp-bag-delta {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--hp-ink);
+      color: var(--hp-yellow);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.28s ease;
+    }
+
+    #hp-bag-delta.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #hp-label-vert-wrap {
+      position: absolute;
+      left: calc(26 * var(--hp-n));
+      top: calc(447 * var(--hp-n));
+      width: 0;
+      height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+    }
+
+    #hp-label-vert {
+      font-size: max(8px, calc(9 * var(--hp-n)));
+      white-space: nowrap;
+      transform: translateY(-50%) rotate(-90deg);
+    }
+
+    #hp-index-hud {
+      position: absolute;
+      left: calc(46 * var(--hp-n));
+      bottom: calc(52 * var(--hp-n));
+      display: flex;
+      align-items: center;
+      z-index: 30;
+    }
+
+    #hp-num-box {
+      height: 1em;
+      overflow: hidden;
+      font-size: max(30px, calc(50 * var(--hp-n)));
+      font-weight: 200;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    #hp-idx-divider {
+      width: 1px;
+      height: calc(28 * var(--hp-n));
+      background: var(--hp-ink);
+      opacity: 0.45;
+      margin: 0 calc(20 * var(--hp-n));
+    }
+
+    #hp-idx-labels {
+      position: relative;
+      min-width: 16em;
+      font-size: max(8px, calc(9.5 * var(--hp-n)));
+    }
+
+    #hp-idx-main {
+      display: block;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #hp-idx-alt {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #store-section.hp-detail #hp-idx-main {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+
+    #store-section.hp-detail #hp-idx-alt {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #hp-scroll-hint {
+      position: absolute;
+      left: 50%;
+      bottom: calc(59 * var(--hp-n));
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(14 * var(--hp-n));
+      z-index: 30;
+    }
+
+    #hp-scroll-hint svg {
+      width: max(8px, calc(11 * var(--hp-n)));
+      height: auto;
+    }
+
+    #hp-scroll-text {
+      font-size: max(8px, calc(9.5 * var(--hp-n)));
+      white-space: nowrap;
+    }
+
+    #hp-full-store-link {
+      position: absolute;
+      right: calc(46 * var(--hp-n));
+      bottom: calc(56 * var(--hp-n));
+      padding: 8px 16px;
+      border: 1px solid var(--hp-line);
+      border-radius: 999px;
+      background: rgba(181, 182, 184, 0.78);
+      backdrop-filter: blur(8px);
+      font-size: max(8px, calc(9 * var(--hp-n)));
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      z-index: 30;
+      transition: border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease, transform 0.22s ease;
+    }
+
+    #hp-full-store-link:hover {
+      border-color: var(--hp-yellow);
+      color: var(--hp-yellow);
+      background: rgba(18, 18, 20, 0.12);
+      transform: translateY(-2px);
+    }
+
+    #hp-stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: calc(1440 * var(--hp-u));
+      height: calc(900 * var(--hp-u));
+      transform: translate3d(-50%, -50%, 0);
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      z-index: 10;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    #store-section.hp-bag-open #hp-stage {
+      transform: translate3d(calc(-50% - 140 * var(--hp-u)), calc(-50% + 12 * var(--hp-u)), 0) scale(0.84);
+      opacity: 0.38;
+      pointer-events: none;
+    }
+
+    #hp-stage.hp-dragging {
+      cursor: grabbing;
+    }
+
+    #hp-ghost {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(109 * var(--hp-u));
+      text-align: center;
+      font-size: calc(295 * var(--hp-u));
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--hp-ghost);
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    #store-section.hp-detail #hp-ghost {
+      opacity: 0;
+    }
+
+    #hp-shadow {
+      position: absolute;
+      left: calc(370 * var(--hp-u));
+      top: calc(690 * var(--hp-u));
+      width: calc(700 * var(--hp-u));
+      height: calc(48 * var(--hp-u));
+      border-radius: 999px;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(18, 18, 20, 0.22) 0%,
+        rgba(18, 18, 20, 0.08) 55%,
+        transparent 100%
+      );
+      filter: blur(calc(3 * var(--hp-u)));
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #hp-dots {
+      position: absolute;
+      left: 50%;
+      top: calc(752 * var(--hp-u));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: calc(21 * var(--hp-u));
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.35s ease;
+    }
+
+    #store-section.hp-detail #hp-dots {
+      opacity: 0;
+    }
+
+    .hp-dot {
+      width: max(6px, calc(9 * var(--hp-u)));
+      height: max(6px, calc(9 * var(--hp-u)));
+      border-radius: 50%;
+      background: var(--hp-dot);
+      transition: background-color 0.45s ease;
+    }
+
+    .hp-dot.active {
+      background: var(--hp-ink);
+    }
+
+    #hp-items-layer {
+      position: absolute;
+      inset: 0;
+      transform: translateZ(0);
+      pointer-events: none;
+    }
+
+    .hp-item {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: calc(510 * var(--hp-u));
+      height: calc(510 * var(--hp-u));
+      margin-left: calc(-255 * var(--hp-u));
+      margin-top: calc(-255 * var(--hp-u));
+      transform-origin: 50% 50%;
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .hp-art, .hp-art2, .hp-fly {
+      background-repeat: no-repeat;
+      pointer-events: none;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .hp-art, .hp-art2 {
+      position: absolute;
+      inset: 0;
+      transform: translateZ(0);
+    }
+
+    .hp-fly {
+      filter: url(#hp-clean) drop-shadow(0 12px 18px rgba(18, 18, 20, 0.26));
+    }
+
+    .hp-art.sheet-mode, .hp-art2.sheet-mode, .hp-fly.sheet-mode {
+      background-image: var(--hp-sheet);
+      background-size: 500% 400%;
+    }
+
+    .hp-art.single-mode, .hp-art2.single-mode, .hp-fly.single-mode {
+      background-size: contain;
+      background-position: center !important;
+    }
+
+    .hp-src-tee          { background-image: var(--hp-single-tee); }
+    .hp-src-jeans-jacket { background-image: var(--hp-single-jeans-jacket); }
+    .hp-src-hoodie       { background-image: var(--hp-single-hoodie); }
+    .hp-src-sweater      { background-image: var(--hp-single-sweater); }
+    .hp-src-jacket       { background-image: var(--hp-single-jacket); }
+
+    .hp-fly {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 99999;
+    }
+
+    .hp-art2 {
+      opacity: 0;
+    }
+
+    .hp-art2.swap {
+      transition: opacity 0.35s ease;
+    }
+
+    #hp-close-btn {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: max(36px, calc(44 * var(--hp-u)));
+      height: max(36px, calc(44 * var(--hp-u)));
+      border: 1px solid var(--hp-line);
+      border-radius: 50%;
+      background: rgba(244, 244, 245, 0.92);
+      color: var(--hp-ink);
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+      pointer-events: none;
+      z-index: 420;
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+
+    #hp-close-btn:hover {
+      border-color: var(--hp-yellow);
+      color: var(--hp-yellow);
+    }
+
+    #store-section.hp-detail #hp-close-btn {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    #hp-panel {
+      position: absolute;
+      left: calc(895 * var(--hp-u));
+      top: calc(330 * var(--hp-u));
+      width: calc(410 * var(--hp-u));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 260;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #store-section.hp-detail #hp-panel {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .hp-panel-child {
+      opacity: 0;
+      transform: translateY(calc(18 * var(--hp-u)));
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #store-section.hp-detail .hp-panel-child {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    #hp-prod-cat {
+      font-size: max(8px, calc(9.5 * var(--hp-u)));
+      color: var(--hp-muted);
+    }
+
+    #hp-prod-name {
+      font-size: calc(32 * var(--hp-u));
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      margin-top: calc(10 * var(--hp-u));
+      margin-bottom: calc(12 * var(--hp-u));
+    }
+
+    #hp-prod-desc {
+      font-size: max(12px, calc(13.5 * var(--hp-u)));
+      line-height: 1.55;
+      color: var(--hp-muted);
+      max-width: 28em;
+    }
+
+    #store-section #hp-swatches {
+      display: flex;
+      align-items: center;
+      gap: calc(12 * var(--hp-u));
+      margin-top: calc(20 * var(--hp-u));
+      margin-bottom: calc(24 * var(--hp-u));
+    }
+
+    #store-section .hp-swatch {
+      position: relative;
+      width: max(22px, calc(26 * var(--hp-u)));
+      height: max(22px, calc(26 * var(--hp-u)));
+      border-radius: 50%;
+      border: 1px solid rgba(18, 18, 20, 0.28);
+    }
+
+    #store-section .hp-swatch[data-row="0"] { background-color: var(--hp-swatch-0); }
+    #store-section .hp-swatch[data-row="1"] { background-color: var(--hp-swatch-1); }
+    #store-section .hp-swatch[data-row="2"] { background-color: var(--hp-swatch-2); }
+    #store-section .hp-swatch[data-row="3"] { background-color: var(--hp-swatch-3); }
+
+    .hp-swatch::after {
+      content: "";
+      position: absolute;
+      inset: calc(-5 * var(--hp-u));
+      border-radius: 50%;
+      border: 1px solid rgba(18, 18, 20, 0.75);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.25s ease, transform 0.3s ease;
+    }
+
+    .hp-swatch[aria-checked="true"]::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #hp-add-btn {
+      font-size: max(8px, calc(9.5 * var(--hp-u)));
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--hp-ink);
+      transition: color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    #hp-add-btn:hover {
+      color: var(--hp-yellow);
+      border-color: var(--hp-yellow);
+    }
+
+    #hp-add-btn:active {
+      transform: scale(0.96);
+    }
+
+    #hp-bag-panel {
+      position: absolute;
+      top: max(18px, calc(36 * var(--hp-n)));
+      right: calc(38 * var(--hp-n));
+      bottom: calc(36 * var(--hp-n));
+      width: min(430px, calc(450 * var(--hp-u)));
+      padding: calc(26 * var(--hp-u)) calc(28 * var(--hp-u));
+      background: rgba(181, 182, 184, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--hp-line);
+      border-radius: calc(16 * var(--hp-u));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      opacity: 0;
+      transform: translate3d(36px, 0, 0) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 500;
+    }
+
+    #store-section.hp-bag-open #hp-bag-panel {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+
+    .hp-bag-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hp-line);
+    }
+
+    .hp-bag-title {
+      font-size: max(18px, calc(22 * var(--hp-u)));
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    #hp-bag-close {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--hp-line);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+
+    #hp-bag-close:hover {
+      border-color: var(--hp-yellow);
+      color: var(--hp-yellow);
+    }
+
+    #hp-bag-items {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hp-bag-empty {
+      margin: auto 0;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--hp-muted);
+      padding: 20px 8px;
+    }
+
+    .hp-bag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid rgba(18, 18, 20, 0.14);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .hp-bag-name {
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .hp-bag-meta {
+      font-size: 11px;
+      color: var(--hp-muted);
+      margin-top: 2px;
+    }
+
+    .hp-bag-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hp-qty-btn {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--hp-line);
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+
+    .hp-qty-btn:hover {
+      background: var(--hp-ink);
+      color: #f4f4f5;
+    }
+
+    .hp-bag-footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--hp-line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hp-bag-subtotal {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .hp-order-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hp-order-btn {
+      padding: 11px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--hp-ink);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-align: center;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .hp-order-btn.primary {
+      background: var(--hp-ink);
+      color: #f4f4f5;
+    }
+
+    .hp-order-btn:hover {
+      background: var(--hp-yellow);
+      border-color: var(--hp-yellow);
+      color: #121214;
+    }
+
+    .hp-order-btn[aria-disabled="true"] {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    @media (max-width: 820px) {
+      #store-section {
+        --hp-u: min(100vw / 760, 100vh / 980);
+        height: 780px;
+        min-height: 780px;
+      }
+
+      #hp-stage {
+        width: 100%;
+        height: 100%;
+        left: 0;
+        top: 0;
+        transform: none;
+      }
+
+      #store-section.hp-bag-open #hp-stage {
+        transform: scale(0.92);
+        opacity: 0.35;
+      }
+
+      #hp-ghost {
+        top: 118px;
+        font-size: clamp(72px, 22vw, 148px);
+        letter-spacing: -0.03em;
+      }
+
+      #hp-shadow {
+        left: 50%;
+        top: 455px;
+        width: min(82vw, 360px);
+        height: 28px;
+        transform: translateX(-50%);
+      }
+
+      #store-section.hp-detail #hp-shadow {
+        top: 332px;
+        width: min(72vw, 280px);
+        height: 22px;
+      }
+
+      #hp-dots {
+        top: 505px;
+        gap: 12px;
+      }
+
+      #hp-label-left {
+        left: 18px;
+        top: 18px;
+      }
+
+      #hp-label-right {
+        right: 18px;
+        top: 18px;
+      }
+
+      #hp-label-vert-wrap,
+      #hp-scroll-text {
+        display: none;
+      }
+
+      #hp-index-hud {
+        left: 18px;
+        bottom: 22px;
+      }
+
+      #hp-num-box {
+        font-size: 32px;
+      }
+
+      #hp-idx-divider {
+        height: 22px;
+        margin: 0 12px;
+      }
+
+      #hp-idx-labels {
+        min-width: 0;
+      }
+
+      #hp-scroll-hint {
+        bottom: 26px;
+      }
+
+      #hp-full-store-link {
+        right: 18px;
+        bottom: 24px;
+        padding: 7px 12px;
+      }
+
+      #store-section.hp-detail #hp-close-btn {
+        left: auto;
+        right: 16px;
+        top: 96px;
+        transform: scale(1);
+      }
+
+      #store-section.hp-detail #hp-panel {
+        left: 18px;
+        right: 18px;
+        top: 350px;
+        width: auto;
+        max-width: 440px;
+        margin: 0 auto;
+      }
+
+      #hp-prod-name {
+        font-size: clamp(20px, 6vw, 28px);
+      }
+
+      #hp-prod-desc {
+        font-size: 12.5px;
+        max-width: none;
+      }
+
+      #hp-bag-panel {
+        top: 64px;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        width: auto;
+      }
+    }
+  </style>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="hp-clean" color-interpolation-filters="sRGB">
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="1.1" intercept="-0.1" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+
+  <div id="hp-label-left" class="hp-caps">STUDIO CAPSULE — 6 PIECES</div>
+
+  <div id="hp-label-right" class="hp-caps">
+    <div>HEAVY COTTON<br />JESUS SAVES</div>
+    <button id="hp-open-bag-btn" type="button" aria-label="Open Studio Bag">
+      <span>BAG</span>
+      <span id="hp-bag-count">0</span>
+      <span id="hp-bag-delta" aria-hidden="true">+1</span>
+    </button>
+  </div>
+
+  <div id="hp-label-vert-wrap">
+    <div id="hp-label-vert" class="hp-caps">HEMAN SOUND STUDIO · ADDIS ABABA</div>
+  </div>
+
+  <div id="hp-index-hud">
+    <div id="hp-num-box">
+      <span id="hp-num-roll">01</span>
+    </div>
+    <div id="hp-idx-divider"></div>
+    <div id="hp-idx-labels">
+      <span id="hp-idx-main" class="hp-caps">STUDIO TEE<br />COLLECTION</span>
+      <span id="hp-idx-alt" class="hp-caps">CHOOSE<br />A COLOUR</span>
+    </div>
+  </div>
+
+  <div id="hp-scroll-hint">
+    <svg viewBox="0 0 11 16" fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M5.5 1v13M1.5 10l4 4 4-4" />
+    </svg>
+    <span id="hp-scroll-text" class="hp-caps">DRAG TO EXPLORE</span>
+  </div>
+
+  <a id="hp-full-store-link" href="heman-store/store2.html">FULL STORE →</a>
+
+  <div id="hp-stage">
+    <div id="hp-ghost" aria-hidden="true">HEMAN</div>
+    <div id="hp-shadow"></div>
+
+    <div id="hp-dots" aria-hidden="true">
+      <span class="hp-dot active"></span>
+      <span class="hp-dot"></span>
+      <span class="hp-dot"></span>
+      <span class="hp-dot"></span>
+      <span class="hp-dot"></span>
+    </div>
+
+    <div id="hp-items-layer"></div>
+
+    <button id="hp-close-btn" type="button" aria-label="Close product detail">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" style="width:12px;height:12px;">
+        <path d="M1.5 1.5l9 9M10.5 1.5l-9 9" />
+      </svg>
+    </button>
+
+    <aside id="hp-panel" aria-live="polite">
+      <div id="hp-prod-cat" class="hp-caps hp-panel-child"></div>
+      <h3 id="hp-prod-name" class="hp-panel-child"></h3>
+      <p id="hp-prod-desc" class="hp-panel-child"></p>
+      <div id="hp-swatches" class="hp-panel-child" role="radiogroup" aria-label="Colour">
+        <button class="hp-swatch" type="button" role="radio" aria-checked="false" aria-label="Peach" data-row="0"></button>
+        <button class="hp-swatch" type="button" role="radio" aria-checked="false" aria-label="Pink" data-row="1"></button>
+        <button class="hp-swatch" type="button" role="radio" aria-checked="false" aria-label="Sage" data-row="2"></button>
+        <button class="hp-swatch" type="button" role="radio" aria-checked="false" aria-label="Butter" data-row="3"></button>
+      </div>
+      <button id="hp-add-btn" class="hp-caps hp-panel-child" type="button">ADD TO BAG →</button>
+    </aside>
+  </div>
+
+  <aside id="hp-bag-panel" aria-label="Studio Bag">
+    <div class="hp-bag-header">
+      <div>
+        <h3 class="hp-bag-title">Studio Bag</h3>
+        <div id="hp-bag-sub" class="hp-caps" style="color:var(--hp-muted);font-size:8.5px;">0 ITEMS SELECTED</div>
+      </div>
+      <button id="hp-bag-close" type="button" aria-label="Close Studio Bag">✕</button>
+    </div>
+
+    <div id="hp-bag-items"></div>
+
+    <div class="hp-bag-footer">
+      <div class="hp-bag-subtotal">
+        <span class="hp-caps" style="color:var(--hp-muted);font-size:9px;">ESTIMATED TOTAL</span>
+        <strong id="hp-bag-subtotal-val">0 ETB</strong>
+      </div>
+      <div class="hp-order-grid">
+        <a id="hp-wa-btn" class="hp-order-btn primary" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">WhatsApp</a>
+        <a id="hp-mail-btn" class="hp-order-btn" href="#" aria-disabled="true">Email</a>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (() => {
+      const section = document.getElementById("store-section");
+      if (!section) return;
+
+      const WHATSAPP_NUMBER = "251984054034";
+      const SAMPLE_EMAIL = "booking@hemansound.com";
+
+      const KINDS = {
+        tee: { kindLabel: "STUDIO TEE", titleSuffix: "Studio Tee", price: 1500, category: "Heman Sound · 1,500 ETB", description: "1000×1000px studio tee cutout for Heman Sound sessions." },
+        jeansJacket: { kindLabel: "DENIM JACKET", titleSuffix: "Denim Jacket", price: 2600, category: "Heman Sound · 2,600 ETB", description: "Washed blue jeans studio jacket featuring the Heman brand mark." },
+        hoodie: { kindLabel: "HEMAN HOODIE", titleSuffix: "Jesus Saves Hoodie", price: 2400, category: "Jesus Saves Line · 2,400 ETB", description: "Heavyweight pullover hoodie featuring the Heman brand mark and Jesus Saves lettering." },
+        sweater: { kindLabel: "CREWNECK SWEATER", titleSuffix: "Jesus Saves Sweater", price: 2100, category: "Jesus Saves Line · 2,100 ETB", description: "Crewneck studio sweater with Heman brand artwork and Jesus Saves print." },
+        jacket: { kindLabel: "STUDIO JACKET", titleSuffix: "Jesus Saves Jacket", price: 2800, category: "Jesus Saves Line · 2,800 ETB", description: "Structured zip jacket with Heman brand crest and Jesus Saves detail." },
+        hat: { kindLabel: "BUCKET HAT", titleSuffix: "Bucket Hat", price: 1200, category: "Heman Sound · 1,200 ETB", description: "Single cotton canvas bucket hat on the ring with a soft brim." }
+      };
+
+      const COLOURS = ["Peach", "Pink", "Sage", "Butter"];
+      const COLOR_IMAGE_OVERRIDES = {
+        hoodie: {
+          0: "heman-store/images/heman-hoodie-peach.png",
+          1: "heman-store/images/heman-hoodie-pink.png",
+          2: "heman-store/images/heman-hoodie-sage.png",
+          3: "heman-store/images/heman-hoodie-butter.png"
+        }
+      };
+
+      const RING_ITEMS = [
+        { mode: "single", srcClass: "hp-src-tee",          col: 0, row: 3, kind: "tee" },
+        { mode: "single", srcClass: "hp-src-hoodie",       col: 0, row: 0, kind: "hoodie" },
+        { mode: "single", srcClass: "hp-src-sweater",      col: 0, row: 2, kind: "sweater" },
+        { mode: "sheet",  srcClass: "",                    col: 4, row: 1, kind: "hat" },
+        { mode: "single", srcClass: "hp-src-jacket",       col: 0, row: 2, kind: "jacket" },
+        { mode: "single", srcClass: "hp-src-jeans-jacket", col: 0, row: 0, kind: "jeansJacket" }
+      ];
+
+      const CX = 718, CY = 418, R = 411, DROP = 110, S0 = 0.97, TILT = 9;
+      const N = 6, STEP = (Math.PI * 2) / N, OMEGA = STEP / 4.2;
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const stage = section.querySelector("#hp-stage");
+      const itemsLayer = section.querySelector("#hp-items-layer");
+      const dots = Array.from(section.querySelectorAll("#hp-dots .hp-dot"));
+      const closeBtn = section.querySelector("#hp-close-btn");
+      const prodCat = section.querySelector("#hp-prod-cat");
+      const prodName = section.querySelector("#hp-prod-name");
+      const prodDesc = section.querySelector("#hp-prod-desc");
+      const swatches = Array.from(section.querySelectorAll("#hp-swatches .hp-swatch"));
+      const addBtn = section.querySelector("#hp-add-btn");
+      const numRoll = section.querySelector("#hp-num-roll");
+      const idxMain = section.querySelector("#hp-idx-main");
+      const openBagBtn = section.querySelector("#hp-open-bag-btn");
+      const bagCloseBtn = section.querySelector("#hp-bag-close");
+      const bagCountEl = section.querySelector("#hp-bag-count");
+      const bagDeltaEl = section.querySelector("#hp-bag-delta");
+      const bagSubEl = section.querySelector("#hp-bag-sub");
+      const bagItemsEl = section.querySelector("#hp-bag-items");
+      const bagSubtotalVal = section.querySelector("#hp-bag-subtotal-val");
+      const waBtn = section.querySelector("#hp-wa-btn");
+      const mailBtn = section.querySelector("#hp-mail-btn");
+
+      let bagEntries = [], isBagOpen = false, isDetailOpen = false, selectedIndex = -1;
+      let detailBlend = 0, detailBlendStart = 0, detailBlendFrom = 0, detailBlendTo = 0;
+      const DETAIL_DURATION = reducedMotion ? 1 : 560;
+      const isMobileLayout = () => window.innerWidth <= 820;
+
+      let base = 0, autoWeight = reducedMotion ? 0 : 1;
+      let pointerDown = false, isDragging = false, didDrag = false;
+      let dragStartX = 0, dragStartY = 0, lastPointerX = 0, velocity = 0, flingVel = 0;
+      let lastTime = 0, addResetTimer = 0, deltaTimer = 0;
+
+      const formatETB = (n) => `${n.toLocaleString("en-US")} ETB`;
+
+      function applyLayerVisual(layer, cfg) {
+        layer.classList.remove("sheet-mode", "single-mode", "hp-src-tee", "hp-src-jeans-jacket", "hp-src-hoodie", "hp-src-sweater", "hp-src-jacket");
+        layer.style.backgroundImage = "";
+        if (cfg.mode === "single") {
+          layer.classList.add("single-mode");
+          const override = COLOR_IMAGE_OVERRIDES[cfg.kind] && COLOR_IMAGE_OVERRIDES[cfg.kind][cfg.row];
+          if (override) layer.style.backgroundImage = `url("${override}")`;
+          else if (cfg.srcClass) layer.classList.add(cfg.srcClass);
+          layer.style.backgroundPosition = "center";
+        } else {
+          layer.classList.add("sheet-mode");
+          layer.style.backgroundPosition = `${cfg.col * 25}% ${(cfg.row * 100) / 3}%`;
+        }
+      }
+
+      function addItemToBag(itemCfg) {
+        const key = `${itemCfg.kind}__${itemCfg.row}`;
+        const existing = bagEntries.find((e) => e.key === key);
+        if (existing) existing.qty += 1;
+        else bagEntries.push({ key, kind: itemCfg.kind, row: itemCfg.row, qty: 1 });
+        renderBag();
+      }
+
+      function renderBag() {
+        const totalQty = bagEntries.reduce((sum, e) => sum + e.qty, 0);
+        const subtotal = bagEntries.reduce((sum, e) => sum + KINDS[e.kind].price * e.qty, 0);
+        bagCountEl.textContent = String(totalQty);
+        bagSubEl.textContent = `${totalQty} ${totalQty === 1 ? "ITEM" : "ITEMS"} SELECTED`;
+        bagSubtotalVal.textContent = formatETB(subtotal);
+
+        if (bagEntries.length === 0) {
+          bagItemsEl.innerHTML = `<div class="hp-bag-empty">Your studio bag is empty. Click any garment on the ring and pick a colour to add it.</div>`;
+          waBtn.setAttribute("href", "#"); waBtn.setAttribute("aria-disabled", "true");
+          mailBtn.setAttribute("href", "#"); mailBtn.setAttribute("aria-disabled", "true");
+          return;
+        }
+
+        const msgLines = ["Hello Heman Sound Studio (Addis Ababa), I would like to order:"];
+        bagItemsEl.innerHTML = "";
+        bagEntries.forEach((entry, idx) => {
+          const info = KINDS[entry.kind], colour = COLOURS[entry.row], lineTotal = info.price * entry.qty;
+          msgLines.push(`${idx + 1}. ${colour} ${info.titleSuffix} × ${entry.qty} — ${formatETB(lineTotal)}`);
+          const row = document.createElement("div");
+          row.className = "hp-bag-row";
+          row.innerHTML = `
+            <div>
+              <div class="hp-bag-name">${info.titleSuffix}</div>
+              <div class="hp-bag-meta">${colour} · ${formatETB(lineTotal)}</div>
+            </div>
+            <div class="hp-bag-actions">
+              <button class="hp-qty-btn" type="button" data-dec="${entry.key}" aria-label="Decrease quantity">−</button>
+              <span style="min-width:18px;text-align:center;font-size:12px;font-weight:600;">${entry.qty}</span>
+              <button class="hp-qty-btn" type="button" data-inc="${entry.key}" aria-label="Increase quantity">+</button>
+            </div>
+          `;
+          bagItemsEl.appendChild(row);
+        });
+
+        msgLines.push(`Estimated Total: ${formatETB(subtotal)}`);
+        const encoded = encodeURIComponent(msgLines.join("\n"));
+        const subject = encodeURIComponent(`Heman Sound Order (${totalQty} ${totalQty === 1 ? "item" : "items"})`);
+        waBtn.setAttribute("href", `https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}`); waBtn.removeAttribute("aria-disabled");
+        mailBtn.setAttribute("href", `mailto:${SAMPLE_EMAIL}?subject=${subject}&body=${encoded}`); mailBtn.removeAttribute("aria-disabled");
+      }
+
+      bagItemsEl.addEventListener("click", (e) => {
+        const key = e.target.getAttribute("data-dec") || e.target.getAttribute("data-inc");
+        if (!key) return;
+        const found = bagEntries.find((item) => item.key === key);
+        if (!found) return;
+        found.qty += e.target.hasAttribute("data-inc") ? 1 : -1;
+        if (found.qty <= 0) bagEntries = bagEntries.filter((item) => item.key !== key);
+        renderBag();
+      });
+
+      function setBagOpen(open) {
+        if (open && isDetailOpen) closeDetail();
+        isBagOpen = open;
+        section.classList.toggle("hp-bag-open", open);
+        renderBag();
+      }
+
+      openBagBtn.addEventListener("click", () => setBagOpen(!isBagOpen));
+      bagCloseBtn.addEventListener("click", () => setBagOpen(false));
+
+      const itemEls = RING_ITEMS.map((cfg, idx) => {
+        const el = document.createElement("div");
+        el.className = "hp-item";
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        const art = document.createElement("div"); art.className = "hp-art";
+        const art2 = document.createElement("div"); art2.className = "hp-art2";
+        el.appendChild(art); el.appendChild(art2);
+        itemsLayer.appendChild(el);
+
+        const state = { index: idx, mode: cfg.mode, srcClass: cfg.srcClass, kind: cfg.kind, col: cfg.col, row: cfg.row, el, art, art2, ringX: CX, bounceStart: 0 };
+        applyLayerVisual(art, state); applyLayerVisual(art2, state);
+
+        el.addEventListener("pointerenter", () => {
+          if (isDetailOpen || isDragging || isBagOpen) return;
+          numRoll.textContent = String(idx + 1).padStart(2, "0");
+          idxMain.innerHTML = `${KINDS[state.kind].kindLabel}<br />COLLECTION`;
+        });
+        el.addEventListener("click", (e) => {
+          if (didDrag || isDragging || isBagOpen || isDetailOpen) { e.preventDefault(); e.stopPropagation(); didDrag = false; return; }
+          openDetail(idx);
+        });
+        return state;
+      });
+
+      function syncPanel(item) {
+        const info = KINDS[item.kind];
+        prodCat.textContent = info.category;
+        prodName.textContent = `${COLOURS[item.row]} ${info.titleSuffix}`;
+        prodDesc.textContent = info.description;
+        swatches.forEach((btn) => btn.setAttribute("aria-checked", Number(btn.dataset.row) === item.row ? "true" : "false"));
+      }
+
+      function openDetail(idx) {
+        if (isBagOpen) setBagOpen(false);
+        selectedIndex = idx; isDetailOpen = true; flingVel = 0;
+        section.classList.add("hp-detail");
+        syncPanel(itemEls[idx]);
+        numRoll.textContent = String(idx + 1).padStart(2, "0");
+        if (isMobileLayout()) { closeBtn.style.left = ""; closeBtn.style.top = ""; }
+        else { closeBtn.style.left = `calc(${470 + 205 * 1.12} * var(--hp-u))`; closeBtn.style.top = `calc(${425 - 200 * 1.12} * var(--hp-u))`; }
+        detailBlendFrom = detailBlend; detailBlendTo = 1; detailBlendStart = performance.now();
+      }
+
+      function closeDetail() {
+        isDetailOpen = false;
+        section.classList.remove("hp-detail");
+        numRoll.textContent = "01";
+        idxMain.innerHTML = `${KINDS[RING_ITEMS[0].kind].kindLabel}<br />COLLECTION`;
+        detailBlendFrom = detailBlend; detailBlendTo = 0; detailBlendStart = performance.now();
+      }
+
+      closeBtn.addEventListener("click", closeDetail);
+      stage.addEventListener("click", (e) => { if (isDetailOpen && e.target === stage) closeDetail(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (isBagOpen) setBagOpen(false);
+        else if (isDetailOpen) closeDetail();
+      });
+
+      swatches.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!isDetailOpen || selectedIndex < 0) return;
+          const item = itemEls[selectedIndex];
+          item.row = Number(btn.dataset.row);
+          syncPanel(item);
+          applyLayerVisual(item.art2, item);
+          item.art2.classList.add("swap");
+          void item.art2.offsetWidth;
+          item.art2.style.opacity = "1";
+          item.bounceStart = performance.now();
+          setTimeout(() => { applyLayerVisual(item.art, item); item.art2.classList.remove("swap"); item.art2.style.opacity = "0"; }, 360);
+        });
+      });
+
+      function onItemLandedInBag(itemCfg) {
+        addItemToBag(itemCfg);
+        bagDeltaEl.classList.add("show");
+        clearTimeout(deltaTimer);
+        deltaTimer = setTimeout(() => bagDeltaEl.classList.remove("show"), 1300);
+        if (reducedMotion) return;
+        openBagBtn.animate(
+          [
+            { transform: "scale(1) rotate(0deg)" },
+            { transform: "scale(1.24) rotate(-6deg)", offset: 0.45 },
+            { transform: "scale(0.95) rotate(3deg)", offset: 0.78 },
+            { transform: "scale(1) rotate(0deg)" }
+          ],
+          { duration: 500, easing: "ease-out" }
+        );
+      }
+
+      function flyToBag(sourceEl, itemCfg) {
+        const srcRect = sourceEl.getBoundingClientRect();
+        const bagRect = openBagBtn.getBoundingClientRect();
+        const startX = srcRect.left, startY = srcRect.top, width = srcRect.width, height = srcRect.height;
+        const endX = bagRect.left + bagRect.width / 2 - width / 2;
+        const endY = bagRect.top + bagRect.height / 2 - height / 2;
+        const ctrlX = startX + 0.62 * (endX - startX);
+        const ctrlY = Math.max(0, Math.min(startY, endY) - 0.14 * height);
+
+        const fly = document.createElement("div");
+        fly.className = "hp-fly";
+        fly.style.width = `${width}px`;
+        fly.style.height = `${height}px`;
+        applyLayerVisual(fly, itemCfg);
+        document.body.appendChild(fly);
+
+        const minScale = Math.max(0.06, (bagRect.height * 0.9) / Math.max(1, width));
+        const keyframes = [];
+        for (let i = 0; i <= 25; i++) {
+          const t = i / 25, inv = 1 - t;
+          const x = inv * inv * startX + 2 * inv * t * ctrlX + t * t * endX;
+          const y = inv * inv * startY + 2 * inv * t * ctrlY + t * t * endY;
+          const sc = t < 0.12 ? 1 + 0.06 * Math.sin((Math.PI * (t / 0.12)) / 2) : 1.06 - (1.06 - minScale) * Math.pow((t - 0.12) / 0.88, 0.55);
+          keyframes.push({ offset: t, transform: `translate3d(${x}px, ${y}px, 0) scale(${sc}) rotate(${-14 * Math.sin(Math.PI * t)}deg)`, opacity: t > 0.9 ? 1 - 0.6 * ((t - 0.9) / 0.1) : 1 });
+        }
+
+        const anim = fly.animate(keyframes, { duration: 860, easing: "cubic-bezier(0.45, 0, 0.25, 1)", fill: "forwards" });
+        anim.onfinish = () => { fly.remove(); onItemLandedInBag(itemCfg); };
+      }
+
+      addBtn.addEventListener("click", () => {
+        if (!isDetailOpen || selectedIndex < 0) return;
+        const item = itemEls[selectedIndex];
+        addBtn.textContent = "ADDED TO BAG ✓";
+        clearTimeout(addResetTimer);
+        addResetTimer = setTimeout(() => { addBtn.textContent = "ADD TO BAG →"; }, 1800);
+        if (reducedMotion) { onItemLandedInBag(item); return; }
+        flyToBag(item.el, item);
+      });
+
+      function resetPointerState() { pointerDown = false; isDragging = false; stage.classList.remove("hp-dragging"); }
+      stage.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || isDetailOpen || isBagOpen) return;
+        pointerDown = true; isDragging = false; didDrag = false;
+        dragStartX = e.clientX; dragStartY = e.clientY; lastPointerX = e.clientX;
+        velocity = 0; flingVel = 0;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!pointerDown || isDetailOpen || isBagOpen) return;
+        if (!isDragging && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 8) {
+          isDragging = true; didDrag = true; stage.classList.add("hp-dragging");
+        }
+        if (isDragging) {
+          const pxToDesign = 1440 / (stage.clientWidth || 1440);
+          const dTheta = ((e.clientX - lastPointerX) * pxToDesign) / R;
+          base += dTheta; velocity = 0.6 * velocity + 0.4 * dTheta; autoWeight = 0;
+        }
+        lastPointerX = e.clientX;
+      });
+      function finishDrag() {
+        if (!pointerDown) return;
+        const wasDragging = isDragging;
+        resetPointerState();
+        if (wasDragging) { flingVel = Math.max(-0.12, Math.min(0.12, velocity)); autoWeight = 0; setTimeout(() => { didDrag = false; }, 60); }
+      }
+      window.addEventListener("pointerup", finishDrag);
+      window.addEventListener("pointercancel", () => { resetPointerState(); didDrag = false; });
+
+      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+      function tick(now) {
+        if (!lastTime) lastTime = now;
+        const dt = Math.min(50, now - lastTime);
+        lastTime = now;
+
+        if (detailBlend !== detailBlendTo) {
+          const rawT = Math.min(1, (now - detailBlendStart) / DETAIL_DURATION);
+          detailBlend = detailBlendFrom + (detailBlendTo - detailBlendFrom) * (reducedMotion ? rawT : easeInOutCubic(rawT));
+          if (rawT >= 1) detailBlend = detailBlendTo;
+        }
+
+        if (!isDragging && !isDetailOpen && !isBagOpen && !document.hidden && !reducedMotion) {
+          if (Math.abs(flingVel) >= 0.0005) { base += flingVel * (dt / 16.667); flingVel *= Math.pow(0.92, (dt / 1000) * 60); }
+          else flingVel = 0;
+          autoWeight = Math.min(1, autoWeight + 0.8 * (dt / 1000));
+          base += OMEGA * (dt / 1000) * autoWeight;
+        }
+
+        let frontIdx = 0, maxCos = -Infinity;
+        const mobile = isMobileLayout();
+        const stageRect = stage.getBoundingClientRect();
+        const stageW = stage.clientWidth || window.innerWidth;
+        const uPx = (stageRect.width || 1440) / 1440;
+        const mCx = stageW * 0.5, mCy = 310, mR = Math.min(195, stageW * 0.34), mDrop = 58, mScaleBase = Math.min(0.68, stageW / 620);
+
+        for (let i = 0; i < N; i++) {
+          const theta = base + i * STEP, c = Math.cos(theta), s = Math.sin(theta), k = (1 + c) / 2;
+          if (c > maxCos) { maxCos = c; frontIdx = i; }
+
+          const rx = mobile ? mCx + mR * s : CX + R * s;
+          const ry = mobile ? mCy + (1 - k) * mDrop : CY + (1 - k) * DROP;
+          const rScale = (mobile ? mScaleBase : S0) * (0.72 + 0.28 * k);
+          const rRot = TILT * s;
+          const rZ = Math.round(k * 100) + 1;
+
+          const item = itemEls[i];
+          item.ringX = rx;
+
+          let bScale = 1;
+          if (item.bounceStart > 0 && !reducedMotion) {
+            const bt = (now - item.bounceStart) / 420;
+            if (bt < 1) bScale = 1 + 0.035 * Math.sin(Math.PI * bt);
+            else item.bounceStart = 0;
+          }
+
+          let fx = rx, fy = ry, fScale = rScale * bScale, fRot = rRot, fZ = rZ, fOpacity = 1;
+          if (detailBlend > 0.001 && selectedIndex >= 0) {
+            if (i === selectedIndex) {
+              const targetX = mobile ? mCx : 470;
+              const targetY = mobile ? 196 : 425;
+              const targetScale = mobile ? Math.min(0.56, stageW / 740) : 1.12;
+              fx = rx + (targetX - rx) * detailBlend;
+              fy = ry + (targetY - ry) * detailBlend;
+              fScale = (rScale * (1 - detailBlend) + targetScale * detailBlend) * bScale;
+              fRot = rRot * (1 - detailBlend);
+              fZ = detailBlend > 0.5 ? 260 : rZ;
+            } else {
+              const dir = rx >= itemEls[selectedIndex].ringX ? 1 : -1;
+              fx = rx + dir * (mobile ? 140 : 240) * detailBlend;
+              fScale = rScale * (1 - 0.45 * detailBlend) * bScale;
+              fOpacity = Math.max(0, 1 - 1.4 * detailBlend);
+            }
+          }
+
+          const tx = Math.round((mobile ? fx : fx * uPx) * 100) / 100;
+          const ty = Math.round((mobile ? fy : fy * uPx) * 100) / 100;
+          item.el.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${Math.round(fScale * 1000) / 1000}) rotate(${Math.round(fRot * 100) / 100}deg)`;
+          item.el.style.zIndex = String(fZ);
+          item.el.style.opacity = String(Math.round(fOpacity * 1000) / 1000);
+        }
+
+        const activeDot = frontIdx % 5;
+        dots.forEach((dot, idx) => dot.classList.toggle("active", idx === activeDot));
+        requestAnimationFrame(tick);
+      }
+
+      renderBag();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</section>
 
 <!-- NEWS SECTION -->
-<section class="news"><div class="w-layout-blockcontainer container w-container"><h2 data-w-id="0c98f2fa-0d0f-c795-4930-1dca54d9f59b" style="opacity:0" class="fweight-extrabold">NEWS &amp; UPDATES</h2><div class="home-news"><div class="w-dyn-list"><div role="list" class="row-collection w-dyn-items"><div role="listitem" class="w-dyn-item"><a data-w-id="34b374bb-316e-71f2-2998-0888461dd277" href="https://www.youtube.com/@heman_sound" target="_blank" class="collection-link w-inline-block"><div data-w-id="34b374bb-316e-71f2-2998-0888461dd277" class="trigger-hover"></div><div id="w-node-_34b374bb-316e-71f2-2998-0888461dd279-3a471e50" data-w-id="34b374bb-316e-71f2-2998-0888461dd279" class="image-wrapper"><img loading="eager" src="images/666efbf3d12ff507b70e21a4_european-tour.jpeg" alt="" class="wrapped-image landscape"/><div style="display:block;width:100%;height:100%" class="cover-wipe"></div></div><div id="w-node-_34b374bb-316e-71f2-2998-0888461dd27c-3a471e50" data-w-id="34b374bb-316e-71f2-2998-0888461dd27c" class="news-tag feature">LIVE</div><div id="w-node-_34b374bb-316e-71f2-2998-0888461dd27d-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="collection-item-title"><h3 class="fsize-medium">HEMAN SOUND ANNOUNCES NEW LIVE RECORDING SESSIONS IN ADDIS ABABA</h3></div><div id="w-node-_34b374bb-316e-71f2-2998-0888461dd27f-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="desc"><div class="short-desc">THE COLLECTIVE HAS UNVEILED PLANS FOR AN UPCOMING SERIES OF MULTITRACK LIVE WORSHIP SESSIONS RECORDED DIRECTLY IN THE STUDIO.</div></div></a></div></div></div><div class="w-dyn-list"><div role="list" class="row-collection w-dyn-items"><div role="listitem" class="w-dyn-item"><a data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f1" href="https://www.youtube.com/@heman_sound" target="_blank" class="collection-link w-inline-block"><div data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f2" class="trigger-hover"></div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f6-3a471e50" data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f6" class="news-tag feature">INSPIRATION</div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f7-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="collection-item-title"><h3 class="fsize-xxsmall">THE HEART BEHIND OUR WORSHIP ARRANGEMENTS</h3></div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f9-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="desc"><div class="short-desc">EXPLORING THE BLEND OF TRADITIONAL ETHIOPIAN WORSHIP MELODIES AND MODERN ANALOG SOUND PRODUCTION.</div></div></a></div><div role="listitem" class="w-dyn-item"><a data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f1" href="https://www.youtube.com/@heman_sound" target="_blank" class="collection-link w-inline-block"><div data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f2" class="trigger-hover"></div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f6-3a471e50" data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f6" class="news-tag feature">STUDIO</div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f7-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="collection-item-title"><h3 class="fsize-xxsmall">PROFESSIONAL STUDIO RECORDING GEAR &amp; TECHNIQUES</h3></div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f9-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="desc"><div class="short-desc">ACHIEVING EXCEPTIONAL CLARITY AND DYNAMIC BALANCE IN LIVE MULTI-TRACK AUDIO ENGINEERING.</div></div></a></div><div role="listitem" class="w-dyn-item"><a data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f1" href="https://www.youtube.com/@heman_sound" target="_blank" class="collection-link w-inline-block"><div data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f2" class="trigger-hover"></div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f6-3a471e50" data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f6" class="news-tag feature">LIVE</div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f7-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="collection-item-title"><h3 class="fsize-xxsmall">LIVE WORSHIP NIGHT HIGHLIGHTS IN ADDIS ABABA</h3></div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f9-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="desc"><div class="short-desc">RELIVING THE POWERFUL MOMENTS OF FELLOWSHIP AND MUSICAL WORSHIP FROM OUR RECENT CONCERT.</div></div></a></div></div></div></div><div class="bottom-button-wrapper center"><a href="https://www.youtube.com/@heman_sound" target="_blank" data-w-id="0c98f2fa-0d0f-c795-4930-1dca54d9f59f" style="opacity:0" class="button center w-button">VIEW ALL NEWS</a><div data-w-id="0c98f2fa-0d0f-c795-4930-1dca54d9f5a1" style="width:0px" class="line-separator"></div></div></div></section>
+<section class="news"><div class="w-layout-blockcontainer container w-container"><h2 data-w-id="0c98f2fa-0d0f-c795-4930-1dca54d9f59b" style="opacity:0" class="fweight-extrabold">NEWS &amp; UPDATES</h2><div class="home-news"><div class="w-dyn-list"><div role="list" class="row-collection w-dyn-items"><div role="listitem" class="w-dyn-item"><a data-w-id="34b374bb-316e-71f2-2998-0888461dd277" href="https://www.youtube.com/@heman_sound" target="_blank" class="collection-link w-inline-block"><div data-w-id="34b374bb-316e-71f2-2998-0888461dd277" class="trigger-hover"></div><div id="w-node-_34b374bb-316e-71f2-2998-0888461dd279-3a471e50" data-w-id="34b374bb-316e-71f2-2998-0888461dd279" class="image-wrapper"><img loading="eager" src="images/666efbf3d12ff507b70e21a4_european-tour.jpeg" alt="" class="wrapped-image landscape"/><div style="display:block;width:100%;height:100%" class="cover-wipe"></div></div><div id="w-node-_34b374bb-316e-71f2-2998-0888461dd27c-3a471e50" data-w-id="34b374bb-316e-71f2-2998-0888461dd27c" class="news-tag feature">LIVE</div><div id="w-node-_34b374bb-316e-71f2-2998-0888461dd27d-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="collection-item-title"><h3 class="fsize-medium">HEMAN SOUND ANNOUNCES NEW LIVE RECORDING SESSIONS IN ADDIS ABABA</h3></div><div id="w-node-_34b374bb-316e-71f2-2998-0888461dd27f-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="desc"><div class="short-desc">THE COLLECTIVE HAS UNVEILED PLANS FOR AN UPCOMING SERIES OF MULTITRACK LIVE WORSHIP SESSIONS RECORDED DIRECTLY IN THE STUDIO.</div></div></a></div></div></div><div class="w-dyn-list"><div role="list" class="row-collection w-dyn-items"><div role="listitem" class="w-dyn-item"><a data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f1" href="https://www.youtube.com/@heman_sound" target="_blank" class="collection-link w-inline-block"><div data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f2" class="trigger-hover"></div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f6-3a471e50" data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f6" class="news-tag feature">INSPIRATION</div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f7-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="collection-item-title"><h3 class="fsize-xxsmall">THE HEART BEHIND OUR WORSHIP ARRANGEMENTS</h3></div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f9-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="desc"><div class="short-desc">EXPLORING THE BLEND OF TRADITIONAL ETHIOPIAN WORSHIP MELODIES AND MODERN ANALOG SOUND PRODUCTION.</div></div></a></div><div role="listitem" class="w-dyn-item"><a data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f1" href="https://www.youtube.com/@heman_sound" target="_blank" class="collection-link w-inline-block"><div data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f2" class="trigger-hover"></div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f6-3a471e50" data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f6" class="news-tag feature">STUDIO</div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f7-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="collection-item-title"><h3 class="fsize-xxsmall">PROFESSIONAL STUDIO RECORDING GEAR &amp; TECHNIQUES</h3></div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f9-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="desc"><div class="short-desc">ACHIEVING EXCEPTIONAL CLARITY AND DYNAMIC BALANCE IN LIVE MULTI-TRACK AUDIO ENGINEERING.</div></div></a></div><div role="listitem" class="w-dyn-item"><a data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f1" href="https://www.youtube.com/@heman_sound" target="_blank" class="collection-link w-inline-block"><div data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f2" class="trigger-hover"></div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f6-3a471e50" data-w-id="f188bf82-3a6b-a75a-0c88-e96494c894f6" class="news-tag feature">LIVE</div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f7-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="collection-item-title"><h3 class="fsize-xxsmall">LIVE WORSHIP NIGHT HIGHLIGHTS IN ADDIS ABABA</h3></div><div id="w-node-f188bf82-3a6b-a75a-0c88-e96494c894f9-3a471e50" style="-webkit-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-moz-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);-ms-transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);transform:translate3d(0, 110%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);opacity:0" class="desc"><div class="short-desc">RELIVING THE POWERFUL MOMENTS OF FELLOWSHIP AND MUSICAL WORSHIP FROM OUR RECENT CONCERT.</div></div></a></div></div></div><div class="bottom-button-wrapper center"><a href="https://www.youtube.com/@heman_sound" target="_blank" data-w-id="0c98f2fa-0d0f-c795-4930-1dca54d9f59f" style="opacity:0" class="button center w-button">VIEW ALL NEWS</a><div data-w-id="0c98f2fa-0d0f-c795-4930-1dca54d9f5a1" style="width:0px" class="line-separator"></div></div></div></section>
 
 <!-- NEWSLETTER SECTION -->
 <section class="newsletter"><div class="newsletter-content"><h6 class="heading-newsletter">NEWSLETTER</h6><div class="paragraph-newsletter">STAY TUNED FOR EXCLUSIVE UPDATES, NEW MUSIC RELEASES, AND UPCOMING LIVE WORSHIP EVENTS IN ADDIS ABABA.</div><div class="newsletter-form-wrap"><div class="form-block w-form"><form id="wf-form-Newsletter-Form" name="wf-form-Newsletter-Form" data-name="Newsletter Form" method="get" class="form-newsletter" data-wf-page-id="6683c21d2e6117c63a471e50" data-wf-element-id="9579af7f-7305-8166-b903-8ac9a2eadcc7"><input class="newsletter-textfield w-input" maxlength="256" name="email-2" data-name="Email 2" placeholder="YOUR EMAIL ADDRESS" type="email" id="email-2" required=""/><input type="submit" data-wait="PLEASE WAIT..." class="newsletter-btn w-button" value="JOIN"/></form><div class="success-message w-form-done"><div>💙 THANK YOU! YOU ARE SUBSCRIBED TO HEMAN SOUND UPDATES!</div></div><div class="success-message error w-form-fail"><div>OOPS! SOMETHING WENT WRONG WHILE SUBMITTING THE FORM.</div></div></div></div></div></section>
 
-<!-- REFINED PROFESSIONAL FOOTER (UPDATED JESUS SAVES LINK) -->
-<footer class="heman-footer">
-  <div class="footer-top-row">
+<!-- STUDIO.HTML ORGANIZED SHARED FOOTER -->
+<footer class="sonic-footer">
+  <div class="sonic-footer-grid">
     <div class="footer-col-brand">
       <h3>HEMAN SOUND</h3>
       <p>A LIVE MUSICAL MINISTRY AND PROFESSIONAL RECORDING STUDIO BASED IN ADDIS ABABA, ETHIOPIA.</p>
@@ -856,32 +2358,33 @@
     <div class="footer-col-links">
       <h5>PAGES</h5>
       <ul>
-        <li><a href="index.html">HOME</a></li>
-        <li><a href="about us/about.html">ABOUT</a></li>
-        <li><a href="music-scroll/music.html">MUSIC</a></li>
-        <li><a href="heman-store/store.html">STORE</a></li>
+        <li><a href="index.html" class="sonic-footer-link">HOME</a></li>
+        <li><a href="music-scroll/live.html" class="sonic-footer-link">LIVE</a></li>
+        <li><a href="about us/about.html" class="sonic-footer-link">ABOUT</a></li>
+        <li><a href="music-scroll/music.html" class="sonic-footer-link">MUSIC</a></li>
+        <li><a href="heman-store/store.html" class="sonic-footer-link">STORE</a></li>
       </ul>
     </div>
 
     <div class="footer-col-links">
       <h5>STUDIO &amp; SOUND</h5>
       <ul>
-        <li><a href="studio-sessions/studio.html">STUDIO SESSIONS</a></li>
-        <li><a href="mix-produce-workflow/mix.html">MIXING</a></li>
-        <li><a href="music-scroll/music.html">DISCOGRAPHY</a></li>
-        <li><a href="contact/contact.html">BOOKINGS</a></li>
+        <li><a href="studio-sessions/studio.html" class="sonic-footer-link">STUDIO SESSIONS</a></li>
+        <li><a href="mix-produce-workflow/mix.html" class="sonic-footer-link">MIXING</a></li>
+        <li><a href="music-discography/discography.html" class="sonic-footer-link">DISCOGRAPHY</a></li>
+        <li><a href="contact/contact.html" class="sonic-footer-link">BOOKINGS</a></li>
       </ul>
     </div>
 
     <div class="footer-col-links">
       <h5>MINISTRY &amp; MORE</h5>
       <ul>
-        <li><a href="https://www.youtube.com/@heman_sound" target="_blank">YOUTUBE CHANNEL</a></li>
-        <li><a href="jesus/jesus.html">JESUS SAVES</a></li>
-        <li><a href="music-scroll/music.html">NEWS</a></li>
-        <li><a href="contact/contact.html">CONTACT</a></li>
-        <li><a href="about us/about.html">STYLE GUIDE</a></li>
-        <li><a href="contact/contact.html">LICENSING</a></li>
+        <li><a href="https://www.youtube.com/@heman_sound" target="_blank" rel="noopener noreferrer" class="sonic-footer-link">YOUTUBE CHANNEL</a></li>
+        <li><a href="jesus/jesus.html" class="sonic-footer-link">JESUS SAVES</a></li>
+        <li><a href="music-scroll/music.html" class="sonic-footer-link">NEWS</a></li>
+        <li><a href="contact/contact.html" class="sonic-footer-link">CONTACT</a></li>
+        <li><a href="about us/about.html" class="sonic-footer-link">STYLE GUIDE</a></li>
+        <li><a href="contact/contact.html" class="sonic-footer-link">LICENSING</a></li>
       </ul>
     </div>
   </div>
@@ -908,7 +2411,7 @@
     <div class="heman-order-actions">
       <a href="#" target="_blank" id="hemanModalWhatsapp" class="heman-order-action-btn heman-btn-whatsapp">Order on WhatsApp (+251 984 054 034)</a>
       <a href="#" id="hemanModalEmail" class="heman-order-action-btn heman-btn-email">Order via Email (booking@hemansound.com)</a>
-      <a href="heman-store/store.html" class="heman-order-action-btn heman-btn-contact">Open Full Merch Store</a>
+      <a href="heman-store/store2.html" class="heman-order-action-btn heman-btn-contact">Open Full Merch Store</a>
     </div>
   </div>
 </div>
@@ -916,21 +2419,37 @@
 <!-- INTERACTIVE HOVER PREVIEW & ANIMATED MOBILE NAVBAR JAVASCRIPT -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  // Mobile Menu Toggle & Animation Logic
+  // Mobile Menu Toggle & Full-bleed Drawer Logic
   const mobileBtn = document.getElementById('mobileMenuBtn');
   const mobileDropdown = document.getElementById('mobileDropdown');
+
+  function setMobileMenu(open) {
+    if (!mobileBtn || !mobileDropdown) return;
+    mobileBtn.classList.toggle('active', open);
+    mobileDropdown.classList.toggle('open', open);
+    mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mobileDropdown.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
 
   if (mobileBtn && mobileDropdown) {
     mobileBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      mobileBtn.classList.toggle('active');
-      mobileDropdown.classList.toggle('open');
+      setMobileMenu(!mobileDropdown.classList.contains('open'));
+    });
+
+    mobileDropdown.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setMobileMenu(false));
     });
 
     document.addEventListener('click', (e) => {
       if (!mobileDropdown.contains(e.target) && !mobileBtn.contains(e.target)) {
-        mobileDropdown.classList.remove('open');
-        mobileBtn.classList.remove('active');
+        setMobileMenu(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileDropdown.classList.contains('open')) {
+        setMobileMenu(false);
       }
     });
   }
@@ -1017,6 +2536,587 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+</script>
+
+<!-- SHATTERED GLASS HERO (TRANSPARENT OVER GREY NOISY PAGE BACKGROUND) -->
+<script type="module">
+  import * as THREE from 'three';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+  const heroEl = document.querySelector('.hero');
+  const canvas = document.getElementById('heman-hero-glass');
+  const video = document.getElementById('hemanHeroVideoSrc');
+  const heroTextEl = heroEl ? heroEl.querySelector('.hero-text') : null;
+  const heroCardEl = heroEl ? heroEl.querySelector('.hero-feature-music') : null;
+  if (!heroEl || !canvas || !video) throw new Error('Hero glass elements missing');
+
+     const heroStyle = document.createElement('style');
+    heroStyle.textContent = `
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: transparent !important;
+    }
+    .hero .container-hero {
+      position: relative;
+      background: transparent !important;
+    }
+    .hero .hero-image {
+      background: transparent !important;
+      z-index: 1 !important;
+    }
+    #heman-hero-glass {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      background: transparent !important;
+      z-index: 2 !important;
+      pointer-events: auto;
+    }
+    .hero .card-wipe-r,
+    .hero .card-opacity {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .hero .hero-text,
+    .hero .hero-feature-music {
+      z-index: 4 !important;
+    }
+    .hero .hero-feature-music {
+      background: linear-gradient(145deg, rgba(24, 24, 29, 0.82), rgba(38, 33, 31, 0.72)) !important;
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid rgba(255, 214, 165, 0.24);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 18px 40px rgba(0, 0, 0, 0.42);
+      transform-origin: center center;
+    }
+    .hero .hero-feature-music,
+    .hero .hero-feature-music .card-album-title,
+    .hero .hero-feature-music .hero-feature-listen {
+      color: #f4f3f0 !important;
+    }
+    .hero .hero-feature-music .img-stream-icons {
+      filter: invert(1) brightness(1.1);
+    }
+    .hero .hero-feature-music .wave-lottie svg,
+    .hero .hero-feature-music .wave-lottie path {
+      stroke: #f59e0b !important;
+      fill: #f59e0b !important;
+    }
+    .hero .hero-feature-music .image-wrapper-hero-album {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Desktop / PC scale polish */
+    @media screen and (min-width: 901px) {
+      .hero .hero-feature-music {
+        transform: scale(0.84) !important;
+        transform-origin: right bottom !important;
+        padding: 8px !important;
+        border-radius: 16px !important;
+      }
+      .hero .hero-feature-music .card-album-title {
+        font-size: 0.88rem !important;
+        line-height: 1.15 !important;
+      }
+      .hero .hero-feature-music .wave,
+      .hero .hero-feature-music .wave-lottie {
+        height: 24px !important;
+      }
+      .hero .hero-feature-music .image-wrapper-hero-album {
+        width: 96px !important;
+        min-width: 96px !important;
+        height: 96px !important;
+        min-height: 96px !important;
+        max-height: 96px !important;
+      }
+    }
+
+    /* Mobile layout & scale polish */
+    @media screen and (max-width: 900px) {
+      .hero {
+        margin-top: 56px !important;
+        min-height: 430px;
+        max-height: 62vh;
+        overflow: hidden !important;
+      }
+      .hero .container-hero {
+        position: static !important;
+        height: 100%;
+      }
+      .hero .hero-text {
+        justify-content: flex-start;
+        padding-top: 14%;
+      }
+      .hero .hero-heading {
+        font-size: clamp(1.85rem, 8.2vw, 2.75rem) !important;
+        letter-spacing: -0.03em !important;
+        line-height: 1.04 !important;
+        white-space: nowrap;
+      }
+      .hero .hero-feature-music {
+        position: absolute !important;
+        left: 14px !important;
+        right: 14px !important;
+        bottom: 10px !important;
+        top: auto !important;
+        margin: 0 auto !important;
+        max-width: 336px !important;
+        width: calc(100% - 28px) !important;
+        padding: 5px !important;
+        border-radius: 13px !important;
+        background: linear-gradient(145deg, rgba(22, 22, 27, 0.88), rgba(45, 36, 30, 0.78)) !important;
+        border: 1px solid rgba(255, 214, 165, 0.26);
+        backdrop-filter: blur(18px) saturate(145%);
+        -webkit-backdrop-filter: blur(18px) saturate(145%);
+      }
+      .hero .hero-feature-music .feature-hero-item,
+      .hero .hero-feature-music .w-dyn-item {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+      }
+      .hero .hero-feature-music .hero-feat-stream-content {
+        padding: 2px 6px 2px 8px !important;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .hero .hero-feature-music .card-album-title {
+        font-size: 0.72rem !important;
+        line-height: 1.15 !important;
+      }
+      .hero .hero-feature-music .hero-feature-listen {
+        font-size: 0.62rem !important;
+      }
+      .hero .hero-feature-music .wave {
+        display: block !important;
+        width: 100% !important;
+        height: 18px !important;
+        margin-top: 3px !important;
+        opacity: 0.92;
+      }
+      .hero .hero-feature-music .wave-lottie {
+        width: 100% !important;
+        height: 18px !important;
+      }
+      .hero .hero-feature-music .image-wrapper-hero-album {
+        width: 66px !important;
+        min-width: 66px !important;
+        height: 66px !important;
+        min-height: 66px !important;
+        max-height: 66px !important;
+        flex: 0 0 66px !important;
+      }
+    }
+  `;
+
+  document.head.appendChild(heroStyle);
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setClearColor(0x000000, 0);
+  } catch (err) {
+    console.warn('Hero WebGL init failed:', err);
+    heroStyle.remove();
+    video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;z-index:0;';
+    throw err;
+  }
+
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const TEX_SCALE = Math.max(1.5, DPR);
+  renderer.setPixelRatio(DPR);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new THREE.Scene();
+
+  const FOV_DEG = 30;
+  const FOV_RAD = THREE.MathUtils.degToRad(FOV_DEG);
+  const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 1, 8000);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.44;
+
+  const keyLight = new THREE.DirectionalLight(0xeef3ff, 1.35);
+  keyLight.position.set(-600, 700, 900);
+  scene.add(keyLight);
+
+  const vidCanvas = document.createElement('canvas');
+  const vidCtx = vidCanvas.getContext('2d');
+  const vidTex = new THREE.CanvasTexture(vidCanvas);
+  vidTex.colorSpace = THREE.SRGBColorSpace;
+  vidTex.minFilter = THREE.LinearFilter;
+  vidTex.magFilter = THREE.LinearFilter;
+
+  function drawCoverMedia(ctx, media, mw, mh, cw, ch) {
+    if (!mw || !mh) return;
+    const scale = Math.max(cw / mw, ch / mh);
+    const dw = mw * scale;
+    const dh = mh * scale;
+    ctx.drawImage(media, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
+  }
+
+  function renderVideoSlice(w, h) {
+    const cw = Math.max(2, Math.round(w * TEX_SCALE));
+    const ch = Math.max(2, Math.round(h * TEX_SCALE));
+    if (vidCanvas.width !== cw || vidCanvas.height !== ch) {
+      vidCanvas.width = cw;
+      vidCanvas.height = ch;
+    }
+
+    const ctx = vidCtx;
+    ctx.save();
+    ctx.scale(TEX_SCALE, TEX_SCALE);
+    ctx.clearRect(0, 0, w, h);
+
+    if (video.readyState >= 2 && video.videoWidth && video.videoHeight) {
+      drawCoverMedia(ctx, video, video.videoWidth, video.videoHeight, w, h);
+    }
+
+    ctx.restore();
+    vidTex.needsUpdate = true;
+  }
+
+  const glowUniforms = {
+    uPointerWorld: { value: new THREE.Vector3(0, 0, 40) },
+    uGlowStrength: { value: 0 },
+    uGlowRadius: { value: 300 }
+  };
+
+  function createShardMaterial() {
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#17171b'),
+      roughness: 0.34,
+      clearcoat: 0.75,
+      clearcoatRoughness: 0.12,
+      specularIntensity: 0.75,
+      ior: 1.3,
+      iridescence: 0.55,
+      iridescenceIOR: 1.3,
+      iridescenceThicknessRange: [250, 650],
+      thickness: 420,
+      envMapIntensity: 1.05,
+      transparent: true,
+      opacity: 0.78
+    });
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uPointerWorld = glowUniforms.uPointerWorld;
+      shader.uniforms.uGlowStrength = glowUniforms.uGlowStrength;
+      shader.uniforms.uGlowRadius = glowUniforms.uGlowRadius;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPosFacet;')
+        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWorldPosFacet = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+           varying vec3 vWorldPosFacet;
+           uniform vec3 uPointerWorld;
+           uniform float uGlowStrength;
+           uniform float uGlowRadius;`
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+           float dFacet = length(vWorldPosFacet.xy - uPointerWorld.xy);
+           float rNorm = dFacet / max(uGlowRadius, 1.0);
+           totalEmissiveRadiance += vec3(0.42, 0.37, 0.62) * 0.16 * exp(-1.6 * rNorm * rNorm) * uGlowStrength;`
+        );
+    };
+    return mat;
+  }
+
+  let w = 1, h = 1, S = 1, isPortrait = false;
+  const slab = new THREE.Group();
+  scene.add(slab);
+
+  function insetPoly(pts, amt) {
+    const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+    const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+    return pts.map(([x, y]) => {
+      const dx = x - cx, dy = y - cy;
+      const len = Math.hypot(dx, dy) || 1;
+      return [x - (dx / len) * amt, y - (dy / len) * amt];
+    });
+  }
+
+  function buildRoundedExtrude(pts, radius, depth, bevel) {
+    const shape = new THREE.Shape();
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const prev = pts[(i - 1 + n) % n];
+      const curr = pts[i];
+      const next = pts[(i + 1) % n];
+      const v1 = new THREE.Vector2(prev[0] - curr[0], prev[1] - curr[1]);
+      const v2 = new THREE.Vector2(next[0] - curr[0], next[1] - curr[1]);
+      const l1 = v1.length() || 1, l2 = v2.length() || 1;
+      const r = Math.min(radius, l1 * 0.42, l2 * 0.42);
+      const p0 = [curr[0] + (v1.x / l1) * r, curr[1] + (v1.y / l1) * r];
+      const p1 = [curr[0] + (v2.x / l2) * r, curr[1] + (v2.y / l2) * r];
+      if (i === 0) shape.moveTo(p0[0], p0[1]);
+      else shape.lineTo(p0[0], p0[1]);
+      shape.quadraticCurveTo(curr[0], curr[1], p1[0], p1[1]);
+    }
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: true,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 3,
+      curveSegments: 6
+    });
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  const shards = Array.from({ length: 5 }, () => {
+    const mat = createShardMaterial();
+    const vidMat = new THREE.MeshBasicMaterial({ map: vidTex, transparent: true, opacity: 0.92, depthWrite: false });
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+    const vidMesh = new THREE.Mesh(new THREE.BufferGeometry(), vidMat);
+    mesh.add(vidMesh);
+    slab.add(mesh);
+    return { mesh, vidMesh, mat, lift: 0, liftVel: 0, tiltX: 0, tiltY: 0 };
+  });
+
+  const basePts = {
+    tAB: [0.22, 0], tBC: [0.515, 0], tCE: [0.84, 0],
+    bAD: [0.34, 1], bDE: [0.865, 1],
+    J0: [0.385, 0.72], J1: [0.48, 0.62], J2: [0.716, 0.49]
+  };
+  const driftCfg = {
+    tAB: { px: 13.7, py: 0, fx: 0.03, fy: 0 },
+    tBC: { px: 17.1, py: 0, fx: 0.03, fy: 0 },
+    tCE: { px: 11.4, py: 0, fx: 0.03, fy: 0 },
+    bAD: { px: 15.8, py: 0, fx: 0.03, fy: 0 },
+    bDE: { px: 19.2, py: 0, fx: 0.03, fy: 0 },
+    J0:  { px: 12.6, py: 16.4, fx: 0.03, fy: 0.05 },
+    J1:  { px: 18.3, py: 14.1, fx: 0.03, fy: 0.05 },
+    J2:  { px: 10.9, py: 19.7, fx: 0.03, fy: 0.05 }
+  };
+
+  const ptr = { nx: 0, ny: 0, px: 0.5, py: 0.5, active: false };
+  const ptrNDC = new THREE.Vector2(-10, -10);
+  const raycaster = new THREE.Raycaster();
+
+       function resize() {
+    const rect = heroEl.getBoundingClientRect();
+    w = Math.max(320, rect.width);
+    h = Math.max(240, rect.height);
+    isPortrait = h > w;
+    S = isPortrait ? Math.max(w / 1150, 0.48) : w / 1730;
+    glowUniforms.uGlowRadius.value = 300 * S;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    const distScale = isPortrait ? 1.15 : 1.0;
+    camera.position.z = ((h * 0.5) / Math.tan(FOV_RAD * 0.5)) * distScale;
+    camera.updateProjectionMatrix();
+    slab.position.set(-w * 0.5, h * 0.5, 0);
+    renderVideoSlice(w, h);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+
+  const portraitPts = {
+    tAB: [0.28, 0], tBC: [0.56, 0], tCE: [0.84, 0],
+    bAD: [0.24, 1], bDE: [0.76, 1],
+    J0: [0.34, 0.56], J1: [0.52, 0.44], J2: [0.74, 0.64]
+  };
+
+  function rebuildGeometry(tSec) {
+    const sourcePts = isPortrait ? portraitPts : basePts;
+    const pts = {};
+    for (const k of Object.keys(basePts)) {
+      const [bx, by] = sourcePts[k];
+      const d = driftCfg[k];
+      const ampX = isPortrait ? d.fx * 0.45 : d.fx;
+      const ampY = isPortrait ? d.fy * 0.45 : d.fy;
+      let x = bx + Math.sin((tSec / d.px) * Math.PI * 2 + k.charCodeAt(0)) * ampX;
+      let y = by + (d.py ? Math.sin((tSec / d.py) * Math.PI * 2 + k.charCodeAt(1)) * ampY : 0);
+      if (ptr.active && k.startsWith('J')) {
+        const dx = x - ptr.px, dy = y - ptr.py;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 0.6 && dist > 1e-4) {
+          const push = (1 - dist / 0.6) * 0.04;
+          x += (dx / dist) * push;
+          y += (dy / dist) * push;
+        }
+      }
+      pts[k] = [THREE.MathUtils.clamp(x, 0.02, 0.98), THREE.MathUtils.clamp(y, 0.02, 0.98)];
+    }
+
+    const TL = [0, 0], TR = [1, 0], BR = [1, 1], BL = [0, 1];
+    const polys = [
+      [TL, pts.tAB, pts.J0, pts.bAD, BL],
+      [pts.tAB, pts.tBC, pts.J1, pts.J0],
+      [pts.tBC, pts.tCE, pts.J2, pts.J1],
+      [pts.J0, pts.J1, pts.J2, pts.bDE, pts.bAD],
+      [pts.tCE, TR, BR, pts.bDE, pts.J2]
+    ];
+
+    const depth = (isPortrait ? 9 : 13) * S;
+    const bevel = (isPortrait ? 2.0 : 2.6) * S;
+    const radius = (isPortrait ? 14 : 20) * S;
+    const insetAmt = (isPortrait ? 4.5 : 7) * S;
+
+    polys.forEach((poly, i) => {
+      const pxPoly = poly.map(([nx, ny]) => [nx * w, -ny * h]);
+      const inset = insetPoly(pxPoly, insetAmt);
+      const s = shards[i];
+      s.mesh.geometry.dispose();
+      s.mesh.geometry = buildRoundedExtrude(inset, radius, depth, bevel);
+
+      const shape = new THREE.Shape();
+      inset.forEach(([x, y], idx) => idx === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y));
+      shape.closePath();
+      const sg = new THREE.ShapeGeometry(shape);
+      const pos = sg.attributes.position;
+      const uvs = new Float32Array(pos.count * 2);
+      for (let v = 0; v < pos.count; v++) {
+        uvs[v * 2] = pos.getX(v) / w;
+        uvs[v * 2 + 1] = 1 - (-pos.getY(v)) / h;
+      }
+      sg.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      s.vidMesh.geometry.dispose();
+      s.vidMesh.geometry = sg;
+      s.vidMesh.position.z = depth + bevel + 0.8;
+    });
+  }
+  rebuildGeometry(0);
+
+  let targetScrollP = 0;
+  let scrollP = 0;
+  const shardLiftOut = [
+    { x: -0.45, y:  0.42, z: 320, rx: -0.32, ry:  0.38, rz: -0.10 },
+    { x: -0.12, y:  0.72, z: 390, rx: -0.48, ry:  0.08, rz:  0.05 },
+    { x:  0.22, y:  0.66, z: 360, rx: -0.42, ry: -0.22, rz:  0.08 },
+    { x: -0.05, y:  0.38, z: 420, rx:  0.28, ry: -0.10, rz: -0.06 },
+    { x:  0.55, y:  0.48, z: 340, rx: -0.18, ry: -0.40, rz:  0.12 }
+  ];
+
+  function updateScrollTarget() {
+    const rect = heroEl.getBoundingClientRect();
+    const travel = Math.max(1, heroEl.offsetHeight * 0.72);
+    targetScrollP = THREE.MathUtils.clamp(-rect.top / travel, 0, 1);
+  }
+  window.addEventListener('scroll', updateScrollTarget, { passive: true });
+  updateScrollTarget();
+
+  let targetTiltX = 0, targetTiltY = 0, tiltX = 0, tiltY = 0, glowLevel = 0;
+  heroEl.addEventListener('pointermove', (e) => {
+    const r = heroEl.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+    ptr.nx = nx; ptr.ny = ny; ptr.active = true;
+    ptr.px = (e.clientX - r.left) / Math.max(1, r.width);
+    ptr.py = (e.clientY - r.top) / Math.max(1, r.height);
+    targetTiltY = THREE.MathUtils.degToRad(nx * 7 - 1.2);
+    targetTiltX = THREE.MathUtils.degToRad(-ny * 5.5 + 0.8);
+    ptrNDC.set(nx, -ny);
+    glowUniforms.uPointerWorld.value.set(e.clientX - r.left - r.width * 0.5, -(e.clientY - r.top - r.height * 0.5), 30);
+  });
+  heroEl.addEventListener('pointerleave', () => {
+    ptr.active = false;
+    targetTiltX = 0; targetTiltY = 0;
+  });
+
+  let lastRebuild = 0, lastTexDraw = 0, prev = performance.now();
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.05, (now - prev) * 0.001);
+    prev = now;
+
+    if (!prefersReduced && now - lastTexDraw >= 33) {
+      lastTexDraw = now;
+      renderVideoSlice(w, h);
+    }
+
+    if (!prefersReduced) {
+      scrollP += (targetScrollP - scrollP) * Math.min(1, dt * 10);
+    } else {
+      scrollP = targetScrollP;
+    }
+    const easeP = scrollP * scrollP * (3 - 2 * scrollP);
+
+    canvas.style.opacity = '1';
+    canvas.style.pointerEvents = easeP > 0.88 ? 'none' : 'auto';
+
+    const alpha = 1 - Math.exp(-dt / 0.3);
+    tiltX += (targetTiltX - tiltX) * alpha;
+    tiltY += (targetTiltY - tiltY) * alpha;
+    slab.rotation.set(tiltX, tiltY, 0);
+
+    const tiltDegX = THREE.MathUtils.radToDeg(tiltX) * 0.45;
+    const tiltDegY = THREE.MathUtils.radToDeg(tiltY) * 0.45;
+    if (heroTextEl) {
+      heroTextEl.style.transform = `translate3d(${-easeP * 28}px, ${-easeP * 58}px, 0) rotateX(${tiltDegX}deg) rotateY(${tiltDegY}deg)`;
+      heroTextEl.style.opacity = '1';
+    }
+    if (heroCardEl) {
+      heroCardEl.style.transform = `translate3d(${easeP * 32}px, ${-easeP * 46}px, 0) rotateX(${tiltDegX * 0.8}deg) rotateY(${tiltDegY * 0.8}deg)`;
+      heroCardEl.style.opacity = '1';
+    }
+
+    glowLevel += ((ptr.active && easeP < 0.7 ? 1 : 0) - glowLevel) * Math.min(1, dt * 8);
+    glowUniforms.uGlowStrength.value = glowLevel;
+
+    if (!prefersReduced && now - lastRebuild >= 22) {
+      lastRebuild = now;
+      rebuildGeometry(now * 0.001);
+    }
+
+    raycaster.setFromCamera(ptrNDC, camera);
+    const hit = easeP < 0.7
+      ? (raycaster.intersectObjects(shards.map((s) => s.mesh), false)[0]?.object || null)
+      : null;
+
+    const kSpring = 170, cDamp = 19;
+    shards.forEach((s, i) => {
+      const isHov = s.mesh === hit;
+      const targetLift = isHov ? 50 * S : 0;
+      const acc = (targetLift - s.lift) * kSpring - s.liftVel * cDamp;
+      s.liftVel += acc * dt;
+      s.lift += s.liftVel * dt;
+
+      const tX = isHov ? ptr.ny * 0.24 : 0;
+      const tY = isHov ? -ptr.nx * 0.24 : 0;
+      s.tiltX += (tX - s.tiltX) * Math.min(1, dt * 14);
+      s.tiltY += (tY - s.tiltY) * Math.min(1, dt * 14);
+
+      const sc = shardLiftOut[i] || shardLiftOut[0];
+      s.mesh.position.set(
+        sc.x * w * easeP,
+        sc.y * h * easeP,
+        s.lift + sc.z * S * easeP
+      );
+      s.mesh.rotation.set(
+        s.tiltX + sc.rx * easeP,
+        s.tiltY + sc.ry * easeP,
+        sc.rz * easeP
+      );
+
+      s.vidMesh.material.opacity = 0.92;
+      s.mat.iridescence += ((isHov ? 1.0 : 0.55) - s.mat.iridescence) * Math.min(1, dt * 10);
+      s.mat.envMapIntensity += ((isHov ? 1.9 : 1.05) - s.mat.envMapIntensity) * Math.min(1, dt * 10);
+    });
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(tick);
 </script>
 
 <script src="js/jquery.js?site=6683c21d2e6117c63a471e41" type="text/javascript"></script><script src="js/webflow.schunk.f3a08821b4e31f89.js" type="text/javascript"></script><script src="js/webflow-script.js" type="text/javascript"></script></body></html>

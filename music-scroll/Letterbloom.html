@@ -1,0 +1,3587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Letterbloom</title>
+  <meta name="description" content="Type, and poppies grow from your letters. Space cuts the stems, backspace withers them." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#1C1C1B" />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --vv-top: 0px;
+      --vv-height: 100vh;
+      --bg: #1C1C1B;
+      --flower: #D9603A;
+      --stem: #A8A08A;
+      --line: #FFD0B8;
+      --type: #F4EFE6;
+      --core: #0E0B0A;
+      --bar-line: rgba(255, 255, 255, 0.22);
+      --pill-bg: #1C1C1B;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--type);
+      font-family: 'DM Mono', monospace;
+      font-weight: 400;
+    }
+
+    #app {
+      position: fixed;
+      top: var(--vv-top);
+      left: 0;
+      right: 0;
+      height: var(--vv-height);
+      overflow: hidden;
+      cursor: text;
+      background-color: var(--bg);
+      color: var(--type);
+      font-family: 'DM Mono', monospace;
+    }
+
+    #garden-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    #hidden-input {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      font-size: 16px;
+      color: transparent;
+      background: transparent;
+      caret-color: transparent;
+      border: 0;
+      outline: none;
+      padding: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #wordmark {
+      position: fixed;
+      top: calc(22px + env(safe-area-inset-top, 0px));
+      left: calc(26px + env(safe-area-inset-left, 0px));
+      font-family: 'DM Mono', monospace;
+      font-weight: 400;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--type);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #mode-toggle {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top, 0px));
+      right: calc(18px + env(safe-area-inset-right, 0px));
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--bar-line);
+      background-color: var(--pill-bg);
+      z-index: 25;
+      cursor: default;
+    }
+
+    .mode-btn {
+      font-family: 'DM Mono', monospace;
+      font-weight: 400;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      padding: 8px 17px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--type);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-btn.is-active {
+      background-color: var(--type);
+      color: var(--bg);
+    }
+
+    #bottom-bar {
+      position: fixed;
+      left: calc(26px + env(safe-area-inset-left, 0px));
+      right: calc(20px + env(safe-area-inset-right, 0px));
+      bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: 'DM Mono', monospace;
+      font-weight: 400;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: var(--type);
+      z-index: 10;
+      cursor: default;
+    }
+
+    .hints-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 31px;
+      opacity: 0.85;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--bar-line);
+      background-color: var(--pill-bg);
+    }
+
+    .swatch-btn {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 0;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      outline: 1.5px solid transparent;
+      outline-offset: 2px;
+      transform: scale(1);
+      transition: transform 0.15s ease, outline-color 0.15s ease;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.15);
+    }
+
+    .swatch-btn.is-active {
+      transform: scale(1.1);
+      outline: 1.5px solid var(--type);
+      outline-offset: 2px;
+    }
+
+    .swatch-btn.is-same-bg:not(.is-active) {
+      outline: 1.5px solid var(--bar-line);
+      outline-offset: 2px;
+    }
+
+    .swatch-dot {
+      width: 46%;
+      height: 46%;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .action-btn {
+      font-family: 'DM Mono', monospace;
+      font-weight: 400;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--bar-line);
+      background: transparent;
+      color: var(--type);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--type);
+    }
+
+    /* Poster Mode */
+    #poster-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: #111110;
+      color: #EDEDED;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      cursor: default;
+      z-index: 15;
+    }
+
+    body.poster-active #poster-screen {
+      display: grid;
+      grid-template-columns: minmax(280px, 340px) 1fr;
+    }
+
+    body.poster-active #garden-canvas,
+    body.poster-active #wordmark,
+    body.poster-active #bottom-bar {
+      display: none;
+    }
+
+    body.poster-active #mode-toggle {
+      background-color: #111110;
+      border-color: #3A3A38;
+    }
+
+    body.poster-active .mode-btn {
+      color: #BDBDBD;
+    }
+
+    body.poster-active .mode-btn.is-active {
+      background-color: #FFFFFF;
+      color: #000000;
+    }
+
+    #poster-panel {
+      background-color: #161615;
+      border-right: 1px solid #262624;
+      padding: calc(24px + env(safe-area-inset-top, 0px)) 22px calc(32px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      overflow-y: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .poster-heading {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      font-size: 26px;
+      line-height: 1.15;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+    }
+
+    .poster-meta {
+      font-size: 12px;
+      color: #8C8C88;
+    }
+
+    .poster-section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8C8C88;
+      margin-bottom: 10px;
+    }
+
+    #poster-words-input {
+      width: 100%;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      font-size: 22px;
+      color: #FFFFFF;
+      background-color: #0E0E0D;
+      border: 1px solid #2E2E2C;
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      margin-bottom: 10px;
+    }
+
+    #poster-words-input:focus {
+      border-color: #FFFFFF;
+    }
+
+    .poster-outline-pill {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: #EDEDED;
+      background: transparent;
+      border: 1px solid #2E2E2C;
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+
+    .poster-outline-pill:hover {
+      border-color: #FFFFFF;
+    }
+
+    .motion-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .motion-card {
+      text-align: left;
+      font-family: 'DM Mono', monospace;
+      background: transparent;
+      border: 1px solid #2E2E2C;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      color: #EDEDED;
+    }
+
+    .motion-card.is-selected {
+      border-color: #FFFFFF;
+      background-color: #1E1E1C;
+    }
+
+    .motion-card-title {
+      font-size: 13px;
+      color: #FFFFFF;
+      margin-bottom: 3px;
+    }
+
+    .motion-card-sub {
+      font-size: 11px;
+      color: #8C8C88;
+    }
+
+    .poster-palette-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .poster-pal-card {
+      text-align: left;
+      background: transparent;
+      border: 1px solid #2E2E2C;
+      border-radius: 12px;
+      padding: 6px 6px 8px;
+      cursor: pointer;
+      color: #EDEDED;
+    }
+
+    .poster-pal-card.is-selected {
+      border-color: #FFFFFF;
+    }
+
+    .poster-pal-strip {
+      height: 44px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      margin-bottom: 6px;
+    }
+
+    .poster-pal-dots {
+      display: flex;
+      align-items: center;
+    }
+
+    .poster-pal-dot-flower {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+    }
+
+    .poster-pal-dot-stem {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      margin-left: -4px;
+    }
+
+    .poster-pal-aa {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .poster-pal-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding-left: 2px;
+    }
+
+    .poster-export-box {
+      border-top: 1px solid #262624;
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #export-mp4-btn {
+      font-family: 'DM Mono', monospace;
+      font-weight: 500;
+      font-size: 12px;
+      color: #000000;
+      background-color: #FFFFFF;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    #export-mp4-btn:disabled,
+    #export-frames-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    #export-frames-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: #EDEDED;
+      background: transparent;
+      border: 1px solid #2E2E2C;
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    #poster-status {
+      font-size: 11px;
+      color: #8C8C88;
+      min-height: 15px;
+    }
+
+    #poster-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(64px + env(safe-area-inset-top, 0px)) 24px 24px;
+      overflow: hidden;
+    }
+
+    #poster-canvas {
+      width: min(100%, calc(var(--vv-height) - 104px));
+      height: auto;
+      aspect-ratio: 1 / 1;
+      border: 1px solid #262624;
+      display: block;
+      background: #1C1C1B;
+    }
+
+    @media (max-width: 720px) {
+      body.poster-active {
+        overflow-y: auto;
+      }
+
+      body.poster-active #app {
+        position: relative;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+
+      body.poster-active #poster-screen {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      body.poster-active #poster-stage {
+        order: 1;
+        padding: calc(64px + env(safe-area-inset-top, 0px)) 16px 20px;
+        overflow: visible;
+      }
+
+      body.poster-active #poster-canvas {
+        width: 100%;
+        max-width: 520px;
+        height: auto;
+      }
+
+      body.poster-active #poster-panel {
+        order: 2;
+        border-right: 0;
+        border-top: 1px solid #262624;
+        overflow-y: visible;
+      }
+
+      body.poster-active #poster-stage::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: linear-gradient(to bottom, #111110, rgba(17, 17, 16, 0));
+        pointer-events: none;
+        z-index: 20;
+      }
+    }
+
+    @media (max-width: 600px) {
+      #wordmark {
+        top: calc(24px + env(safe-area-inset-top, 0px));
+        left: calc(16px + env(safe-area-inset-left, 0px));
+        font-size: 13px;
+      }
+
+      #mode-toggle {
+        top: calc(16px + env(safe-area-inset-top, 0px));
+        right: calc(12px + env(safe-area-inset-right, 0px));
+      }
+
+      .mode-btn {
+        font-size: 12px;
+        padding: 7px 13px;
+      }
+
+      #bottom-bar {
+        left: calc(16px + env(safe-area-inset-left, 0px));
+        right: calc(16px + env(safe-area-inset-right, 0px));
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        gap: 12px;
+        font-size: 11px;
+      }
+
+      .hints-row {
+        gap: 12px;
+      }
+
+      .controls-row {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .swatch-pill {
+        gap: 4px;
+      }
+
+      .swatch-btn {
+        width: clamp(13px, calc((100vw - 183px) / 10), 22px);
+        height: clamp(13px, calc((100vw - 183px) / 10), 22px);
+      }
+
+      .action-btn {
+        font-size: 11px;
+        padding: 7px 11px;
+      }
+    }
+
+    @media (max-height: 460px) {
+      #bottom-bar {
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .hints-row {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mode-btn,
+      .swatch-btn,
+      .action-btn,
+      .motion-card,
+      .poster-pal-card,
+      .poster-outline-pill,
+      #export-mp4-btn,
+      #export-frames-btn {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="garden-canvas"></canvas>
+    <input
+      id="hidden-input"
+      type="text"
+      aria-label="Type to grow a garden"
+      autocapitalize="off"
+      autocomplete="off"
+      autocorrect="off"
+      spellcheck="false"
+    />
+
+    <div id="wordmark">letterbloom</div>
+
+    <div id="mode-toggle" role="group" aria-label="Mode">
+      <button id="mode-type-btn" class="mode-btn is-active" type="button">Type</button>
+      <button id="mode-poster-btn" class="mode-btn" type="button">Poster</button>
+    </div>
+
+    <div id="bottom-bar">
+      <div class="hints-row" id="hints-row">
+        <span id="hint-grow">type to grow</span>
+        <span id="hint-cut">space cuts</span>
+        <span id="hint-wither">backspace withers</span>
+        <span id="hint-clear">enter clears</span>
+      </div>
+      <div class="controls-row">
+        <div class="swatch-pill" id="swatch-pill" role="group" aria-label="Palettes"></div>
+        <button id="export-png-btn" class="action-btn" type="button">PNG</button>
+        <button id="export-svg-btn" class="action-btn" type="button">SVG</button>
+      </div>
+    </div>
+
+    <div id="poster-screen">
+      <aside id="poster-panel">
+        <div>
+          <h1 class="poster-heading">Poster</h1>
+          <div class="poster-meta" id="poster-meta">1:1 · 3s loop · 30 fps</div>
+        </div>
+
+        <div>
+          <div class="poster-section-label">WORDS</div>
+          <input id="poster-words-input" type="text" maxlength="40" value="red poppy" />
+          <button id="regrow-btn" class="poster-outline-pill" type="button">Regrow garden</button>
+        </div>
+
+        <div>
+          <div class="poster-section-label">MOTION</div>
+          <div class="motion-grid" id="motion-grid"></div>
+        </div>
+
+        <div>
+          <div class="poster-section-label">PALETTE</div>
+          <div class="poster-palette-grid" id="poster-palette-grid"></div>
+        </div>
+
+        <div class="poster-export-box">
+          <div class="poster-section-label" style="margin-bottom: 0;">EXPORT · 1080 × 1080 LOOP</div>
+          <button id="export-mp4-btn" type="button">Export MP4 loop</button>
+          <button id="export-frames-btn" type="button">PNG frames (.zip)</button>
+          <div id="poster-status"></div>
+        </div>
+      </aside>
+
+      <main id="poster-stage">
+        <canvas id="poster-canvas" width="1080" height="1080"></canvas>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const PALETTES = [
+        { name: 'Ember',  bg: '#1C1C1B', flower: '#D9603A', stem: '#A8A08A', line: '#FFD0B8', type: '#F4EFE6', core: '#0E0B0A' },
+        { name: 'Night',  bg: '#0A1520', flower: '#F2502E', stem: '#6F8E9E', line: '#FFC2AE', type: '#FFFFFF', core: '#05080C' },
+        { name: 'Soft',   bg: '#181F2C', flower: '#EB6F70', stem: '#8AA6A3', line: '#FFD6D2', type: '#FFFFFF', core: '#0B0E15' },
+        { name: 'Field',  bg: '#22301F', flower: '#E8643C', stem: '#B9C79A', line: '#FFD8C2', type: '#F6F1E6', core: '#0F160E' },
+        { name: 'Dusk',   bg: '#2A1E2E', flower: '#F07A5A', stem: '#B49AB8', line: '#FFD9CC', type: '#FFF4EE', core: '#140D16' },
+        { name: 'Clay',   bg: '#3A2A22', flower: '#F28C5B', stem: '#C9B79C', line: '#FFE0CC', type: '#FFF6EC', core: '#1C130E' },
+        { name: 'Linen',  bg: '#F1EBE0', flower: '#D9472B', stem: '#5E6B4E', line: '#FFD3C2', type: '#1E1B18', core: '#1E1B18' },
+        { name: 'Butter', bg: '#F6E7B8', flower: '#D8432C', stem: '#4F6B3A', line: '#FFCDB8', type: '#241D14', core: '#241D14' },
+        { name: 'Blush',  bg: '#F4D6D0', flower: '#C83A30', stem: '#6E7F5C', line: '#FFE1DA', type: '#2A1A18', core: '#2A1A18' },
+        { name: 'Mono',   bg: '#0B0B0C', flower: '#E9E4DA', stem: '#6B6B6B', line: '#0B0B0C', type: '#FFFFFF', core: '#0B0B0C' }
+      ];
+
+      const MOTION_PRESETS = [
+        { id: 'breathe', title: 'Breathe', sub: 'Slow sway · 3s', duration: 3 },
+        { id: 'grow', title: 'Grow & wither', sub: 'Bloom, then back · 6s', duration: 6 },
+        { id: 'typed', title: 'Typed', sub: 'Type, cut, repeat · 5s', duration: 5 },
+        { id: 'gust', title: 'Gust', sub: 'Wind sweeps through · 4s', duration: 4 },
+        { id: 'reach', title: 'Reach', sub: 'Stems follow a light · 6s', duration: 6 },
+        { id: 'scatter', title: 'Scatter', sub: 'Random bloom, fade · 6s', duration: 6 },
+        { id: 'visitor', title: 'Visitor', sub: 'Butterfly drops by · 7s', duration: 7 }
+      ];
+
+      const CANVAS_FONT_FAMILY = '"Playfair Display", Georgia, serif';
+      const SENTINEL = '\u200B';
+
+      const appEl = document.getElementById('app');
+      const canvas = document.getElementById('garden-canvas');
+      const ctx = canvas.getContext('2d');
+      const hiddenInput = document.getElementById('hidden-input');
+      const modeTypeBtn = document.getElementById('mode-type-btn');
+      const modePosterBtn = document.getElementById('mode-poster-btn');
+      const swatchPill = document.getElementById('swatch-pill');
+      const exportPngBtn = document.getElementById('export-png-btn');
+      const exportSvgBtn = document.getElementById('export-svg-btn');
+      const posterMeta = document.getElementById('poster-meta');
+      const posterWordsInput = document.getElementById('poster-words-input');
+      const regrowBtn = document.getElementById('regrow-btn');
+      const motionGrid = document.getElementById('motion-grid');
+      const posterPaletteGrid = document.getElementById('poster-palette-grid');
+      const exportMp4Btn = document.getElementById('export-mp4-btn');
+      const exportFramesBtn = document.getElementById('export-frames-btn');
+      const posterStatus = document.getElementById('poster-status');
+      const posterCanvas = document.getElementById('poster-canvas');
+      const posterCtx = posterCanvas.getContext('2d');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+      let paletteIndex = 0;
+      let mode = 'type';
+      let posterPresetIndex = 0;
+      let posterSeed = 7;
+      let posterStartTime = performance.now();
+      let isExporting = false;
+
+      let vw = window.innerWidth;
+      let vh = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      let letters = [];
+      let currentWordIndex = 0;
+      const wordSeeds = new Map();
+      let nextLetterId = 1;
+
+      let drawnSize = Math.max(24, vh * 0.28);
+      let layoutInitialized = false;
+
+      const caretAnim = {
+        x: vw * 0.5,
+        y: vh * 0.5,
+        initialized: false,
+        bornAt: performance.now(),
+        lastKeystrokeAt: performance.now()
+      };
+
+      const pointer = {
+        active: false,
+        x: vw * 0.5,
+        y: vh * 0.5,
+        isTouch: false
+      };
+
+      let butterflies = [];
+      let plantedPoppies = [];
+      let lastTap = { time: 0, x: 0, y: 0 };
+      let lastPlantTime = 0;
+
+      const glyphCache = new Map();
+      const measureCanvas = document.createElement('canvas');
+      const measureCtx = measureCanvas.getContext('2d');
+
+      function reducedMotion() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      function isCoarsePointer() {
+        return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
+      }
+
+      function parseHexRed(hex) {
+        const clean = hex.replace('#', '');
+        return parseInt(clean.slice(0, 2), 16);
+      }
+
+      function mulberry32(a) {
+        let t = a >>> 0;
+        return function () {
+          t += 0x6D2B79F5;
+          let r = Math.imul(t ^ (t >>> 15), 1 | t);
+          r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+          return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function hashInt(a, b) {
+        let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0;
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+      }
+
+      function randRange(rng, min, max) {
+        return min + (max - min) * rng();
+      }
+
+      function clamp(v, lo, hi) {
+        return Math.max(lo, Math.min(hi, v));
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function easeOutCubic(x) {
+        const t = clamp(x, 0, 1);
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function updateHints() {
+        const coarse = isCoarsePointer();
+        document.getElementById('hint-grow').textContent = coarse ? 'tap to type' : 'type to grow';
+        document.getElementById('hint-cut').textContent = 'space cuts';
+        document.getElementById('hint-wither').textContent = coarse ? '⌫ withers' : 'backspace withers';
+        document.getElementById('hint-clear').textContent = coarse ? 'return clears' : 'enter clears';
+      }
+
+      function applyPalette(idx, isPosterMode) {
+        paletteIndex = ((idx % PALETTES.length) + PALETTES.length) % PALETTES.length;
+        const pal = PALETTES[paletteIndex];
+        const isLight = parseHexRed(pal.bg) > 140;
+        const barLine = isLight ? 'rgba(0, 0, 0, 0.22)' : 'rgba(255, 255, 255, 0.22)';
+
+        document.documentElement.style.setProperty('--bg', pal.bg);
+        document.documentElement.style.setProperty('--flower', pal.flower);
+        document.documentElement.style.setProperty('--stem', pal.stem);
+        document.documentElement.style.setProperty('--line', pal.line);
+        document.documentElement.style.setProperty('--type', pal.type);
+        document.documentElement.style.setProperty('--core', pal.core);
+        document.documentElement.style.setProperty('--bar-line', barLine);
+        document.documentElement.style.setProperty('--pill-bg', pal.bg);
+
+        document.documentElement.style.backgroundColor = isPosterMode ? '#111110' : pal.bg;
+        document.body.style.backgroundColor = isPosterMode ? '#111110' : pal.bg;
+        if (themeMeta) {
+          themeMeta.setAttribute('content', isPosterMode ? '#111110' : pal.bg);
+        }
+
+        const swatchBtns = swatchPill.querySelectorAll('.swatch-btn');
+        swatchBtns.forEach((btn, i) => {
+          const sPal = PALETTES[i];
+          btn.classList.toggle('is-active', i === paletteIndex);
+          btn.classList.toggle('is-same-bg', i !== paletteIndex && sPal.bg.toUpperCase() === pal.bg.toUpperCase());
+        });
+
+        const palCards = posterPaletteGrid.querySelectorAll('.poster-pal-card');
+        palCards.forEach((card, i) => {
+          card.classList.toggle('is-selected', i === paletteIndex);
+        });
+      }
+
+      // Build palette swatches in bottom bar
+      PALETTES.forEach((pal, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swatch-btn';
+        btn.title = pal.name;
+        btn.setAttribute('aria-label', pal.name);
+        btn.style.backgroundColor = pal.bg;
+
+        const dot = document.createElement('span');
+        dot.className = 'swatch-dot';
+        dot.style.backgroundColor = pal.flower;
+        btn.appendChild(dot);
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          applyPalette(idx, mode === 'poster');
+          if (mode === 'type') focusInputDesktop();
+        });
+        swatchPill.appendChild(btn);
+      });
+
+      // Build motion cards in Poster panel
+      MOTION_PRESETS.forEach((preset, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'motion-card' + (idx === posterPresetIndex ? ' is-selected' : '');
+        card.innerHTML = `<div class="motion-card-title">${preset.title}</div><div class="motion-card-sub">${preset.sub}</div>`;
+        card.addEventListener('click', () => {
+          posterPresetIndex = idx;
+          posterStartTime = performance.now();
+          motionGrid.querySelectorAll('.motion-card').forEach((c, i) => c.classList.toggle('is-selected', i === idx));
+          posterMeta.textContent = `1:1 · ${preset.duration}s loop · 30 fps`;
+        });
+        motionGrid.appendChild(card);
+      });
+
+      // Build palette cards in Poster panel
+      PALETTES.forEach((pal, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'poster-pal-card' + (idx === paletteIndex ? ' is-selected' : '');
+        card.innerHTML = `
+          <div class="poster-pal-strip" style="background-color: ${pal.bg};">
+            <div class="poster-pal-dots">
+              <span class="poster-pal-dot-flower" style="background-color: ${pal.flower};"></span>
+              <span class="poster-pal-dot-stem" style="background-color: ${pal.stem};"></span>
+            </div>
+            <span class="poster-pal-aa" style="color: ${pal.type};">Aa</span>
+          </div>
+          <div class="poster-pal-name">${pal.name}</div>
+        `;
+        card.addEventListener('click', () => {
+          applyPalette(idx, true);
+        });
+        posterPaletteGrid.appendChild(card);
+      });
+
+      function getGlyphUnitWidth(ch) {
+        if (glyphCache.has(ch)) return glyphCache.get(ch);
+        measureCtx.font = `600 100px ${CANVAS_FONT_FAMILY}`;
+        const raw = measureCtx.measureText(ch).width / 100;
+        const unitW = ch === ' ' ? raw * 1.4 : Math.max(0.18, raw);
+        glyphCache.set(ch, unitW);
+        return unitW;
+      }
+
+      function getWordSeed(wordIdx) {
+        if (!wordSeeds.has(wordIdx)) {
+          wordSeeds.set(wordIdx, Math.floor(Math.random() * 0x7fffffff) + 1);
+        }
+        return wordSeeds.get(wordIdx);
+      }
+
+      function buildVinePath(rng, baseX, baseY, startDir, length, curviness, includeCurlTip) {
+        const bend = randRange(rng, -0.6, 0.6);
+        const amp = randRange(rng, 0.35, 0.8) * curviness;
+        const waves = randRange(rng, 1.0, 2.6);
+        const phase = randRange(rng, 0, Math.PI * 2);
+        const steps = 40;
+        const stepLen = length / steps;
+
+        let x = baseX;
+        let y = baseY;
+        let heading = startDir;
+        const pts = [{ x, y }];
+
+        for (let i = 1; i <= steps; i++) {
+          const u = i / steps;
+          const wobble = amp * Math.sin(u * Math.PI * waves + phase) * Math.min(1, 3 * u);
+          heading = startDir + bend * u + wobble;
+          x += Math.cos(heading) * stepLen;
+          y += Math.sin(heading) * stepLen;
+          pts.push({ x, y });
+        }
+
+        if (includeCurlTip) {
+          const curlSign = rng() < 0.5 ? -1 : 1;
+          const rStart = randRange(rng, 0.05, 0.10);
+          for (let k = 1; k <= 14; k++) {
+            const frac = k / 14;
+            const rad = rStart * (1 - 0.5 * frac);
+            const ang = heading + curlSign * frac * Math.PI * 3.2;
+            pts.push({
+              x: x + Math.cos(ang) * rad,
+              y: y + Math.sin(ang) * rad
+            });
+          }
+        }
+
+        return { pts, endHeading: heading };
+      }
+
+      function buildSegments(rng, bridgeChance) {
+        const cutCount = 1 + Math.floor(rng() * 3);
+        const cuts = [];
+        for (let i = 0; i < cutCount; i++) {
+          cuts.push(randRange(rng, 0.15, 0.85));
+        }
+        cuts.sort((a, b) => a - b);
+
+        const boundaries = [0, ...cuts, 1];
+        const segments = [];
+        let layer = rng() < 0.5 ? 0 : 1;
+
+        for (let i = 0; i < boundaries.length - 1; i++) {
+          let u0 = boundaries[i];
+          let u1 = boundaries[i + 1];
+          if (i > 0 && rng() < 0.30) {
+            const gap = randRange(rng, 0.02, 0.05);
+            u0 = Math.min(u1, u0 + gap);
+          }
+          if (u1 > u0 + 0.005) {
+            segments.push({ u0, u1, layer });
+          }
+          layer = layer === 0 ? 1 : 0;
+        }
+
+        if (segments.length === 0) {
+          segments.push({ u0: 0, u1: 1, layer: rng() < bridgeChance ? 1 : 0 });
+        }
+        return segments;
+      }
+
+      function pickTip(rng, params, isBranch, forcePoppy, endX, endY, endHeading, letterWidth, drawDurMs, delayMs, segLayer) {
+        let kind = 'curl';
+        if (forcePoppy) {
+          kind = 'poppy';
+        } else if (rng() < params.poppyChance) {
+          kind = 'poppy';
+        } else {
+          const remRoll = rng();
+          if (remRoll < 0.45) kind = 'pod';
+          else if (remRoll < 0.60) kind = 'leaf';
+          else kind = 'curl';
+        }
+
+        const appearAtMs = delayMs + drawDurMs * 0.8;
+        if (kind === 'poppy') {
+          let r = randRange(rng, 0.17, 0.33) * params.bloomScale;
+          if (isBranch) r *= 0.75;
+
+          const overBody = endY >= -0.78 && endY <= 0.05 && Math.abs(endX) <= letterWidth * 0.5;
+          let layer = segLayer;
+          if (overBody) {
+            layer = rng() < 0.78 ? 0 : 1;
+          } else {
+            layer = rng() < 0.60 ? 1 : 0;
+          }
+
+          let twin = null;
+          if (rng() < 0.10) {
+            twin = {
+              scale: randRange(rng, 0.60, 0.90),
+              offsetX: randRange(rng, -0.18, 0.18),
+              offsetY: randRange(rng, -0.14, 0.06),
+              rot: randRange(rng, -0.5, 0.5),
+              p1: randRange(rng, 0, Math.PI * 2),
+              p2: randRange(rng, 0, Math.PI * 2),
+              delayAfterMs: 120
+            };
+          }
+
+          return {
+            kind: 'poppy',
+            x: endX,
+            y: endY,
+            r,
+            rot: randRange(rng, -0.5, 0.5),
+            p1: randRange(rng, 0, Math.PI * 2),
+            p2: randRange(rng, 0, Math.PI * 2),
+            appearAtMs,
+            layer,
+            twin
+          };
+        }
+
+        if (kind === 'pod') {
+          return {
+            kind: 'pod',
+            x: endX,
+            y: endY,
+            angle: endHeading,
+            len: randRange(rng, 0.11, 0.16),
+            appearAtMs,
+            layer: segLayer
+          };
+        }
+
+        if (kind === 'leaf') {
+          return {
+            kind: 'leaf',
+            x: endX,
+            y: endY,
+            angle: endHeading,
+            len: randRange(rng, 0.16, 0.32),
+            side: rng() < 0.5 ? -1 : 1,
+            appearAtMs,
+            layer: segLayer
+          };
+        }
+
+        return {
+          kind: 'curl',
+          x: endX,
+          y: endY,
+          angle: endHeading,
+          appearAtMs,
+          layer: segLayer
+        };
+      }
+
+      function buildStemObject(rng, params, baseX, baseY, startDir, length, delayMs, isBranch, forcePoppy, allowBranch, idxTag, idPrefix, letterWidth) {
+        const drawDurMs = Math.max(320, length * 620);
+        const isCurlTip = !forcePoppy && rng() < 0.15;
+        const vine = buildVinePath(rng, baseX, baseY, startDir, length, params.curviness, isCurlTip);
+        const segments = buildSegments(rng, params.bridgeChance);
+        const lastSegLayer = segments[segments.length - 1].layer;
+
+        // Fine hairs (0-2)
+        const hairCount = Math.floor(rng() * 3);
+        const hairs = [];
+        for (let h = 0; h < hairCount; h++) {
+          const u = randRange(rng, 0.15, 0.85);
+          const pIdx = Math.min(vine.pts.length - 1, Math.floor(u * (vine.pts.length - 1)));
+          const pt = vine.pts[pIdx];
+          const sideSign = rng() < 0.5 ? -1 : 1;
+          hairs.push({
+            u,
+            x: pt.x,
+            y: pt.y,
+            angle: vine.endHeading + sideSign * 2.5,
+            len: 0.035,
+            width: 0.012
+          });
+        }
+
+        // Leaves along stem (0-3)
+        const rawLeafCount = Math.floor(rng() * 2.8 * params.leafiness);
+        const leafCount = clamp(rawLeafCount, 0, 3);
+        const leaves = [];
+        for (let lf = 0; lf < leafCount; lf++) {
+          const u = randRange(rng, 0.25, 0.85);
+          const pIdx = Math.min(vine.pts.length - 1, Math.floor(u * (vine.pts.length - 1)));
+          const pt = vine.pts[pIdx];
+          const side = lf % 2 === 0 ? -1 : 1;
+          let len = randRange(rng, 0.14, 0.34);
+          if (isBranch) len *= 0.8;
+
+          let segLayer = lastSegLayer;
+          for (const seg of segments) {
+            if (u >= seg.u0 && u <= seg.u1) {
+              segLayer = seg.layer;
+              break;
+            }
+          }
+
+          leaves.push({
+            u,
+            x: pt.x,
+            y: pt.y,
+            side,
+            angle: vine.endHeading + side * randRange(rng, 0.55, 1.05),
+            len,
+            layer: segLayer,
+            appearAtMs: delayMs + u * drawDurMs
+          });
+        }
+
+        const endPt = vine.pts[vine.pts.length - 1];
+        const tip = pickTip(rng, params, isBranch, forcePoppy, endPt.x, endPt.y, vine.endHeading, letterWidth, drawDurMs, delayMs, lastSegLayer);
+
+        // Optional single side branch on 30% of top-level stems
+        let branch = null;
+        if (!isBranch && allowBranch && rng() < 0.30) {
+          const bU = randRange(rng, 0.35, 0.70);
+          const bIdx = Math.min(vine.pts.length - 1, Math.floor(bU * (vine.pts.length - 1)));
+          const bPt = vine.pts[bIdx];
+          const bLen = length * randRange(rng, 0.35, 0.55);
+          const bDir = vine.endHeading + (rng() < 0.5 ? -0.65 : 0.65);
+          branch = buildStemObject(rng, params, bPt.x, bPt.y, bDir, bLen, delayMs + bU * drawDurMs, true, false, false, 0, `${idPrefix}_br`, letterWidth);
+          branch.widthFactor = 0.82;
+        }
+
+        return {
+          id: `${idPrefix}_st${idxTag}`,
+          pts: vine.pts,
+          segments,
+          hairs,
+          leaves,
+          tip,
+          branch,
+          delayMs,
+          drawDurMs,
+          widthFactor: isBranch ? 0.82 : 1.0
+        };
+      }
+
+      function createLetterGarden(char, indexInStream, wordIdx, isFirstInWord, prevLetter, bornAtMs) {
+        const id = nextLetterId++;
+        const wSeed = getWordSeed(wordIdx);
+        const combinedSeed = (Math.imul(wSeed, 73856093) ^ Math.imul(id, 19349663)) | 0;
+        const rng = mulberry32(combinedSeed);
+        const unitWidth = getGlyphUnitWidth(char);
+
+        const params = {
+          poppyChance: randRange(rng, 0.24, 0.46),
+          leafiness: randRange(rng, 0.6, 1.4),
+          lean: randRange(rng, -0.3, 0.3),
+          bloomScale: randRange(rng, 0.85, 1.3),
+          curviness: randRange(rng, 0.8, 1.4),
+          bridgeChance: Math.min(0.95, randRange(rng, 0.45, 0.80))
+        };
+
+        const stems = [];
+        let bridge = null;
+        let leftCurl = null;
+
+        if (char !== ' ') {
+          // 1 upward stem (second with probability 0.45)
+          const upCount = rng() < 0.45 ? 2 : 1;
+          for (let u = 0; u < upCount; u++) {
+            const bx = randRange(rng, -0.35 * unitWidth, 0.35 * unitWidth);
+            const by = randRange(rng, -0.3, 0);
+            const dir = -Math.PI * 0.5 + params.lean * 0.5 + randRange(rng, -0.35, 0.35);
+            const len = randRange(rng, 0.6, 1.1);
+            const delay = u === 0 ? 40 : 170;
+            const forcePoppy = isFirstInWord && u === 0;
+            stems.push(buildStemObject(rng, params, bx, by, dir, len, delay, false, forcePoppy, true, u, `l${id}`, unitWidth));
+          }
+
+          // 40% chance of downward stem
+          if (rng() < 0.40) {
+            const bx = randRange(rng, -0.3 * unitWidth, 0.3 * unitWidth);
+            const by = randRange(rng, -0.45, -0.1);
+            const dir = Math.PI * 0.5 + randRange(rng, -0.4, 0.4);
+            const len = randRange(rng, 0.35, 0.7);
+            stems.push(buildStemObject(rng, params, bx, by, dir, len, 160, false, false, false, 9, `l${id}`, unitWidth));
+          }
+
+          // Bridge cubic Bezier to previous letter in same word
+          if (prevLetter && prevLetter.char !== ' ' && rng() < params.bridgeChance) {
+            const p0x = randRange(rng, -0.3 * unitWidth, 0.3 * unitWidth);
+            const p0y = randRange(rng, -0.6, -0.05);
+            const dxToPrev = -(unitWidth * 0.5 + prevLetter.unitWidth * 0.5);
+            const p3x = dxToPrev + randRange(rng, -0.2 * prevLetter.unitWidth, 0.2 * prevLetter.unitWidth);
+            const p3y = randRange(rng, -0.6, -0.05);
+            const bulge = randRange(rng, 0.4, 0.8) * (rng() < 0.5 ? -1 : 1);
+            const cx1 = p0x + (p3x - p0x) * 0.33;
+            const cy1 = p0y + bulge;
+            const cx2 = p0x + (p3x - p0x) * 0.66;
+            const cy2 = p3y + bulge;
+
+            const fullLen = Math.max(0.3, Math.hypot(p3x - p0x, p3y - p0y) * 1.35);
+            const cutFrac = rng() < 0.45 ? randRange(rng, 0.70, 0.90) : 1.0;
+            const steps = 32;
+            const maxStep = Math.max(2, Math.floor(steps * cutFrac));
+            const bPts = [];
+            for (let s = 0; s <= maxStep; s++) {
+              const t = s / steps;
+              const inv = 1 - t;
+              const bx = inv * inv * inv * p0x + 3 * inv * inv * t * cx1 + 3 * inv * t * t * cx2 + t * t * t * p3x;
+              const by = inv * inv * inv * p0y + 3 * inv * inv * t * cy1 + 3 * inv * t * t * cy2 + t * t * t * p3y;
+              bPts.push({ x: bx, y: by });
+            }
+
+            const bDrawDur = Math.max(320, fullLen * 620);
+            const bSegs = buildSegments(rng, params.bridgeChance);
+            const lastPt = bPts[bPts.length - 1];
+            const tipRoll = rng();
+            let bTip = null;
+            if (tipRoll < 0.50) {
+              bTip = { kind: 'curl', x: lastPt.x, y: lastPt.y, angle: Math.PI, appearAtMs: 90 + bDrawDur * 0.8, layer: bSegs[bSegs.length - 1].layer };
+            } else if (tipRoll < 0.75) {
+              bTip = { kind: 'leaf', x: lastPt.x, y: lastPt.y, angle: -Math.PI * 0.5, len: randRange(rng, 0.16, 0.28), side: 1, appearAtMs: 90 + bDrawDur * 0.8, layer: bSegs[bSegs.length - 1].layer };
+            } else {
+              bTip = {
+                kind: 'poppy',
+                x: lastPt.x,
+                y: lastPt.y,
+                r: randRange(rng, 0.17, 0.28) * params.bloomScale,
+                rot: randRange(rng, -0.4, 0.4),
+                p1: randRange(rng, 0, Math.PI * 2),
+                p2: randRange(rng, 0, Math.PI * 2),
+                appearAtMs: 90 + bDrawDur * 0.8,
+                layer: bSegs[bSegs.length - 1].layer,
+                twin: null
+              };
+            }
+
+            bridge = {
+              id: `l${id}_br`,
+              pts: bPts,
+              segments: bSegs,
+              hairs: [],
+              leaves: [],
+              tip: bTip,
+              branch: null,
+              delayMs: 90,
+              drawDurMs: bDrawDur,
+              widthFactor: 0.9
+            };
+          }
+
+          // First letter of word side curl pointing left
+          if (isFirstInWord) {
+            const lcLen = randRange(rng, 0.45, 0.75);
+            const lcVine = buildVinePath(rng, -0.3 * unitWidth, -0.25, Math.PI, lcLen, params.curviness, true);
+            leftCurl = {
+              pts: lcVine.pts,
+              delayMs: 120,
+              drawDurMs: Math.max(320, lcLen * 620)
+            };
+          }
+        }
+
+        const tendril = {
+          baseX: 0.25 * unitWidth,
+          baseY: -0.25,
+          dir: (rng() < 0.5 ? -1 : 1) * 0.7,
+          len: randRange(rng, 0.45, 0.70),
+          phase: randRange(rng, 0, Math.PI * 2),
+          delayMs: 150,
+          growDurMs: 450,
+          recoilOffset: 0,
+          recoilStartMs: 0
+        };
+
+        return {
+          id,
+          char,
+          indexInStream,
+          wordIdx,
+          unitWidth,
+          rng,
+          params,
+          stems,
+          cutStems: [],
+          bridge,
+          leftCurl,
+          tendril,
+          bornAtMs,
+          dead: false,
+          witherStartMs: 0,
+          x: vw * 0.5,
+          y: vh * 0.5,
+          targetX: vw * 0.5,
+          targetY: vh * 0.5,
+          width: unitWidth * drawnSize,
+          leanX: 0,
+          leanY: 0,
+          faceX: 0,
+          faceY: 0
+        };
+      }
+
+      function computeLayout(itemList, W, H, maxWRatio = null, s0Ratio = 0.28, allowWrap = true) {
+        const activeItems = itemList.filter((it) => !it.dead);
+        const isNarrow = W < 600;
+        const maxW = W * (maxWRatio !== null ? maxWRatio : (isNarrow ? 0.68 : 0.80));
+        const S0 = H * s0Ratio;
+
+        if (activeItems.length === 0) {
+          return { size: S0, lines: [], placements: new Map() };
+        }
+
+        const words = [];
+        let curWord = [];
+        for (const it of activeItems) {
+          if (it.char === ' ') {
+            if (curWord.length) {
+              words.push(curWord);
+              curWord = [];
+            }
+          } else {
+            curWord.push(it);
+          }
+        }
+        if (curWord.length) words.push(curWord);
+
+        const totalUnitsAt1 = activeItems.reduce((acc, it) => acc + getGlyphUnitWidth(it.char), 0);
+        let S = totalUnitsAt1 > 0 ? Math.min(S0, maxW / totalUnitsAt1) : S0;
+
+        let lines = [];
+        const canWrap = allowWrap && words.length >= 2 && (S < H * 0.10 || (isNarrow && S < H * 0.14));
+
+        if (canWrap) {
+          let lo = H * 0.03;
+          let hi = H * 0.15;
+          let bestS = lo;
+
+          for (let iter = 0; iter < 22; iter++) {
+            const mid = (lo + hi) * 0.5;
+            const testLines = wrapWords(words, mid, maxW);
+            const totalH = testLines.length * (2.1 * mid);
+            if (totalH <= H * 0.82) {
+              bestS = mid;
+              lo = mid;
+            } else {
+              hi = mid;
+            }
+          }
+          S = bestS;
+          lines = wrapWords(words, S, maxW);
+        } else {
+          lines = [activeItems];
+        }
+
+        const lineHeight = 2.1 * S;
+        const nLines = lines.length;
+        const placements = new Map();
+
+        for (let k = 0; k < nLines; k++) {
+          const lineItems = lines[k];
+          let endIdx = lineItems.length - 1;
+          while (endIdx >= 0 && lineItems[endIdx].char === ' ') {
+            endIdx--;
+          }
+          const trimmed = endIdx >= 0 ? lineItems.slice(0, endIdx + 1) : [];
+          const lineW = trimmed.reduce((sum, it) => sum + getGlyphUnitWidth(it.char) * S, 0);
+          const baseline = H * 0.5 + (k - (nLines - 1) * 0.5) * lineHeight + 0.33 * S;
+          let cursorX = (W - lineW) * 0.5;
+
+          for (const it of lineItems) {
+            const gw = getGlyphUnitWidth(it.char) * S;
+            placements.set(it.id, {
+              targetX: cursorX + gw * 0.5,
+              targetY: baseline,
+              width: gw,
+              size: S
+            });
+            cursorX += gw;
+          }
+        }
+
+        return { size: S, lines, placements };
+      }
+
+      function wrapWords(words, size, maxW) {
+        const lines = [];
+        let current = [];
+        let currentW = 0;
+        const spaceW = getGlyphUnitWidth(' ') * size;
+
+        for (let w = 0; w < words.length; w++) {
+          const wordItems = words[w];
+          const wordW = wordItems.reduce((s, it) => s + getGlyphUnitWidth(it.char) * size, 0);
+          if (current.length === 0) {
+            current = wordItems.slice();
+            currentW = wordW;
+          } else if (currentW + spaceW + wordW <= maxW) {
+            current.push({ id: `sp_${w}`, char: ' ', isSyntheticSpace: true });
+            current.push(...wordItems);
+            currentW += spaceW + wordW;
+          } else {
+            lines.push(current);
+            current = wordItems.slice();
+            currentW = wordW;
+          }
+        }
+        if (current.length) lines.push(current);
+        return lines;
+      }
+
+      function addCharacter(ch) {
+        if (!ch || ch.length === 0) return;
+        const now = performance.now();
+        caretAnim.lastKeystrokeAt = now;
+
+        if (ch === ' ') {
+          cutCurrentWord(now);
+          letters.push(createLetterGarden(' ', letters.length, currentWordIndex, false, null, now));
+          currentWordIndex++;
+          return;
+        }
+
+        const prevLetter = (letters.length > 0 && letters[letters.length - 1].char !== ' ' && letters[letters.length - 1].wordIdx === currentWordIndex)
+          ? letters[letters.length - 1]
+          : null;
+
+        const isFirstInWord = !prevLetter;
+        const item = createLetterGarden(ch, letters.length, currentWordIndex, isFirstInWord, prevLetter, now);
+        letters.push(item);
+      }
+
+      function cutCurrentWord(nowMs) {
+        for (let i = letters.length - 1; i >= 0; i--) {
+          const it = letters[i];
+          if (it.char !== ' ' && !it.dead && it.wordIdx === currentWordIndex) {
+            const count = 1 + Math.floor(it.rng() * 3);
+            for (let k = 0; k < count; k++) {
+              const dir = -Math.PI * 0.45 + it.rng() * (Math.PI * 0.45);
+              const len = randRange(it.rng, 0.4, 0.85);
+              const bx = randRange(it.rng, -0.2 * it.unitWidth, 0.2 * it.unitWidth);
+              const by = randRange(it.rng, -0.5, -0.1);
+              const stem = buildStemObject(it.rng, it.params, bx, by, dir, len, 0, false, k === 0, false, k, `l${it.id}_cut${k}`, it.unitWidth);
+              if (k > 0 && stem.tip && stem.tip.kind === 'poppy' && it.rng() >= 0.5) {
+                stem.tip = { kind: 'pod', x: stem.tip.x, y: stem.tip.y, angle: dir, len: randRange(it.rng, 0.11, 0.16), appearAtMs: stem.drawDurMs * 0.8, layer: stem.tip.layer };
+              }
+              it.cutStems.push(stem);
+            }
+            it.tendril.recoilStartMs = nowMs;
+            const curS = Math.max(24, drawnSize || vh * 0.28);
+            it.tendril.recoilOffset = Math.min(0.85, 20 / (0.6 * curS));
+            break;
+          }
+        }
+      }
+
+      function witherLastLetter() {
+        const now = performance.now();
+        caretAnim.lastKeystrokeAt = now;
+        for (let i = letters.length - 1; i >= 0; i--) {
+          if (!letters[i].dead) {
+            const dying = letters[i];
+            dying.dead = true;
+            dying.witherStartMs = now;
+
+            if (i > 0 && !letters[i - 1].dead && letters[i - 1].char !== ' ' && letters[i - 1].wordIdx === dying.wordIdx) {
+              letters[i - 1].cutStems = [];
+              letters[i - 1].tendril.recoilOffset = 0;
+            }
+            break;
+          }
+        }
+      }
+
+      function clearAllLetters() {
+        caretAnim.lastKeystrokeAt = performance.now();
+        letters = [];
+        currentWordIndex = 0;
+        wordSeeds.clear();
+      }
+
+      let keydownHandledTick = false;
+      let isComposing = false;
+      let prevInputVal = SENTINEL;
+
+      function focusInputDesktop() {
+        if (mode !== 'type') return;
+        setTimeout(() => {
+          if (mode === 'type' && document.activeElement !== hiddenInput) {
+            try {
+              hiddenInput.focus({ preventScroll: true });
+            } catch (_) {
+              hiddenInput.focus();
+            }
+          }
+        }, 10);
+      }
+
+      function processCharToken(ch) {
+        if (ch === '\n' || ch === '\r') {
+          clearAllLetters();
+          return;
+        }
+        if (ch === '\b') {
+          witherLastLetter();
+          return;
+        }
+        addCharacter(ch);
+      }
+
+      hiddenInput.addEventListener('compositionstart', () => {
+        isComposing = true;
+      });
+
+      hiddenInput.addEventListener('compositionend', (e) => {
+        isComposing = false;
+        const text = e.data || '';
+        for (const ch of text) {
+          processCharToken(ch);
+        }
+        hiddenInput.value = SENTINEL;
+        prevInputVal = SENTINEL;
+      });
+
+      hiddenInput.addEventListener('input', () => {
+        if (isComposing) return;
+        if (keydownHandledTick) {
+          hiddenInput.value = SENTINEL;
+          prevInputVal = SENTINEL;
+          return;
+        }
+
+        const val = hiddenInput.value;
+        if (val === prevInputVal) {
+          hiddenInput.value = SENTINEL;
+          prevInputVal = SENTINEL;
+          return;
+        }
+
+        const prevChars = Array.from(prevInputVal === SENTINEL ? '' : prevInputVal.replace(/\u200B/g, ''));
+        const nextChars = Array.from(val.replace(/\u200B/g, ''));
+
+        let commonPrefix = 0;
+        while (commonPrefix < prevChars.length && commonPrefix < nextChars.length && prevChars[commonPrefix] === nextChars[commonPrefix]) {
+          commonPrefix++;
+        }
+
+        const removedCount = prevChars.length - commonPrefix;
+        for (let r = 0; r < removedCount; r++) {
+          witherLastLetter();
+        }
+
+        for (let a = commonPrefix; a < nextChars.length; a++) {
+          processCharToken(nextChars[a]);
+        }
+
+        hiddenInput.value = SENTINEL;
+        prevInputVal = SENTINEL;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (mode !== 'type') return;
+        if (e.ctrlKey || e.metaKey || e.altKey) {
+          if ((e.key === 's' || e.key === 'S') && (e.ctrlKey || e.metaKey) && !e.altKey) {
+            e.preventDefault();
+            if (e.shiftKey) {
+              exportSVG();
+            } else {
+              exportPNG();
+            }
+          }
+          return;
+        }
+
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if ((e.key === ' ' || e.key === 'Enter') && activeTag === 'BUTTON') {
+          return;
+        }
+
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          keydownHandledTick = true;
+          witherLastLetter();
+          requestAnimationFrame(() => { keydownHandledTick = false; });
+          return;
+        }
+
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          keydownHandledTick = true;
+          clearAllLetters();
+          requestAnimationFrame(() => { keydownHandledTick = false; });
+          return;
+        }
+
+        if (e.key === ' ') {
+          e.preventDefault();
+          keydownHandledTick = true;
+          addCharacter(' ');
+          requestAnimationFrame(() => { keydownHandledTick = false; });
+          return;
+        }
+
+        if (e.key.length === 1 && !e.isComposing) {
+          e.preventDefault();
+          keydownHandledTick = true;
+          addCharacter(e.key);
+          requestAnimationFrame(() => { keydownHandledTick = false; });
+        }
+      });
+
+      function syncVisualViewport() {
+        const vv = window.visualViewport;
+        if (vv) {
+          document.documentElement.style.setProperty('--vv-top', `${vv.offsetTop}px`);
+          document.documentElement.style.setProperty('--vv-height', `${vv.height}px`);
+          vw = vv.width;
+          vh = vv.height;
+          if (vv.height > window.innerHeight * 0.85 && document.activeElement === hiddenInput && isCoarsePointer()) {
+            hiddenInput.blur();
+          }
+        } else {
+          document.documentElement.style.setProperty('--vv-top', '0px');
+          document.documentElement.style.setProperty('--vv-height', `${window.innerHeight}px`);
+          vw = window.innerWidth;
+          vh = window.innerHeight;
+        }
+        resizeCanvas(true);
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncVisualViewport);
+        window.visualViewport.addEventListener('scroll', syncVisualViewport);
+      }
+
+      function resizeCanvas(snapLayout = false) {
+        if (!window.visualViewport) {
+          vw = window.innerWidth;
+          vh = window.innerHeight;
+        }
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(vw * dpr));
+        canvas.height = Math.max(1, Math.round(vh * dpr));
+        updateHints();
+
+        if (snapLayout) {
+          const res = computeLayout(letters, vw, vh);
+          drawnSize = res.size;
+          layoutInitialized = true;
+          for (const it of letters) {
+            const p = res.placements.get(it.id);
+            if (p) {
+              it.targetX = p.targetX;
+              it.targetY = p.targetY;
+              it.width = p.width;
+              it.x = p.targetX;
+              it.y = p.targetY;
+            }
+          }
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        syncVisualViewport();
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (mode !== 'type') return;
+        const isTouch = e.pointerType === 'touch';
+        pointer.active = true;
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.isTouch = isTouch;
+
+        if (isTouch) {
+          try {
+            hiddenInput.focus({ preventScroll: true });
+          } catch (_) {
+            hiddenInput.focus();
+          }
+        } else {
+          focusInputDesktop();
+        }
+
+        const now = performance.now();
+        const dist = Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y);
+        if (now - lastTap.time <= 340 && dist <= 40) {
+          if (now - lastPlantTime >= 1800 && plantedPoppies.length < 14) {
+            const pSeed = Math.floor(Math.random() * 0x7fffffff) + 1;
+            const rng = mulberry32(pSeed);
+            plantedPoppies.push({
+              x: e.clientX,
+              y: e.clientY,
+              r: 0.24 * Math.max(24, drawnSize || vh * 0.28),
+              rot: randRange(rng, -0.5, 0.5),
+              p1: randRange(rng, 0, Math.PI * 2),
+              p2: randRange(rng, 0, Math.PI * 2),
+              bornAtMs: now,
+              lifeMs: 60000
+            });
+            lastPlantTime = now;
+          }
+          lastTap.time = 0;
+          return;
+        }
+        lastTap = { time: now, x: e.clientX, y: e.clientY };
+        spawnButterflyFromClick(e.clientX, e.clientY, now);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        pointer.active = true;
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.isTouch = e.pointerType === 'touch';
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'touch') {
+          pointer.active = false;
+        }
+      });
+
+      document.addEventListener('mouseleave', () => {
+        pointer.active = false;
+      });
+
+      appEl.addEventListener('pointerdown', (e) => {
+        if (mode === 'type' && e.pointerType !== 'touch' && !e.target.closest('button, input')) {
+          focusInputDesktop();
+        }
+      });
+
+      function findFreePoppy(nowMs, nearX, nearY) {
+        const usedPoppyKeys = new Set();
+        for (const b of butterflies) {
+          if (b.targetPoppyKey && !b.leaving) {
+            usedPoppyKeys.add(b.targetPoppyKey);
+          }
+        }
+        let best = null;
+        let bestDist = Infinity;
+
+        for (const it of letters) {
+          if (it.dead) continue;
+          const allStems = [...it.stems, ...it.cutStems, ...(it.bridge ? [it.bridge] : [])];
+          for (const st of allStems) {
+            const tipsToCheck = [];
+            if (st.tip && st.tip.kind === 'poppy') tipsToCheck.push(st.tip);
+            if (st.branch && st.branch.tip && st.branch.tip.kind === 'poppy') tipsToCheck.push(st.branch.tip);
+            for (const tip of tipsToCheck) {
+              const elapsed = nowMs - (it.bornAtMs + tip.appearAtMs);
+              if (elapsed > 700) {
+                const key = `${it.id}_${st.id}_${tip.x.toFixed(2)}_${tip.y.toFixed(2)}`;
+                if (usedPoppyKeys.has(key)) continue;
+                const px = it.x + tip.x * drawnSize;
+                const py = it.y + tip.y * drawnSize;
+                const d = Math.hypot(px - nearX, py - nearY);
+                if (d < bestDist) {
+                  bestDist = d;
+                  best = { key, letter: it, tip, x: px, y: py, r: tip.r * drawnSize };
+                }
+              }
+            }
+          }
+        }
+        return best;
+      }
+
+      function spawnButterflyFromClick(cx, cy, nowMs) {
+        if (butterflies.length >= 6) {
+          const oldest = butterflies.shift();
+          if (oldest) oldest.leaving = true;
+        }
+
+        const fromLeft = cx < vw * 0.5;
+        const startX = fromLeft ? -24 : vw + 24;
+        const startY = randRange(Math.random, vh * 0.15, vh * 0.75);
+        const freePoppy = findFreePoppy(nowMs, cx, cy);
+
+        butterflies.push({
+          x: startX,
+          y: startY,
+          vx: (fromLeft ? 1 : -1) * 0.15,
+          vy: 0,
+          seed: randRange(Math.random, 0, 100),
+          bornAtMs: nowMs,
+          state: freePoppy ? 'flying' : 'wandering',
+          targetPoppy: freePoppy,
+          targetPoppyKey: freePoppy ? freePoppy.key : null,
+          wanderStartMs: nowMs,
+          wanderCenterX: cx,
+          wanderCenterY: cy,
+          leaving: false,
+          tilt: 0
+        });
+      }
+
+      function drawSmoothClosed(target, pts) {
+        if (pts.length < 3) return;
+        target.beginPath();
+        const firstMidX = (pts[pts.length - 1].x + pts[0].x) * 0.5;
+        const firstMidY = (pts[pts.length - 1].y + pts[0].y) * 0.5;
+        target.moveTo(firstMidX, firstMidY);
+        for (let i = 0; i < pts.length; i++) {
+          const curr = pts[i];
+          const next = pts[(i + 1) % pts.length];
+          const midX = (curr.x + next.x) * 0.5;
+          const midY = (curr.y + next.y) * 0.5;
+          target.quadraticCurveTo(curr.x, curr.y, midX, midY);
+        }
+        target.closePath();
+      }
+
+      function drawSmoothStroke(target, pts) {
+        if (pts.length < 2) return;
+        target.beginPath();
+        target.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const midX = (pts[i].x + pts[i + 1].x) * 0.5;
+          const midY = (pts[i].y + pts[i + 1].y) * 0.5;
+          target.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+        }
+        const last = pts[pts.length - 1];
+        target.lineTo(last.x, last.y);
+      }
+
+      function buildFeatheryLeafPoints(cx, cy, angle, len, side, bendFactor) {
+        const steps = 44;
+        const leftSide = [];
+        const rightSide = [];
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const perpX = -sinA;
+        const perpY = cosA;
+
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const along = u * len;
+          const bend = bendFactor * 0.15 * len * u * u;
+          const spineX = cx + cosA * along + perpX * bend;
+          const spineY = cy + sinA * along + perpY * bend;
+
+          const tPhase = (u * 5.5) % 1;
+          const tooth1 = tPhase < 0.7 ? tPhase / 0.7 : 1 - (tPhase - 0.7) / 0.3;
+          const tPhase2 = (u * 5.5 + 0.09) % 1;
+          const tooth2 = tPhase2 < 0.7 ? tPhase2 / 0.7 : 1 - (tPhase2 - 0.7) / 0.3;
+
+          const baseProfile = 0.3 * len * Math.sin(Math.PI * Math.pow(u, 0.8));
+          const halfW1 = baseProfile * (0.28 + 0.72 * tooth1);
+          const halfW2 = baseProfile * (0.28 + 0.72 * tooth2);
+
+          leftSide.push({
+            x: spineX + perpX * halfW1 * side,
+            y: spineY + perpY * halfW1 * side
+          });
+          rightSide.push({
+            x: spineX - perpX * halfW2 * side,
+            y: spineY - perpY * halfW2 * side
+          });
+        }
+
+        return {
+          poly: [...leftSide, ...rightSide.reverse()],
+          veinStart: {
+            x: cx + cosA * (0.05 * len),
+            y: cy + sinA * (0.05 * len)
+          },
+          veinEnd: {
+            x: cx + cosA * (0.85 * len),
+            y: cy + sinA * (0.85 * len)
+          },
+          veinWidth: Math.max(0.7, 0.022 * len)
+        };
+      }
+
+      function renderSeedPod(target, pal, x, y, angle, len, spring) {
+        const L = len * spring;
+        if (L <= 0.5) return;
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const perpX = -sinA;
+        const perpY = cosA;
+
+        const capX = x + cosA * (0.55 * L);
+        const capY = y + sinA * (0.55 * L);
+        const rx = 0.55 * L;
+        const ry = 0.44 * L;
+
+        const capPts = [];
+        for (let i = 0; i < 24; i++) {
+          const th = (i / 24) * Math.PI * 2;
+          const lx = Math.cos(th) * rx;
+          const ly = Math.sin(th) * ry;
+          capPts.push({
+            x: capX + cosA * lx + perpX * ly,
+            y: capY + sinA * lx + perpY * ly
+          });
+        }
+        drawSmoothClosed(target, capPts);
+        target.fillStyle = pal.stem;
+        target.fill();
+
+        target.strokeStyle = pal.bg;
+        target.lineWidth = Math.max(0.7, 0.045 * L);
+        target.lineCap = 'round';
+        for (const offsetFrac of [-0.35, 0, 0.35]) {
+          const rPts = [];
+          for (let s = 0; s <= 12; s++) {
+            const v = s / 12;
+            const along = (0.12 + 0.85 * v) * L;
+            const across = offsetFrac * ry * Math.sin(Math.PI * v);
+            rPts.push({
+              x: x + cosA * along + perpX * across,
+              y: y + sinA * along + perpY * across
+            });
+          }
+          drawSmoothStroke(target, rPts);
+          target.stroke();
+        }
+
+        const crownX = x + cosA * (1.12 * L);
+        const crownY = y + sinA * (1.12 * L);
+        const crownPts = [];
+        for (let i = 0; i < 20; i++) {
+          const th = (i / 20) * Math.PI * 2;
+          const lx = Math.cos(th) * (0.1 * L);
+          const ly = Math.sin(th) * (0.36 * L);
+          crownPts.push({
+            x: crownX + cosA * lx + perpX * ly,
+            y: crownY + sinA * lx + perpY * ly
+          });
+        }
+        drawSmoothClosed(target, crownPts);
+        target.fillStyle = pal.stem;
+        target.fill();
+
+        target.strokeStyle = pal.stem;
+        target.lineWidth = Math.max(0.7, 0.03 * L);
+        for (let r = 0; r < 5; r++) {
+          const fan = ((r / 4) - 0.5) * 0.9;
+          const x0 = x + cosA * (1.06 * L) + perpX * (fan * 0.25 * L);
+          const y0 = y + sinA * (1.06 * L) + perpY * (fan * 0.25 * L);
+          const x1 = x + cosA * (1.24 * L) + perpX * (fan * 0.48 * L);
+          const y1 = y + sinA * (1.24 * L) + perpY * (fan * 0.48 * L);
+          target.beginPath();
+          target.moveTo(x0, y0);
+          target.lineTo(x1, y1);
+          target.stroke();
+        }
+      }
+
+      function renderPoppy(target, pal, cx, cy, R, rot, p1, p2, ageSec, extraRot, faceVec) {
+        if (R <= 0.5) return;
+        const totalRot = rot + extraRot;
+        const cosR = Math.cos(totalRot);
+        const sinR = Math.sin(totalRot);
+
+        const toWorld = (lx, ly, depthLift = 0) => {
+          const liftX = faceVec.x * depthLift * R * 0.35;
+          const liftY = faceVec.y * depthLift * R * 0.35;
+          return {
+            x: cx + lx * cosR - ly * sinR + liftX,
+            y: cy + lx * sinR + ly * cosR + liftY
+          };
+        };
+
+        const petalDefs = [
+          { px: -0.42, py: -0.24, rx: 0.6, ry: 0.56, tilt: -0.4, depth: 0, startSec: 0 },
+          { px: 0.44,  py: -0.22, rx: 0.6, ry: 0.56, tilt: 0.4,  depth: 0, startSec: 0.085 },
+          { px: -0.38, py: 0.24,  rx: 0.6, ry: 0.50, tilt: 0.3,  depth: 0.12, startSec: 0.170 },
+          { px: 0.40,  py: 0.26,  rx: 0.6, ry: 0.50, tilt: -0.3, depth: 0.12, startSec: 0.255 }
+        ];
+
+        for (let i = 0; i < petalDefs.length; i++) {
+          const pd = petalDefs[i];
+          const pt = Math.max(0, ageSec - pd.startSec);
+          if (pt <= 0) continue;
+
+          const springS = 1 - Math.exp(-8 * pt) * Math.cos(14 * pt);
+          const sClamped = Math.max(0.01, springS);
+          const extraPetalRot = (1 - Math.min(1, sClamped)) * 0.5 * (i % 2 === 0 ? -1 : 1);
+
+          const baseLx = pd.px * R;
+          const baseLy = (pd.py + 0.45) * R;
+
+          const pts = [];
+          const nPts = 34;
+          for (let k = 0; k < nPts; k++) {
+            const th = (k / nPts) * Math.PI * 2;
+            const crinkle = 1 + 0.045 * Math.sin(5 * th + p1 + i) + 0.03 * Math.sin(9 * th + p2) + 0.012 * Math.sin(15 * th + 2 * i);
+            let lx = (pd.px + Math.cos(th) * pd.rx * crinkle) * R;
+            let ly = (pd.py + Math.sin(th) * pd.ry * crinkle) * R;
+
+            const dx = lx - baseLx;
+            const dy = ly - baseLy;
+            const ct = Math.cos(extraPetalRot);
+            const st = Math.sin(extraPetalRot);
+            lx = baseLx + (dx * ct - dy * st) * sClamped;
+            ly = baseLy + (dx * st + dy * ct) * sClamped;
+
+            pts.push(toWorld(lx, ly, pd.depth));
+          }
+
+          drawSmoothClosed(target, pts);
+          target.fillStyle = pal.flower;
+          target.fill();
+
+          if (R >= 10 && sClamped > 0.4) {
+            const lineProg = Math.min(1, (sClamped - 0.4) / 0.5);
+            const angles = [-0.32, 0.05, 0.36];
+            const weights = [0.75, 0.9, 1.0];
+            target.strokeStyle = pal.line;
+            target.lineCap = 'round';
+
+            for (let l = 0; l < 3; l++) {
+              const ang = angles[l] + pd.tilt * 0.4;
+              const reach = (0.35 + 0.55 * (0.55 + 0.05 * l)) * R;
+              const r0 = 0.32 * reach;
+              const r1 = r0 + (reach - r0) * lineProg;
+              const pStart = toWorld(pd.px * R + Math.cos(ang) * r0, pd.py * R + Math.sin(ang) * r0, pd.depth + 0.02);
+              const midAng = ang + 0.08 * (l - 1);
+              const pMid = toWorld(
+                pd.px * R + Math.cos(midAng) * ((r0 + r1) * 0.5),
+                pd.py * R + Math.sin(midAng) * ((r0 + r1) * 0.5),
+                pd.depth + 0.03
+              );
+              const pEnd = toWorld(pd.px * R + Math.cos(ang) * r1, pd.py * R + Math.sin(ang) * r1, pd.depth + 0.02);
+
+              target.lineWidth = Math.max(0.5, 0.032 * R * weights[l]);
+              target.beginPath();
+              target.moveTo(pStart.x, pStart.y);
+              target.quadraticCurveTo(pMid.x, pMid.y, pEnd.x, pEnd.y);
+              target.stroke();
+            }
+          }
+        }
+
+        const centreAge = Math.max(0, ageSec - 0.335);
+        if (centreAge > 0) {
+          const prog = easeOutCubic(centreAge / 0.52);
+          const coreR = 0.24 * R * prog;
+          if (coreR > 0.4) {
+            const corePts = [];
+            for (let i = 0; i < 24; i++) {
+              const th = (i / 24) * Math.PI * 2;
+              const wave = 1 + 0.04 * Math.sin(6 * th + p1);
+              const lx = Math.cos(th) * coreR * wave;
+              const ly = -0.02 * R + Math.sin(th) * coreR * 0.86 * wave;
+              corePts.push(toWorld(lx, ly, 0.30));
+            }
+            drawSmoothClosed(target, corePts);
+            target.fillStyle = pal.core;
+            target.fill();
+          }
+
+          if (R >= 9) {
+            for (let s = 0; s < 11; s++) {
+              const sAppear = 0.02 * s;
+              if (centreAge > sAppear) {
+                const sProg = easeOutCubic((centreAge - sAppear) / 0.16);
+                const sAng = (s / 11) * Math.PI * 2;
+                const sx = Math.cos(sAng) * 0.33 * R;
+                const sy = Math.sin(sAng) * 0.33 * R;
+                const sPt = toWorld(sx, sy, 0.32);
+                const dotR = Math.max(0.4, 0.045 * R * sProg);
+                target.beginPath();
+                target.arc(sPt.x, sPt.y, dotR, 0, Math.PI * 2);
+                target.fillStyle = pal.core;
+                target.fill();
+              }
+            }
+          }
+
+          if (prog > 0.25) {
+            const capProg = easeOutCubic((prog - 0.25) / 0.75);
+            const capPts = [];
+            for (let i = 0; i < 16; i++) {
+              const th = (i / 16) * Math.PI * 2;
+              const lx = Math.cos(th) * 0.085 * R * capProg;
+              const ly = Math.sin(th) * 0.075 * R * capProg;
+              capPts.push(toWorld(lx, ly, 0.36));
+            }
+            drawSmoothClosed(target, capPts);
+            target.fillStyle = pal.stem;
+            target.fill();
+          }
+        }
+      }
+
+      function renderButterfly(target, pal, x, y, size, open, tilt, timeSec) {
+        target.save();
+        target.translate(x, y);
+        target.rotate(tilt);
+
+        const xScale = 0.12 + 0.88 * clamp(open, 0, 1);
+        const wingDraw = (sideSign, isUpper) => {
+          target.save();
+          target.scale(sideSign * xScale, 1);
+          const cxW = (isUpper ? 0.55 : 0.46) * size;
+          const cyW = (isUpper ? -0.32 : 0.28) * size;
+          const rx = (isUpper ? 0.55 : 0.36) * size;
+          const ry = (isUpper ? 0.36 : 0.30) * size;
+          const wTilt = isUpper ? -0.55 : 0.50;
+
+          target.translate(cxW, cyW);
+          target.rotate(wTilt);
+
+          const pts = [];
+          for (let i = 0; i < 24; i++) {
+            const th = (i / 24) * Math.PI * 2;
+            const wave = 1 + 0.05 * Math.sin(4 * th + timeSec * 2);
+            pts.push({
+              x: Math.cos(th) * rx * wave,
+              y: Math.sin(th) * ry * wave
+            });
+          }
+          drawSmoothClosed(target, pts);
+          target.fillStyle = pal.type;
+          target.fill();
+
+          if (isUpper && open > 0.3) {
+            target.beginPath();
+            target.arc(rx * 0.55, -ry * 0.25, Math.max(1.2, 0.14 * size), 0, Math.PI * 2);
+            target.fillStyle = pal.flower;
+            target.fill();
+
+            target.strokeStyle = pal.bg;
+            target.lineWidth = Math.max(0.6, 0.02 * size);
+            for (let v = 0; v < 2; v++) {
+              target.beginPath();
+              target.moveTo(-rx * 0.5, ry * (0.1 + 0.25 * v));
+              target.quadraticCurveTo(0, -ry * (0.15 - 0.2 * v), rx * 0.65, -ry * (0.2 + 0.25 * v));
+              target.stroke();
+            }
+          }
+
+          target.restore();
+        };
+
+        wingDraw(-1, false);
+        wingDraw(1, false);
+        wingDraw(-1, true);
+        wingDraw(1, true);
+
+        const bodyPts = [];
+        for (let i = 0; i < 16; i++) {
+          const th = (i / 16) * Math.PI * 2;
+          bodyPts.push({
+            x: Math.cos(th) * 0.07 * size,
+            y: Math.sin(th) * 0.46 * size
+          });
+        }
+        drawSmoothClosed(target, bodyPts);
+        target.fillStyle = pal.core;
+        target.fill();
+
+        target.strokeStyle = pal.stem;
+        target.lineWidth = Math.max(0.8, 0.025 * size);
+        target.lineCap = 'round';
+        for (const s of [-1, 1]) {
+          target.beginPath();
+          target.moveTo(s * 0.03 * size, -0.42 * size);
+          target.quadraticCurveTo(s * 0.16 * size, -0.68 * size, s * 0.24 * size, -0.78 * size);
+          target.stroke();
+        }
+
+        target.restore();
+      }
+
+      function renderGardenScene(target, opts) {
+        const {
+          W,
+          H,
+          pal,
+          letterList,
+          S,
+          nowMs,
+          simTimeSec,
+          isReduced,
+          showCaret,
+          caretInfo,
+          butterfliesList,
+          plantedList,
+          extraPointOffsetFn,
+          reachLight
+        } = opts;
+
+        const boilFrame = isReduced ? 0 : Math.floor(nowMs / 120);
+        const maxBoilPx = isReduced ? 0 : Math.max(0.8, 0.01 * S);
+
+        const getBoilOffset = (idStr) => {
+          if (isReduced) return { dx: 0, dy: 0, dRot: 0 };
+          let hNum = 0;
+          for (let i = 0; i < idStr.length; i++) {
+            hNum = (Math.imul(hNum, 31) + idStr.charCodeAt(i)) | 0;
+          }
+          const rx = (hashInt(hNum, boilFrame * 3 + 1) * 2 - 1) * maxBoilPx;
+          const ry = (hashInt(hNum, boilFrame * 3 + 2) * 2 - 1) * maxBoilPx;
+          const rr = (hashInt(hNum, boilFrame * 3 + 3) * 2 - 1) * 0.035;
+          return { dx: rx, dy: ry, dRot: rr };
+        };
+
+        const transformPt = (letter, uPt, layerNum) => {
+          const h = Math.max(0, -uPt.y);
+          let px = letter.x + uPt.x * S;
+          let py = letter.y + uPt.y * S;
+
+          if (!isReduced) {
+            const ageSec = (nowMs - letter.bornAtMs) * 0.001;
+            if (ageSec >= 0 && ageSec <= 2.5) {
+              const dirSign = (letter.id % 2 === 0) ? 1 : -1;
+              px += 0.07 * S * h * Math.exp(-3.2 * ageSec) * Math.sin(11 * ageSec) * dirSign;
+              py += 0.035 * S * h * Math.exp(-3.2 * ageSec) * Math.sin(11 * ageSec + 1.2) * dirSign;
+            }
+          }
+
+          if (!isReduced && (letter.leanX !== 0 || letter.leanY !== 0)) {
+            const hClamped = Math.min(2.5, h);
+            const bendFactor = 0.5 * hClamped * hClamped + 0.5 * hClamped;
+            px += letter.leanX * 0.10 * S * bendFactor;
+            py += letter.leanY * 0.05 * S * bendFactor;
+          }
+
+          if (extraPointOffsetFn) {
+            const extra = extraPointOffsetFn(letter, uPt, px, py, h, layerNum);
+            px += extra.dx;
+            py += extra.dy;
+          }
+
+          const boil = getBoilOffset(`${letter.id}_${layerNum}`);
+          return { x: px + boil.dx, y: py + boil.dy };
+        };
+
+        target.fillStyle = pal.bg;
+        target.fillRect(0, 0, W, H);
+
+        const drawLayerElements = (layerTarget) => {
+          for (let li = 0; li < letterList.length; li++) {
+            const letter = letterList[li];
+            let witherScale = 1;
+            if (letter.dead) {
+              const wElapsed = nowMs - letter.witherStartMs;
+              if (wElapsed >= 300) continue;
+              witherScale = isReduced ? 0 : Math.max(0, 1 - easeOutCubic(wElapsed / 260));
+            }
+            if (witherScale <= 0.001) continue;
+
+            const isLastInWord = (() => {
+              if (letter.char === ' ' || letter.dead) return false;
+              for (let j = li + 1; j < letterList.length; j++) {
+                if (!letterList[j].dead && letterList[j].wordIdx === letter.wordIdx) return false;
+              }
+              return true;
+            })();
+
+            const allStems = [
+              ...letter.stems,
+              ...letter.cutStems,
+              ...(letter.bridge ? [letter.bridge] : [])
+            ];
+
+            for (const st of allStems) {
+              const elapsedMs = isReduced ? 999999 : (nowMs - letter.bornAtMs - st.delayMs);
+              if (elapsedMs <= 0) continue;
+              const drawProg = isReduced ? 1 : easeOutCubic(elapsedMs / st.drawDurMs);
+              const totalPts = st.pts.length;
+              const countPts = Math.max(2, Math.min(totalPts, Math.ceil(drawProg * totalPts)));
+
+              for (const seg of st.segments) {
+                if (seg.layer !== layerTarget) continue;
+                const i0 = Math.max(0, Math.floor(seg.u0 * (totalPts - 1)));
+                const i1 = Math.min(countPts - 1, Math.ceil(seg.u1 * (totalPts - 1)));
+                if (i1 <= i0) continue;
+
+                const segPts = [];
+                for (let k = i0; k <= i1; k++) {
+                  segPts.push(transformPt(letter, {
+                    x: st.pts[k].x * witherScale,
+                    y: st.pts[k].y * witherScale
+                  }, layerTarget));
+                }
+                drawSmoothStroke(target, segPts);
+                target.strokeStyle = pal.stem;
+                target.lineWidth = Math.max(0.8, 0.017 * S * st.widthFactor * witherScale);
+                target.lineCap = 'round';
+                target.lineJoin = 'round';
+                target.stroke();
+              }
+
+              for (const hr of st.hairs) {
+                const hrAppear = isReduced ? 1 : (elapsedMs >= hr.u * st.drawDurMs ? 1 : 0);
+                if (!hrAppear) continue;
+                const pBase = transformPt(letter, { x: hr.x * witherScale, y: hr.y * witherScale }, layerTarget);
+                const pTip = {
+                  x: pBase.x + Math.cos(hr.angle) * hr.len * S * witherScale,
+                  y: pBase.y + Math.sin(hr.angle) * hr.len * S * witherScale
+                };
+                target.beginPath();
+                target.moveTo(pBase.x, pBase.y);
+                target.lineTo(pTip.x, pTip.y);
+                target.strokeStyle = pal.stem;
+                target.lineWidth = Math.max(0.6, hr.width * S * witherScale);
+                target.lineCap = 'round';
+                target.stroke();
+              }
+
+              for (const lf of st.leaves) {
+                if (lf.layer !== layerTarget) continue;
+                const lfElapsed = isReduced ? 999999 : (nowMs - letter.bornAtMs - lf.appearAtMs);
+                if (lfElapsed <= 0) continue;
+                const tSec = lfElapsed * 0.001;
+                const spring = isReduced ? 1 : (1 - Math.exp(-7 * tSec) * Math.cos(15 * tSec));
+                const lOrigin = transformPt(letter, { x: lf.x * witherScale, y: lf.y * witherScale }, lf.layer);
+                const leafGeom = buildFeatheryLeafPoints(
+                  lOrigin.x,
+                  lOrigin.y,
+                  lf.angle,
+                  lf.len * S * witherScale,
+                  lf.side,
+                  0.6
+                );
+                const sFactor = Math.max(0.05, spring);
+                const scaledPoly = leafGeom.poly.map((pt) => ({
+                  x: lOrigin.x + (pt.x - lOrigin.x) * sFactor,
+                  y: lOrigin.y + (pt.y - lOrigin.y) * sFactor
+                }));
+                drawSmoothClosed(target, scaledPoly);
+                target.fillStyle = pal.stem;
+                target.fill();
+
+                target.beginPath();
+                target.moveTo(
+                  lOrigin.x + (leafGeom.veinStart.x - lOrigin.x) * sFactor,
+                  lOrigin.y + (leafGeom.veinStart.y - lOrigin.y) * sFactor
+                );
+                target.lineTo(
+                  lOrigin.x + (leafGeom.veinEnd.x - lOrigin.x) * sFactor,
+                  lOrigin.y + (leafGeom.veinEnd.y - lOrigin.y) * sFactor
+                );
+                target.strokeStyle = pal.bg;
+                target.lineWidth = leafGeom.veinWidth;
+                target.lineCap = 'round';
+                target.stroke();
+              }
+
+              if (st.tip && st.tip.layer === layerTarget) {
+                const tipElapsed = isReduced ? 999999 : (nowMs - letter.bornAtMs - st.tip.appearAtMs);
+                if (tipElapsed > 0) {
+                  const tSec = tipElapsed * 0.001;
+                  const tPos = transformPt(letter, { x: st.tip.x * witherScale, y: st.tip.y * witherScale }, layerTarget);
+                  const boilTip = getBoilOffset(`${letter.id}_${st.id}_tip`);
+
+                  if (st.tip.kind === 'poppy') {
+                    const faceVec = isReduced ? { x: 0, y: 0 } : { x: letter.faceX, y: letter.faceY };
+                    const extraRot = isReduced ? 0 : (letter.faceX * 0.22);
+                    renderPoppy(
+                      target,
+                      pal,
+                      tPos.x + boilTip.dx,
+                      tPos.y + boilTip.dy,
+                      st.tip.r * S * witherScale,
+                      st.tip.rot + boilTip.dRot,
+                      st.tip.p1,
+                      st.tip.p2,
+                      tSec,
+                      extraRot,
+                      faceVec
+                    );
+
+                    if (st.tip.twin) {
+                      const twinElapsed = isReduced ? 999999 : (tipElapsed - st.tip.twin.delayAfterMs);
+                      if (twinElapsed > 0) {
+                        renderPoppy(
+                          target,
+                          pal,
+                          tPos.x + st.tip.twin.offsetX * S * witherScale,
+                          tPos.y + st.tip.twin.offsetY * S * witherScale,
+                          st.tip.r * st.tip.twin.scale * S * witherScale,
+                          st.tip.twin.rot + boilTip.dRot * 0.5,
+                          st.tip.twin.p1,
+                          st.tip.twin.p2,
+                          twinElapsed * 0.001,
+                          extraRot,
+                          faceVec
+                        );
+                      }
+                    }
+                  } else if (st.tip.kind === 'pod') {
+                    const spring = isReduced ? 1 : (1 - Math.exp(-7 * tSec) * Math.cos(15 * tSec));
+                    renderSeedPod(target, pal, tPos.x, tPos.y, st.tip.angle, st.tip.len * S * witherScale, Math.max(0.05, spring));
+                  } else if (st.tip.kind === 'leaf') {
+                    const spring = isReduced ? 1 : (1 - Math.exp(-7 * tSec) * Math.cos(15 * tSec));
+                    const lg = buildFeatheryLeafPoints(tPos.x, tPos.y, st.tip.angle, st.tip.len * S * witherScale * Math.max(0.05, spring), st.tip.side, 0.5);
+                    drawSmoothClosed(target, lg.poly);
+                    target.fillStyle = pal.stem;
+                    target.fill();
+                    target.beginPath();
+                    target.moveTo(lg.veinStart.x, lg.veinStart.y);
+                    target.lineTo(lg.veinEnd.x, lg.veinEnd.y);
+                    target.strokeStyle = pal.bg;
+                    target.lineWidth = lg.veinWidth;
+                    target.lineCap = 'round';
+                    target.stroke();
+                  } else if (st.tip.kind === 'curl') {
+                    const cPts = [];
+                    const dirSign = st.tip.angle >= 0 ? 1 : -1;
+                    for (let k = 0; k <= 14; k++) {
+                      const frac = k / 14;
+                      const rad = 0.08 * S * (1 - 0.5 * frac) * witherScale;
+                      const ang = st.tip.angle + dirSign * frac * Math.PI * 3.2;
+                      cPts.push({
+                        x: tPos.x + Math.cos(ang) * rad,
+                        y: tPos.y + Math.sin(ang) * rad
+                      });
+                    }
+                    drawSmoothStroke(target, cPts);
+                    target.strokeStyle = pal.stem;
+                    target.lineWidth = Math.max(0.8, 0.015 * S * witherScale);
+                    target.lineCap = 'round';
+                    target.stroke();
+                  }
+                }
+              }
+            }
+
+            if (letter.leftCurl && layerTarget === 1) {
+              const lc = letter.leftCurl;
+              const lcElapsed = isReduced ? 999999 : (nowMs - letter.bornAtMs - lc.delayMs);
+              if (lcElapsed > 0) {
+                const prog = isReduced ? 1 : easeOutCubic(lcElapsed / lc.drawDurMs);
+                const cnt = Math.max(2, Math.min(lc.pts.length, Math.ceil(prog * lc.pts.length)));
+                const lcPts = [];
+                for (let k = 0; k < cnt; k++) {
+                  lcPts.push(transformPt(letter, {
+                    x: lc.pts[k].x * witherScale,
+                    y: lc.pts[k].y * witherScale
+                  }, 1));
+                }
+                drawSmoothStroke(target, lcPts);
+                target.strokeStyle = pal.stem;
+                target.lineWidth = Math.max(0.8, 0.017 * S * witherScale);
+                target.lineCap = 'round';
+                target.stroke();
+              }
+            }
+
+            if (isLastInWord && layerTarget === 1) {
+              const td = letter.tendril;
+              const tElapsed = isReduced ? 999999 : (nowMs - letter.bornAtMs - td.delayMs);
+              if (tElapsed > 0) {
+                let growFrac = isReduced ? 1 : easeOutCubic(tElapsed / td.growDurMs);
+                if (!isReduced && td.recoilOffset > 0) {
+                  const rElapsed = nowMs - td.recoilStartMs;
+                  const rProg = Math.min(1, rElapsed / 150);
+                  growFrac = Math.max(0.05, growFrac - td.recoilOffset * rProg);
+                }
+                const steps = 26;
+                const tPts = [];
+                const curLen = td.len * growFrac;
+                for (let s = 0; s <= steps; s++) {
+                  const u = s / steps;
+                  const ang = td.dir + 0.5 * u + 0.35 * Math.sin(u * Math.PI * 1.8 + td.phase);
+                  const lx = td.baseX + Math.cos(ang) * curLen * u;
+                  const ly = td.baseY + Math.sin(ang) * curLen * u;
+                  tPts.push(transformPt(letter, { x: lx * witherScale, y: ly * witherScale }, 1));
+                }
+                drawSmoothStroke(target, tPts);
+                target.strokeStyle = pal.stem;
+                target.lineWidth = Math.max(0.8, 0.016 * S * witherScale);
+                target.lineCap = 'round';
+                target.stroke();
+              }
+            }
+          }
+        };
+
+        drawLayerElements(0);
+
+        target.font = `600 ${S}px ${CANVAS_FONT_FAMILY}`;
+        target.textAlign = 'center';
+        target.textBaseline = 'alphabetic';
+        target.fillStyle = pal.type;
+
+        for (let li = 0; li < letterList.length; li++) {
+          const letter = letterList[li];
+          if (letter.char === ' ') continue;
+          let witherScale = 1;
+          if (letter.dead) {
+            const wElapsed = nowMs - letter.witherStartMs;
+            if (wElapsed >= 300) continue;
+            witherScale = isReduced ? 0 : Math.max(0, 1 - easeOutCubic(wElapsed / 260));
+          }
+          if (witherScale <= 0.001) continue;
+
+          let lx = letter.x;
+          let ly = letter.y;
+          if (!isReduced) {
+            const ageSec = (nowMs - letter.bornAtMs) * 0.001;
+            if (ageSec >= 0 && ageSec <= 2.5) {
+              const dirSign = (letter.id % 2 === 0) ? 1 : -1;
+              lx += 0.03 * S * Math.exp(-3.2 * ageSec) * Math.sin(11 * ageSec) * dirSign;
+              ly += 0.015 * S * Math.exp(-3.2 * ageSec) * Math.sin(11 * ageSec + 1.2) * dirSign;
+            }
+            if (letter.leanX !== 0 || letter.leanY !== 0) {
+              lx += letter.leanX * 0.04 * S;
+              ly += letter.leanY * 0.02 * S;
+            }
+            if (extraPointOffsetFn) {
+              const extra = extraPointOffsetFn(letter, { x: 0, y: -0.33 }, lx, ly, 0.33, 2);
+              lx += extra.dx * 0.35;
+              ly += extra.dy * 0.35;
+            }
+          }
+          const boilLetter = getBoilOffset(`${letter.id}_char`);
+          target.save();
+          target.translate(lx + boilLetter.dx, ly + boilLetter.dy);
+          if (witherScale < 0.999) {
+            target.scale(witherScale, witherScale);
+          }
+          target.fillText(letter.char, 0, 0);
+          target.restore();
+        }
+
+        drawLayerElements(1);
+
+        if (reachLight) {
+          target.beginPath();
+          target.arc(reachLight.x, reachLight.y, reachLight.r, 0, Math.PI * 2);
+          target.fillStyle = pal.line;
+          target.fill();
+        }
+
+        if (plantedList && plantedList.length) {
+          for (const pp of plantedList) {
+            const ageMs = isReduced ? 1000 : (nowMs - pp.bornAtMs);
+            if (ageMs < 0) continue;
+            const remMs = pp.lifeMs - ageMs;
+            if (remMs <= 0) continue;
+
+            let alpha = 1;
+            let sinkY = 0;
+            if (!isReduced && remMs < 2200) {
+              const f = 1 - remMs / 2200;
+              alpha = Math.max(0, 1 - f);
+              sinkY = f * 24;
+            }
+
+            target.save();
+            target.globalAlpha = alpha;
+            renderPoppy(target, pal, pp.x, pp.y + sinkY, pp.r, pp.rot, pp.p1, pp.p2, ageMs * 0.001, 0, { x: 0, y: 0 });
+            target.restore();
+          }
+        }
+
+        if (butterfliesList && butterfliesList.length) {
+          for (const b of butterfliesList) {
+            renderButterfly(target, pal, b.x, b.y, b.size, b.open, b.tilt, simTimeSec);
+          }
+        }
+
+        if (showCaret && caretInfo) {
+          const caretH = 0.8 * S * caretInfo.growFactor;
+          const caretW = Math.max(2, 0.03 * S);
+          if (caretInfo.visible && caretH > 0.5) {
+            target.fillStyle = pal.type;
+            target.fillRect(
+              caretInfo.x - caretW * 0.5,
+              caretInfo.y - caretH * 0.5,
+              caretW,
+              caretH
+            );
+          }
+        }
+      }
+
+      let lastFrameMs = performance.now();
+
+      function tickTypeMode(nowMs) {
+        const dt = Math.min(64, Math.max(0, nowMs - lastFrameMs));
+        lastFrameMs = nowMs;
+        const isReduced = reducedMotion();
+        const pal = PALETTES[paletteIndex];
+
+        letters = letters.filter((it) => !(it.dead && (nowMs - it.witherStartMs >= 300)));
+        plantedPoppies = plantedPoppies.filter((pp) => (nowMs - pp.bornAtMs) < pp.lifeMs);
+
+        const layout = computeLayout(letters, vw, vh);
+        if (!layoutInitialized || isReduced) {
+          drawnSize = layout.size;
+          layoutInitialized = true;
+        } else {
+          const k = 1 - Math.exp(-dt / 80);
+          drawnSize += (layout.size - drawnSize) * k;
+        }
+
+        for (const it of letters) {
+          const p = layout.placements.get(it.id);
+          if (p) {
+            it.targetX = p.targetX;
+            it.targetY = p.targetY;
+            it.width = p.width;
+          }
+          if (!layoutInitialized || isReduced) {
+            it.x = it.targetX;
+            it.y = it.targetY;
+          } else {
+            const k = 1 - Math.exp(-dt / 80);
+            it.x += (it.targetX - it.x) * k;
+            it.y += (it.targetY - it.y) * k;
+          }
+
+          if (isReduced || !pointer.active) {
+            it.leanX += (0 - it.leanX) * 0.07;
+            it.leanY += (0 - it.leanY) * 0.07;
+            it.faceX += (0 - it.faceX) * 0.09;
+            it.faceY += (0 - it.faceY) * 0.09;
+          } else {
+            const anchorY = it.y - 0.6 * drawnSize;
+            const dx = pointer.x - it.x;
+            const dy = pointer.y - anchorY;
+            const dist = Math.hypot(dx, dy);
+            const reach = Math.max(260, 3.2 * drawnSize);
+            if (dist < reach && dist > 0.001) {
+              const ux = dx / dist;
+              const uy = dy / dist;
+              const s = smoothstep(0, 1, 1 - dist / reach);
+              it.leanX += (ux * s - it.leanX) * 0.07;
+              it.leanY += (uy * s - it.leanY) * 0.07;
+            } else {
+              it.leanX += (0 - it.leanX) * 0.07;
+              it.leanY += (0 - it.leanY) * 0.07;
+            }
+
+            if (dist < 300 && dist > 0.001) {
+              const ux = dx / dist;
+              const uy = dy / dist;
+              const s = smoothstep(0, 1, 1 - dist / 300) * Math.min(1, dist / 40);
+              it.faceX += (ux * s - it.faceX) * 0.09;
+              it.faceY += (uy * s - it.faceY) * 0.09;
+            } else {
+              it.faceX += (0 - it.faceX) * 0.09;
+              it.faceY += (0 - it.faceY) * 0.09;
+            }
+          }
+        }
+
+        const activeLetters = letters.filter((l) => !l.dead);
+        let targetCaretX = vw * 0.5;
+        let targetCaretY = vh * 0.5;
+
+        if (activeLetters.length > 0) {
+          const last = activeLetters[activeLetters.length - 1];
+          targetCaretX = last.x + last.width * 0.5 + 0.07 * drawnSize;
+          targetCaretY = last.y - 0.33 * drawnSize;
+        }
+
+        if (!caretAnim.initialized || isReduced) {
+          caretAnim.x = targetCaretX;
+          caretAnim.y = targetCaretY;
+          caretAnim.initialized = true;
+        } else {
+          const k = 1 - Math.exp(-dt / 80);
+          caretAnim.x += (targetCaretX - caretAnim.x) * k;
+          caretAnim.y += (targetCaretY - caretAnim.y) * k;
+        }
+
+        const growFactor = isReduced ? 1 : easeOutCubic((nowMs - caretAnim.bornAt) / 600);
+        const sinceKey = nowMs - caretAnim.lastKeystrokeAt;
+        const caretVisible = isReduced || sinceKey < 500 || ((Math.floor(nowMs / (530 * 0.5)) % 2) === 0);
+
+        const bSize = Math.max(14, 0.15 * drawnSize);
+        const activeButterflies = [];
+        for (const b of butterflies) {
+          const tSec = (nowMs - b.bornAtMs) * 0.001;
+          let open = 0.65;
+
+          if (b.leaving) {
+            open = 0.2 + 0.8 * Math.abs(Math.cos(17 * tSec));
+          } else if (b.targetPoppy && !b.targetPoppy.letter.dead) {
+            const tp = b.targetPoppy;
+            const px = tp.letter.x + tp.tip.x * drawnSize;
+            const py = tp.letter.y + tp.tip.y * drawnSize;
+            const rPx = tp.tip.r * drawnSize;
+            const perchX = px;
+            const perchY = py - 0.55 * rPx;
+            const dToPerch = Math.hypot(perchX - b.x, perchY - b.y);
+
+            if (b.state === 'flying' && dToPerch > 10) {
+              const speed = Math.min(0.34, 0.06 + 0.0016 * dToPerch);
+              const ang = Math.atan2(perchY - b.y, perchX - b.x) + Math.sin(7 * tSec) * 0.12 + Math.cos(4.3 * tSec) * 0.1;
+              const desiredVx = Math.cos(ang) * speed;
+              const desiredVy = Math.sin(ang) * speed;
+              const easeF = 1 - Math.pow(1 - 0.06, dt / 16);
+              b.vx += (desiredVx - b.vx) * easeF;
+              b.vy += (desiredVy - b.vy) * easeF;
+              b.x += b.vx * dt;
+              b.y += b.vy * dt + Math.sin(13 * tSec) * 0.6 * (dt / 16);
+              open = Math.abs(Math.cos(17 * tSec));
+            } else {
+              b.state = 'perched';
+              b.x = perchX;
+              b.y = perchY + Math.sin(13 * tSec) * 0.4;
+              const burst = Math.sin(0.9 * tSec + b.seed) > 0.75;
+              open = burst ? Math.abs(Math.cos(28 * tSec)) : (0.25 + 0.15 * Math.sin(3 * tSec));
+            }
+          } else {
+            const wElapsed = nowMs - b.wanderStartMs;
+            if (wElapsed > 3500) {
+              b.leaving = true;
+            } else {
+              const goalX = b.wanderCenterX + Math.sin(tSec * 2.1 + b.seed) * 70;
+              const goalY = b.wanderCenterY + Math.cos(tSec * 1.7 + b.seed) * 50;
+              const ang = Math.atan2(goalY - b.y, goalX - b.x) + Math.sin(7 * tSec) * 0.12;
+              const speed = 0.14;
+              const easeF = 1 - Math.pow(1 - 0.06, dt / 16);
+              b.vx += (Math.cos(ang) * speed - b.vx) * easeF;
+              b.vy += (Math.sin(ang) * speed - b.vy) * easeF;
+              b.x += b.vx * dt;
+              b.y += b.vy * dt;
+              open = Math.abs(Math.cos(17 * tSec));
+            }
+          }
+
+          if (b.leaving) {
+            b.x += (b.vx >= 0 ? 0.28 : -0.28) * dt;
+            b.y -= 0.22 * dt;
+          }
+
+          const targetTilt = clamp(b.vx * 1.4, -0.5, 0.5);
+          b.tilt += (targetTilt - b.tilt) * 0.15;
+
+          if (b.x > -120 && b.x < vw + 120 && b.y > -120 && b.y < vh + 120) {
+            activeButterflies.push({
+              ...b,
+              size: bSize,
+              open
+            });
+          }
+        }
+        butterflies = activeButterflies;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        renderGardenScene(ctx, {
+          W: vw,
+          H: vh,
+          pal,
+          letterList: letters,
+          S: drawnSize,
+          nowMs,
+          simTimeSec: nowMs * 0.001,
+          isReduced,
+          showCaret: true,
+          caretInfo: {
+            x: caretAnim.x,
+            y: caretAnim.y,
+            growFactor,
+            visible: caretVisible
+          },
+          butterfliesList: activeButterflies,
+          plantedList: plantedPoppies,
+          extraPointOffsetFn: null,
+          reachLight: null
+        });
+        ctx.restore();
+      }
+
+      function exportPNG() {
+        const pal = PALETTES[paletteIndex];
+        const isReduced = reducedMotion();
+        const nowMs = performance.now();
+        const off = document.createElement('canvas');
+        off.width = canvas.width;
+        off.height = canvas.height;
+        const octx = off.getContext('2d');
+        octx.save();
+        octx.scale(dpr, dpr);
+        renderGardenScene(octx, {
+          W: vw,
+          H: vh,
+          pal,
+          letterList: letters,
+          S: drawnSize,
+          nowMs,
+          simTimeSec: nowMs * 0.001,
+          isReduced,
+          showCaret: false,
+          caretInfo: null,
+          butterfliesList: butterflies,
+          plantedList: plantedPoppies,
+          extraPointOffsetFn: null,
+          reachLight: null
+        });
+        octx.restore();
+
+        off.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'letterbloom.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, 'image/png');
+      }
+
+      function exportSVG() {
+        const pal = PALETTES[paletteIndex];
+        const fmt = (n) => Number(n.toFixed(2));
+        const parts = [];
+        parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${fmt(vw)}" height="${fmt(vh)}" viewBox="0 0 ${fmt(vw)} ${fmt(vh)}">`);
+        parts.push(`<rect width="${fmt(vw)}" height="${fmt(vh)}" fill="${pal.bg}"/>`);
+
+        const buildSvgProxy = () => {
+          let curPath = [];
+          let curFill = 'none';
+          let curStroke = 'none';
+          let curStrokeW = 1;
+          let curCap = 'round';
+          let curJoin = 'round';
+          let curFont = '';
+          let curFillStyle = pal.type;
+          let curAlpha = 1;
+          let tx = 0, ty = 0, tsx = 1, tsy = 1, trot = 0;
+          const stack = [];
+          const out = [];
+
+          const applyXform = (x, y) => {
+            const sx = x * tsx;
+            const sy = y * tsy;
+            const c = Math.cos(trot);
+            const s = Math.sin(trot);
+            return {
+              x: tx + sx * c - sy * s,
+              y: ty + sx * s + sy * c
+            };
+          };
+
+          const flushPath = (isClosed) => {
+            if (curPath.length < 2) { curPath = []; return; }
+            let d = `M ${fmt(curPath[0].x)} ${fmt(curPath[0].y)}`;
+            for (let i = 1; i < curPath.length; i++) {
+              d += ` L ${fmt(curPath[i].x)} ${fmt(curPath[i].y)}`;
+            }
+            if (isClosed) d += ' Z';
+            const opAttr = curAlpha < 0.999 ? ` opacity="${fmt(curAlpha)}"` : '';
+            out.push(`<path d="${d}" fill="${curFill}" stroke="${curStroke}" stroke-width="${fmt(curStrokeW)}" stroke-linecap="${curCap}" stroke-linejoin="${curJoin}"${opAttr}/>`);
+            curPath = [];
+          };
+
+          return {
+            get fillStyle() { return curFillStyle; },
+            set fillStyle(v) { curFillStyle = v; },
+            get strokeStyle() { return curStroke; },
+            set strokeStyle(v) { curStroke = v; },
+            get lineWidth() { return curStrokeW; },
+            set lineWidth(v) { curStrokeW = v; },
+            get lineCap() { return curCap; },
+            set lineCap(v) { curCap = v; },
+            get lineJoin() { return curJoin; },
+            set lineJoin(v) { curJoin = v; },
+            get font() { return curFont; },
+            set font(v) { curFont = v; },
+            set textAlign(_) {},
+            set textBaseline(_) {},
+            get globalAlpha() { return curAlpha; },
+            set globalAlpha(v) { curAlpha = v; },
+            fillRect(x, y, w, h) {
+              const p0 = applyXform(x, y);
+              const p1 = applyXform(x + w, y);
+              const p2 = applyXform(x + w, y + h);
+              const p3 = applyXform(x, y + h);
+              const d = `M ${fmt(p0.x)} ${fmt(p0.y)} L ${fmt(p1.x)} ${fmt(p1.y)} L ${fmt(p2.x)} ${fmt(p2.y)} L ${fmt(p3.x)} ${fmt(p3.y)} Z`;
+              out.push(`<path d="${d}" fill="${curFillStyle}" stroke="none"/>`);
+            },
+            save() {
+              stack.push({ tx, ty, tsx, tsy, trot, curAlpha, curFillStyle, curStroke, curStrokeW, curCap, curJoin });
+            },
+            restore() {
+              const prev = stack.pop();
+              if (prev) {
+                ({ tx, ty, tsx, tsy, trot, curAlpha, curFillStyle, curStroke, curStrokeW, curCap, curJoin } = prev);
+              }
+            },
+            translate(x, y) {
+              const p = applyXform(x, y);
+              tx = p.x;
+              ty = p.y;
+            },
+            rotate(rad) {
+              trot += rad;
+            },
+            scale(sx, sy) {
+              tsx *= sx;
+              tsy *= sy;
+            },
+            beginPath() {
+              curPath = [];
+            },
+            moveTo(x, y) {
+              curPath = [applyXform(x, y)];
+            },
+            lineTo(x, y) {
+              curPath.push(applyXform(x, y));
+            },
+            quadraticCurveTo(cpx, cpy, x, y) {
+              const cp = applyXform(cpx, cpy);
+              const ep = applyXform(x, y);
+              const last = curPath.length ? curPath[curPath.length - 1] : ep;
+              for (let s = 1; s <= 6; s++) {
+                const t = s / 6;
+                const inv = 1 - t;
+                curPath.push({
+                  x: inv * inv * last.x + 2 * inv * t * cp.x + t * t * ep.x,
+                  y: inv * inv * last.y + 2 * inv * t * cp.y + t * t * ep.y
+                });
+              }
+            },
+            arc(cx, cy, r, a0, a1) {
+              const steps = 16;
+              for (let i = 0; i <= steps; i++) {
+                const a = a0 + ((a1 - a0) * i) / steps;
+                const pt = applyXform(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+                if (i === 0) curPath = [pt];
+                else curPath.push(pt);
+              }
+            },
+            closePath() {
+              if (curPath.length > 0) {
+                curPath.push({ ...curPath[0] });
+              }
+            },
+            fill() {
+              curFill = curFillStyle;
+              const prevS = curStroke;
+              curStroke = 'none';
+              flushPath(true);
+              curStroke = prevS;
+            },
+            stroke() {
+              const prevF = curFill;
+              curFill = 'none';
+              flushPath(false);
+              curFill = prevF;
+            },
+            fillText(text, x, y) {
+              const p = applyXform(x, y);
+              const escaped = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+              out.push(`<text x="${fmt(p.x)}" y="${fmt(p.y)}" fill="${curFillStyle}" font-family="${CANVAS_FONT_FAMILY}" font-weight="600" font-size="${fmt(drawnSize)}" text-anchor="middle">${escaped}</text>`);
+            },
+            getElements() {
+              return out;
+            }
+          };
+        };
+
+        const proxy = buildSvgProxy();
+        renderGardenScene(proxy, {
+          W: vw,
+          H: vh,
+          pal,
+          letterList: letters,
+          S: drawnSize,
+          nowMs: performance.now(),
+          simTimeSec: performance.now() * 0.001,
+          isReduced: reducedMotion(),
+          showCaret: false,
+          caretInfo: null,
+          butterfliesList: butterflies,
+          plantedList: plantedPoppies,
+          extraPointOffsetFn: null,
+          reachLight: null
+        });
+
+        const elements = proxy.getElements();
+        for (let i = 1; i < elements.length; i++) {
+          parts.push(elements[i]);
+        }
+        parts.push('</svg>');
+
+        const blob = new Blob([parts.join('\n')], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'letterbloom.svg';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      exportPngBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        exportPNG();
+        focusInputDesktop();
+      });
+
+      exportSvgBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        exportSVG();
+        focusInputDesktop();
+      });
+
+      function buildPosterGarden(wordsStr, seed) {
+        const cleanWords = (wordsStr || '').slice(0, 40);
+        const pRng = mulberry32(seed);
+        const built = [];
+        let wIdx = 0;
+        let prev = null;
+
+        for (let i = 0; i < cleanWords.length; i++) {
+          const ch = cleanWords[i];
+          if (ch === ' ') {
+            if (prev && prev.char !== ' ') {
+              const cutCnt = 1 + Math.floor(pRng() * 3);
+              for (let k = 0; k < cutCnt; k++) {
+                const dir = -Math.PI * 0.45 + pRng() * (Math.PI * 0.45);
+                const len = randRange(pRng, 0.4, 0.85);
+                const stem = buildStemObject(pRng, prev.params, 0, -0.3, dir, len, 0, false, k === 0, false, k, `p_${prev.id}_cut${k}`, prev.unitWidth);
+                prev.cutStems.push(stem);
+              }
+            }
+            built.push(createLetterGarden(' ', i, wIdx, false, null, 0));
+            wIdx++;
+            prev = null;
+          } else {
+            const isFirst = !prev;
+            const item = createLetterGarden(ch, i, wIdx, isFirst, prev, 0);
+            item.id = `p_${i + 1}`;
+            built.push(item);
+            prev = item;
+          }
+        }
+
+        const baseLayout = computeLayout(built, 1080, 1080, 0.80, 0.28, true);
+        let maxHalfSpan = 100;
+        for (const it of built) {
+          if (it.char === ' ') continue;
+          const p = baseLayout.placements.get(it.id);
+          if (p) {
+            const dx = Math.abs(p.targetX - 540) + p.width * 0.5 + baseLayout.size * 0.85;
+            const dy = Math.abs(p.targetY - 540) + baseLayout.size * 1.15;
+            maxHalfSpan = Math.max(maxHalfSpan, dx, dy);
+          }
+        }
+
+        const targetHalf = 0.44 * 1080;
+        const fitScale = Math.min(1.25, targetHalf / maxHalfSpan);
+        const finalS = baseLayout.size * fitScale;
+
+        for (const it of built) {
+          const p = baseLayout.placements.get(it.id);
+          if (p) {
+            it.targetX = 540 + (p.targetX - 540) * fitScale;
+            it.targetY = 540 + (p.targetY - 540) * fitScale;
+            it.x = it.targetX;
+            it.y = it.targetY;
+            it.width = p.width * fitScale;
+          }
+        }
+
+        return { items: built, S: finalS };
+      }
+
+      let posterGardenCache = buildPosterGarden(posterWordsInput.value, posterSeed);
+
+      function rebuildPosterGarden() {
+        posterGardenCache = buildPosterGarden(posterWordsInput.value, posterSeed);
+      }
+
+      posterWordsInput.addEventListener('input', () => {
+        rebuildPosterGarden();
+      });
+
+      regrowBtn.addEventListener('click', () => {
+        posterSeed = Math.floor(Math.random() * 0x7fffffff) + 1;
+        rebuildPosterGarden();
+      });
+
+      function renderPosterFrame(targetCtx, tSec, pal, preset) {
+        const W = 1080;
+        const H = 1080;
+        const T = preset.duration;
+        const tMod = ((tSec % T) + T) % T;
+        const phi = (2 * Math.PI * tMod) / T;
+        const { items, S } = posterGardenCache;
+
+        let activeItems = items;
+        let showCaret = false;
+        let caretInfo = null;
+        let butterfliesArr = [];
+        let reachLight = null;
+        let extraOffsetFn = null;
+        let simNowMs = 10000 + tMod * 1000;
+
+        if (preset.id === 'breathe') {
+          extraOffsetFn = (letter, _uPt, _px, _py, h) => ({
+            dx: Math.sin(phi + 0.004 * letter.x + 1.1 * h) * 0.03 * S * h,
+            dy: Math.cos(phi + 0.003 * letter.x) * 0.008 * S * h
+          });
+        } else if (preset.id === 'grow') {
+          const n = Math.max(1, items.length);
+          const stepMs = Math.min(110, 3000 / n);
+          const witherStartSec = 4.2;
+          const witherSpacingMs = Math.min(60, 900 / n);
+
+          activeItems = items.map((it, idx) => {
+            const appearMs = 200 + idx * stepMs;
+            const visible = (tMod * 1000) >= appearMs;
+            const wStartMs = witherStartSec * 1000 + (items.length - 1 - idx) * witherSpacingMs;
+            const isWithering = (tMod * 1000) >= wStartMs;
+            return {
+              ...it,
+              bornAtMs: appearMs,
+              dead: !visible ? true : isWithering,
+              witherStartMs: isWithering ? wStartMs : 0
+            };
+          }).filter((it, idx) => {
+            if (it.char === ' ') return true;
+            if ((tMod * 1000) < 200 + idx * stepMs) return false;
+            if (it.dead && (tMod * 1000 - it.witherStartMs) > 600) return false;
+            return true;
+          });
+          simNowMs = tMod * 1000;
+        } else if (preset.id === 'typed') {
+          if (tMod > 4.4) {
+            targetCtx.fillStyle = pal.bg;
+            targetCtx.fillRect(0, 0, W, H);
+            return;
+          }
+          const n = Math.max(1, items.length);
+          const stepMs = Math.min(85, 3600 / n);
+          const shown = [];
+          let lastVisible = null;
+          for (let i = 0; i < items.length; i++) {
+            const appearMs = 300 + i * stepMs;
+            if (tMod * 1000 >= appearMs) {
+              const clone = { ...items[i], bornAtMs: appearMs, stems: [], bridge: null, leftCurl: null, cutStems: [] };
+              shown.push(clone);
+              if (clone.char !== ' ') lastVisible = clone;
+            }
+          }
+          activeItems = shown;
+          showCaret = true;
+          const cx = lastVisible ? (lastVisible.x + lastVisible.width * 0.5 + 0.07 * S) : 540;
+          const cy = lastVisible ? (lastVisible.y - 0.33 * S) : 540;
+          const blinkOn = (Math.floor(tMod / 0.2) % 2) === 0;
+          caretInfo = { x: cx, y: cy, growFactor: 1, visible: blinkOn };
+          simNowMs = tMod * 1000;
+        } else if (preset.id === 'gust') {
+          const frac = tMod / T;
+          const frontX = (-0.35 + frac * (1.55 - (-0.35))) * W;
+          extraOffsetFn = (_letter, _uPt, px, _py, h) => {
+            const idle = Math.sin(phi + px * 0.005) * 0.012 * S * h;
+            if (px > frontX) {
+              return { dx: idle, dy: 0 };
+            }
+            const d = (frontX - px) / W;
+            const ring = Math.exp(-2.2 * d) * Math.cos(9 * d);
+            return {
+              dx: idle + ring * 0.14 * S * h,
+              dy: ring * 0.04 * S * h
+            };
+          };
+        } else if (preset.id === 'reach') {
+          const lx = 540 + 430 * Math.sin(phi);
+          const ly = 540 + 260 * Math.sin(2 * phi);
+          reachLight = { x: lx, y: ly, r: 0.09 * S };
+          extraOffsetFn = (_letter, _uPt, px, py, h) => {
+            const dist = Math.hypot(lx - px, ly - py);
+            if (dist < 560 && dist > 1) {
+              const pull = (1 - dist / 560) * 0.14 * S * Math.min(2.5, h);
+              return {
+                dx: ((lx - px) / dist) * pull,
+                dy: ((ly - py) / dist) * pull
+              };
+            }
+            return { dx: 0, dy: 0 };
+          };
+        } else if (preset.id === 'scatter') {
+          activeItems = items.map((it, idx) => {
+            const h1 = hashInt(idx + 1, 77);
+            const h2 = hashInt(idx + 1, 99);
+            const appearMs = 150 + h1 * (2550 - 150);
+            const witherMs = 4700 + h2 * 400;
+            const tMs = tMod * 1000;
+            if (tMs < appearMs) return { ...it, bornAtMs: appearMs, dead: true, witherStartMs: 0 };
+            if (tMs > witherMs) return { ...it, bornAtMs: appearMs, dead: true, witherStartMs: witherMs };
+            return { ...it, bornAtMs: appearMs, dead: false };
+          }).filter((it) => {
+            const tMs = tMod * 1000;
+            if (it.char === ' ') return true;
+            if (it.dead && it.witherStartMs > 0 && (tMs - it.witherStartMs) > 600) return false;
+            return true;
+          });
+          simNowMs = tMod * 1000;
+        } else if (preset.id === 'visitor') {
+          const qX = 270;
+          const qY = 540 - 0.45 * S;
+          const tqX = 810;
+          const tqY = 540 - 0.45 * S;
+          let bx = -60, by = 520, bOpen = 0.65, bTilt = 0;
+
+          if (tMod < 1.8) {
+            const u = tMod / 1.8;
+            bx = -60 + (qX - (-60)) * u;
+            by = 520 + (qY - 520) * u - Math.sin(u * Math.PI) * 90;
+            bOpen = Math.abs(Math.cos(17 * tMod));
+            bTilt = 0.22;
+          } else if (tMod < 3.4) {
+            bx = qX;
+            by = qY;
+            const flap = (tMod >= 2.4 && tMod <= 2.8) ? Math.abs(Math.cos(28 * tMod)) : (0.25 + 0.15 * Math.sin(3 * tMod));
+            bOpen = flap;
+          } else if (tMod < 4.6) {
+            const u = (tMod - 3.4) / (4.6 - 3.4);
+            bx = qX + (tqX - qX) * u;
+            by = qY + (tqY - qY) * u - Math.sin(u * Math.PI) * 70;
+            bOpen = Math.abs(Math.cos(17 * tMod));
+            bTilt = 0.18;
+          } else if (tMod < 5.6) {
+            bx = tqX;
+            by = tqY;
+            const flap = (tMod >= 5.0 && tMod <= 5.3) ? Math.abs(Math.cos(28 * tMod)) : (0.25 + 0.15 * Math.sin(3 * tMod));
+            bOpen = flap;
+          } else {
+            const u = (tMod - 5.6) / (7.0 - 5.6);
+            bx = tqX + (1160 - tqX) * u;
+            by = tqY + (-100 - tqY) * u;
+            bOpen = Math.abs(Math.cos(17 * tMod));
+            bTilt = 0.35;
+          }
+
+          butterfliesArr = [{
+            x: bx,
+            y: by,
+            size: Math.max(14, 0.15 * S),
+            open: bOpen,
+            tilt: bTilt
+          }];
+
+          extraOffsetFn = (_letter, _uPt, px, _py, h) => ({
+            dx: Math.sin(phi + px * 0.004 + h) * 0.014 * S * h,
+            dy: 0
+          });
+        }
+
+        renderGardenScene(targetCtx, {
+          W,
+          H,
+          pal,
+          letterList: activeItems,
+          S,
+          nowMs: simNowMs,
+          simTimeSec: tMod,
+          isReduced: false,
+          showCaret,
+          caretInfo,
+          butterfliesList: butterfliesArr,
+          plantedList: [],
+          extraPointOffsetFn: extraOffsetFn,
+          reachLight
+        });
+      }
+
+      function tickPosterMode(nowMs) {
+        const pal = PALETTES[paletteIndex];
+        const preset = MOTION_PRESETS[posterPresetIndex];
+        const tSec = (nowMs - posterStartTime) * 0.001;
+        renderPosterFrame(posterCtx, tSec, pal, preset);
+      }
+
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          crc ^= bytes[i];
+          for (let k = 0; k < 8; k++) {
+            crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+          }
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildStoredZip(files) {
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const f of files) {
+          const nameBytes = new TextEncoder().encode(f.name);
+          const crc = crc32(f.data);
+          const size = f.data.length;
+
+          const localHeader = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(localHeader.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0, true);
+          lv.setUint16(8, 0, true);
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          localHeader.set(nameBytes, 30);
+
+          localParts.push(localHeader, f.data);
+
+          const centralHeader = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(centralHeader.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          centralHeader.set(nameBytes, 46);
+
+          centralParts.push(centralHeader);
+          offset += localHeader.length + f.data.length;
+        }
+
+        const centralDirSize = centralParts.reduce((s, p) => s + p.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralDirSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+      }
+
+      exportMp4Btn.addEventListener('click', async () => {
+        if (isExporting) return;
+        isExporting = true;
+        exportMp4Btn.disabled = true;
+        exportFramesBtn.disabled = true;
+
+        const pal = PALETTES[paletteIndex];
+        const preset = MOTION_PRESETS[posterPresetIndex];
+        const fps = 30;
+        const totalFrames = preset.duration * fps;
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = 1080;
+        offCanvas.height = 1080;
+        const offCtx = offCanvas.getContext('2d');
+
+        const mimeCandidates = [
+          'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
+          'video/mp4',
+          'video/webm;codecs=vp9',
+          'video/webm'
+        ];
+        const chosenMime = mimeCandidates.find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || 'video/webm';
+        const isMp4 = chosenMime.includes('mp4');
+
+        try {
+          const stream = offCanvas.captureStream(fps);
+          const chunks = [];
+          const recorder = new MediaRecorder(stream, {
+            mimeType: chosenMime,
+            videoBitsPerSecond: 14000000
+          });
+
+          const stoppedPromise = new Promise((resolve) => {
+            recorder.onstop = resolve;
+          });
+
+          recorder.start();
+
+          for (let f = 0; f < totalFrames; f++) {
+            const tSec = f / fps;
+            renderPosterFrame(offCtx, tSec, pal, preset);
+            exportMp4Btn.textContent = `Rendering ${f + 1}/${totalFrames}...`;
+            posterStatus.textContent = `Frame ${f + 1} of ${totalFrames}`;
+            await new Promise((r) => setTimeout(r, 1000 / fps));
+          }
+
+          recorder.stop();
+          await stoppedPromise;
+
+          const blob = new Blob(chunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
+          const slugWords = (posterWordsInput.value || 'red-poppy').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'garden';
+          const ext = isMp4 ? 'mp4' : 'webm';
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `letterbloom-${slugWords}-${preset.id}-loop.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+          exportMp4Btn.textContent = `Saved ${isMp4 ? 'MP4' : 'WebM'} · ${totalFrames} frames`;
+          posterStatus.textContent = `Saved ${totalFrames} frames (${preset.duration}s @ ${fps} fps)`;
+        } catch (err) {
+          exportMp4Btn.textContent = 'Export MP4 loop';
+          posterStatus.textContent = 'Recording unavailable in this browser';
+        } finally {
+          isExporting = false;
+          exportMp4Btn.disabled = false;
+          exportFramesBtn.disabled = false;
+        }
+      });
+
+      exportFramesBtn.addEventListener('click', async () => {
+        if (isExporting) return;
+        isExporting = true;
+        exportMp4Btn.disabled = true;
+        exportFramesBtn.disabled = true;
+
+        const pal = PALETTES[paletteIndex];
+        const preset = MOTION_PRESETS[posterPresetIndex];
+        const fps = 30;
+        const totalFrames = preset.duration * fps;
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = 1080;
+        offCanvas.height = 1080;
+        const offCtx = offCanvas.getContext('2d');
+
+        const files = [];
+        for (let f = 0; f < totalFrames; f++) {
+          const tSec = f / fps;
+          renderPosterFrame(offCtx, tSec, pal, preset);
+          posterStatus.textContent = `Encoding PNG ${f + 1}/${totalFrames}...`;
+          const dataUrl = offCanvas.toDataURL('image/png');
+          const base64 = dataUrl.split(',')[1];
+          const bin = atob(base64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i);
+          }
+          const padIdx = String(f).padStart(3, '0');
+          files.push({ name: `frame_${padIdx}.png`, data: bytes });
+          if (f % 10 === 0) await new Promise((r) => setTimeout(r, 0));
+        }
+
+        const zipBlob = buildStoredZip(files);
+        const slugWords = (posterWordsInput.value || 'red-poppy').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'garden';
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `letterbloom-${slugWords}-${preset.id}-frames.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        posterStatus.textContent = `Saved ${totalFrames} PNG frames in ZIP`;
+        isExporting = false;
+        exportMp4Btn.disabled = false;
+        exportFramesBtn.disabled = false;
+      });
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        const isPoster = mode === 'poster';
+        document.body.classList.toggle('poster-active', isPoster);
+        modeTypeBtn.classList.toggle('is-active', !isPoster);
+        modePosterBtn.classList.toggle('is-active', isPoster);
+
+        if (isPoster) {
+          posterWordsInput.value = letters.map((l) => l.char).join('') || 'red poppy';
+          posterStartTime = performance.now();
+          rebuildPosterGarden();
+          const preset = MOTION_PRESETS[posterPresetIndex];
+          posterMeta.textContent = `1:1 · ${preset.duration}s loop · 30 fps`;
+          applyPalette(paletteIndex, true);
+        } else {
+          applyPalette(paletteIndex, false);
+          resizeCanvas(true);
+          focusInputDesktop();
+        }
+      }
+
+      modeTypeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMode('type');
+      });
+
+      modePosterBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMode('poster');
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          glyphCache.clear();
+          resizeCanvas(true);
+          rebuildPosterGarden();
+        });
+      }
+
+      applyPalette(0, true);
+      syncVisualViewport();
+      resizeCanvas(true);
+      rebuildPosterGarden();
+
+      setTimeout(() => {
+        if (mode === 'type') {
+          focusInputDesktop();
+        }
+      }, 50);
+
+      function mainLoop(nowMs) {
+        if (mode === 'poster') {
+          tickPosterMode(nowMs);
+        } else {
+          tickTypeMode(nowMs);
+        }
+        requestAnimationFrame(mainLoop);
+      }
+
+      requestAnimationFrame(mainLoop);
+    })();
+  </script>
+</body>
+</html>

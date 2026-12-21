@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heman Sound — 3D Animated Release Cards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Syncopate:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      color: #ffffff;
+      overflow: hidden;
+      user-select: none;
+      font-family: 'Archivo', sans-serif;
+    }
+
+    .scene-root {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .perspective-space {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1350px;
+    }
+
+    .card-viewport {
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .card-item {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      backface-visibility: visible;
+      will-change: transform;
+    }
+
+    .card-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .mid-layer {
+      background-color: #808080;
+      border: 1px solid #808080;
+    }
+
+    .face-layer {
+      background-color: #0f0f0f;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    }
+
+    .face-layer video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+
+    .front-overlay {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      padding: 20px 24px;
+      background: rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .front-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .heman-wordmark {
+      font-family: 'Syncopate', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ffffff;
+      opacity: 0.95;
+    }
+
+    .chip-wrap {
+      position: absolute;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .front-bottom-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .track-meta-title {
+      font-family: 'Syncopate', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .track-meta-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 3px;
+    }
+
+    .circles-logo {
+      display: flex;
+      align-items: center;
+      opacity: 0.9;
+    }
+
+    .circles-logo span {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .circles-logo span:first-child {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .circles-logo span:last-child {
+      background: rgba(255, 255, 255, 0.35);
+      margin-left: -9px;
+    }
+
+    .back-blur-wrap {
+      position: absolute;
+      inset: 0;
+      filter: blur(16px);
+      transform: scale(1.15);
+      pointer-events: none;
+    }
+
+    .mag-stripe {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 32px;
+      margin-top: 18px;
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .back-details {
+      position: relative;
+      z-index: 20;
+      margin-top: auto;
+      padding: 16px 24px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .back-code {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+    }
+
+    .back-credits {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.75);
+      text-transform: uppercase;
+    }
+
+    .back-link {
+      pointer-events: auto;
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #f59e0b;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene-root">
+    <div class="perspective-space" id="perspectiveSpace">
+      <div class="card-viewport" id="cardViewport"></div>
+    </div>
+  </div>
+
+  <script>
+    const TRACKS = [
+      {
+        code: 'HS-01 · KEBER BEYE',
+        title: 'Keber Beye',
+        subtitle: 'Arr. Elto Kassahun · Yakob Million',
+        video: 'images/keber-beye.mp4',
+        poster: 'images/HemanBand.jpg',
+        url: 'https://www.youtube.com/watch?v=jEzoVqW__Xw&list=RDjEzoVqW__Xw&start_radio=1&pp=oAcB'
+      },
+      {
+        code: 'HS-02 · BELEBE TSELAT LAY',
+        title: 'Belebe Tselat Lay',
+        subtitle: 'Rearr. Elto Kassahun · Addis Alemayehu',
+        video: 'images/belebe-tselat-lay.mp4',
+        poster: 'images/HemanBand.jpg',
+        url: 'https://www.youtube.com/watch?v=teGLG3mUAtw'
+      },
+      {
+        code: 'HS-03 · ABEJEHU',
+        title: 'Abejehu',
+        subtitle: 'Addis Alemayehu · Heman Sound',
+        video: 'images/abejehu.mp4',
+        poster: 'images/HemanBand.jpg',
+        url: 'https://www.youtube.com/watch?v=JmCb-0L6j6E&list=RDJmCb-0L6j6E&start_radio=1'
+      },
+      {
+        code: 'HS-04 · MENDNEW DES YEMILEGN',
+        title: 'Mendnew Des Yemilegn',
+        subtitle: 'Betelhem Alessa · Prod. Kaleb Birhanu',
+        video: 'images/mendnew-des-yemilegn.mp4',
+        poster: 'images/HemanBand.jpg',
+        url: 'https://www.youtube.com/watch?v=2RLTIeKLtLs'
+      },
+      {
+        code: 'HS-05 · NOEL (LIDET)',
+        title: 'Noel (Lidet)',
+        subtitle: 'Ahavah Gospel Singers · Mix Nehemiah Tarekegn',
+        video: 'images/noel-lidet.mp4',
+        poster: 'images/HemanBand.jpg',
+        url: 'https://www.youtube.com/watch?v=KCWmtRpcDig'
+      }
+    ];
+
+    const cardCount = TRACKS.length;
+    const thicknessLayers = [-1.47, -0.73, 0, 0.73, 1.47];
+    const viewport = document.getElementById('cardViewport');
+    const cardsRefs = [];
+
+    let progress = 0;
+    let metrics = { cardW: 336, cardH: 211 };
+    const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+
+    function handleResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      let cardW = Math.round(w * 0.16 + 130);
+      const heightFactor = Math.min(1.0, Math.max(0.65, h / 850));
+      cardW = Math.round(cardW * heightFactor);
+      cardW = Math.min(336, Math.max(150, cardW));
+      const cardH = Math.round(cardW / 1.5925);
+
+      metrics = { cardW, cardH };
+      viewport.style.width = `${cardW}px`;
+      viewport.style.height = `${cardH}px`;
+
+      for (let i = 0; i < cardsRefs.length; i++) {
+        cardsRefs[i].style.width = `${cardW}px`;
+        cardsRefs[i].style.height = `${cardH}px`;
+      }
+    }
+
+    function buildCards() {
+      TRACKS.forEach((track, i) => {
+        const cardEl = document.createElement('div');
+        cardEl.className = 'card-item';
+        cardEl.style.width = `${metrics.cardW}px`;
+        cardEl.style.height = `${metrics.cardH}px`;
+
+        thicknessLayers.forEach((zOffset, layerIdx) => {
+          const isFrontFace = layerIdx === thicknessLayers.length - 1;
+          const isBackFace = layerIdx === 0;
+          const layer = document.createElement('div');
+
+          if (!isFrontFace && !isBackFace) {
+            layer.className = 'card-layer mid-layer';
+            layer.style.transform = `translateZ(${zOffset}px)`;
+          } else if (isFrontFace) {
+            layer.className = 'card-layer face-layer';
+            layer.style.transform = `translateZ(${zOffset}px)`;
+            layer.innerHTML = `
+              <video src="${track.video}" poster="${track.poster}" autoplay loop muted playsinline></video>
+              <div class="front-overlay">
+                <div class="front-top-row">
+                  <div class="heman-wordmark">HEMAN SOUND</div>
+                </div>
+                <div class="chip-wrap">
+                  <svg width="28" height="28" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M20 8H40V14C40.0016 14.5299 40.2128 15.0377 40.5875 15.4125C40.9623 15.7872 41.4701 15.9984 42 16H59V24H42C41.4701 24.0016 40.9623 24.2128 40.5875 24.5875C40.2128 24.9623 40.0016 25.4701 40 26V52H20V8ZM18 8H8.00039C4.47435 8 1.56576 10.6083 1.08 14H18V8ZM1 16V24V26V34V36V44H18V36H1V34H18V26H1V24H18V16H1ZM1.08 46C1.56576 49.3917 4.47435 52 8.00039 52H18V46H1.08ZM42 14V8H52.0004C55.5264 8 58.4342 10.6084 58.92 14H42ZM59 26H42V34H59V26ZM59 36H42V44H59V36ZM52.0004 52H42V46H58.92C58.4342 49.3916 55.5264 52 52.0004 52Z" fill="url(#chipGrad_${i})"/>
+                    <defs>
+                      <linearGradient id="chipGrad_${i}" x1="30" y1="8" x2="30" y2="52" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#FFFFFF"/>
+                        <stop offset="1" stop-color="#999999"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+                <div class="front-bottom-row">
+                  <div>
+                    <div class="track-meta-title">${track.title}</div>
+                    <div class="track-meta-sub">${track.subtitle}</div>
+                  </div>
+                  <div class="circles-logo">
+                    <span></span>
+                    <span></span>
+                  </div>
+                </div>
+              </div>
+            `;
+          } else {
+            layer.className = 'card-layer face-layer';
+            layer.style.transform = `translateZ(${zOffset}px) rotateX(180deg)`;
+            layer.innerHTML = `
+              <div class="back-blur-wrap">
+                <video src="${track.video}" poster="${track.poster}" autoplay loop muted playsinline></video>
+              </div>
+              <div class="mag-stripe"></div>
+              <div class="back-details">
+                <div class="back-code">${track.code}</div>
+                <div class="back-credits">${track.subtitle}</div>
+                <a class="back-link" href="${track.url}" target="_blank" rel="noopener noreferrer">WATCH ON YOUTUBE ↗</a>
+              </div>
+            `;
+          }
+
+          cardEl.appendChild(layer);
+        });
+
+        viewport.appendChild(cardEl);
+        cardsRefs.push(cardEl);
+      });
+    }
+
+    function renderLoop() {
+      progress += 0.0016;
+      mouse.x += (mouse.targetX - mouse.x) * 0.08;
+      mouse.y += (mouse.targetY - mouse.y) * 0.08;
+
+      const h = window.innerHeight;
+      const { cardH } = metrics;
+
+      const roundedIndex = Math.round(progress);
+      const diffFromRound = progress - roundedIndex;
+      const easedDiff = Math.sign(diffFromRound) * Math.pow(Math.abs(diffFromRound) * 2, 4.2) / 2;
+      const virtualActiveIndex = roundedIndex + easedDiff;
+
+      for (let i = 0; i < cardCount; i++) {
+        const card = cardsRefs[i];
+        if (!card) continue;
+
+        let offset = i - virtualActiveIndex;
+        const halfCount = cardCount / 2;
+        while (offset > halfCount) offset -= cardCount;
+        while (offset < -halfCount) offset += cardCount;
+
+        const absOffset = Math.abs(offset);
+        const sign = Math.sign(offset);
+
+        if (absOffset > 3.0) {
+          card.style.visibility = 'hidden';
+          continue;
+        }
+        card.style.visibility = 'visible';
+
+        const gap = 36;
+        const peekAmount = -55;
+        const D = 1350;
+
+        let y = 0;
+        let z = 0;
+        let rot = 0;
+
+        if (absOffset <= 1) {
+          const t = absOffset;
+          const easedT = t * t * (3 - 2 * t);
+          y = -sign * (easedT * (cardH + gap));
+          z = 400 + easedT * (220 - 400);
+          rot = easedT * 132;
+        } else if (absOffset <= 2) {
+          const t = absOffset - 1;
+          const easedT = t * t * (3 - 2 * t);
+          const zEnd = -60;
+          const rotEnd = 175;
+          const sEnd = D / (D - zEnd);
+          const yEnd = (h / 2 - peekAmount) / sEnd - (cardH / 2);
+          y = -sign * ((cardH + gap) + easedT * (yEnd - (cardH + gap)));
+          z = 220 + easedT * (zEnd - 220);
+          rot = 132 + easedT * (rotEnd - 132);
+        } else {
+          const t = Math.min(absOffset - 2, 1);
+          const easedT = t * t * (3 - 2 * t);
+          const zStart = -60;
+          const rotStart = 175;
+          const zEnd3 = -250;
+          const rotEnd3 = 195;
+          const sEnd2 = D / (D - zStart);
+          const yEnd2 = (h / 2 - peekAmount) / sEnd2 - (cardH / 2);
+          const sEnd3 = D / (D - zEnd3);
+          const yEnd3 = (h / 2 + 100) / sEnd3 + (cardH / 2);
+          y = -sign * (yEnd2 + easedT * (yEnd3 - yEnd2));
+          z = zStart + easedT * (zEnd3 - zStart);
+          rot = rotStart + easedT * (rotEnd3 - rotStart);
+        }
+
+        const localCardRotation = -sign * rot;
+        const centerFactor = Math.max(0, 1 - absOffset);
+        const activeTiltX = -mouse.y * 12 * centerFactor;
+        const activeTiltY = mouse.x * 15 * centerFactor;
+
+        card.style.zIndex = Math.round(z).toString();
+        card.style.opacity = '1';
+        card.style.transform = `translateY(${y.toFixed(2)}px) translateZ(${z.toFixed(2)}px) rotateX(${(localCardRotation + activeTiltX).toFixed(2)}deg) rotateY(${activeTiltY.toFixed(2)}deg) rotateZ(-3deg)`;
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      const rx = (e.clientX - window.innerWidth / 2) / (window.innerWidth / 2);
+      const ry = (e.clientY - window.innerHeight / 2) / (window.innerHeight / 2);
+      mouse.targetX = Math.max(-1, Math.min(1, rx));
+      mouse.targetY = Math.max(-1, Math.min(1, ry));
+    });
+
+    document.addEventListener('mouseleave', () => {
+      mouse.targetX = 0;
+      mouse.targetY = 0;
+    });
+
+    window.addEventListener('resize', handleResize);
+
+    buildCards();
+    handleResize();
+    requestAnimationFrame(renderLoop);
+  </script>
+</body>
+</html>

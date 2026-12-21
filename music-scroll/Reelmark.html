@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEMAN SOUND — LIVE</title>
+  <meta name="description" content="Live performance moments and session stories from Heman Sound in Addis Ababa." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter+Tight:wght@700&family=Inter:wght@200..700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --noisy-gif: url("images/5d683b6434ccc335fd58fbcd_5c06f51d6e75c933fe05c728_giphy.gif");
+      --bg: #b5b6b8;
+      --ink: #121214;
+      --muted: #4a4b4f;
+      --line: rgba(18, 18, 20, 0.24);
+      --nav-yellow: #f0b429;
+      --mint-badge: rgba(18, 18, 20, 0.08);
+      --n: calc(100vw / 1440);
+      --u: min(calc(100vw / 1440), calc(100vh / 1080));
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Exact grey noisy grain layer across all pages */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: var(--noisy-gif);
+      background-size: 200px 200px;
+      background-repeat: repeat;
+      opacity: 0.085;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Shared Top Bar (inspired by store2.html) */
+    #topbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: max(58px, calc(74 * var(--n)));
+      padding: 0 calc(46 * var(--n));
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 70;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: calc(28 * var(--n));
+      white-space: nowrap;
+    }
+
+    .nav-group-left {
+      justify-self: start;
+    }
+
+    .nav-group-right {
+      justify-self: end;
+      gap: calc(24 * var(--n));
+    }
+
+    .top-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 0;
+      font-size: max(9px, calc(10 * var(--n)));
+      font-weight: 500;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--ink);
+      opacity: 0.88;
+      transition: color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .top-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 100%;
+      height: 1.5px;
+      background: var(--nav-yellow);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .top-link::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -5px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--nav-yellow);
+      transform: translate(-50%, 3px) scale(0);
+      opacity: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .top-link:hover,
+    .top-link:focus-visible,
+    .top-link.active {
+      color: var(--nav-yellow);
+      opacity: 1;
+      transform: translateY(-1.5px);
+      outline: none;
+    }
+
+    .top-link:hover::after,
+    .top-link:focus-visible::after,
+    .top-link.active::after {
+      transform: scaleX(1);
+    }
+
+    .top-link:hover::before,
+    .top-link.active::before {
+      transform: translate(-50%, 0) scale(1);
+      opacity: 1;
+    }
+
+    #brand-center {
+      position: relative;
+      justify-self: center;
+      font-size: max(18px, calc(22 * var(--n)));
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1;
+      white-space: nowrap;
+      transition: color 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #brand-center:hover {
+      color: var(--nav-yellow);
+      transform: translateY(-1px);
+    }
+
+    #mobile-brand {
+      display: none;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      transition: color 0.22s ease;
+    }
+
+    #mobile-brand:hover {
+      color: var(--nav-yellow);
+    }
+
+    #mobile-brand sup {
+      font-size: 0.5em;
+      vertical-align: 0.9em;
+    }
+
+    #mobile-controls {
+      display: none;
+      align-items: center;
+      justify-self: end;
+      gap: 10px;
+    }
+
+    #hamburger-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease, transform 0.24s ease;
+    }
+
+    #hamburger-btn:hover,
+    #hamburger-btn[aria-expanded="true"] {
+      border-color: var(--nav-yellow);
+      color: var(--nav-yellow);
+      background: rgba(18, 18, 20, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .burger-lines {
+      position: relative;
+      width: 14px;
+      height: 10px;
+    }
+
+    .burger-lines span {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 1.3px;
+      background: currentColor;
+      border-radius: 2px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .burger-lines span:nth-child(1) { top: 0; }
+    .burger-lines span:nth-child(2) { top: 4.3px; }
+    .burger-lines span:nth-child(3) { top: 8.6px; }
+
+    #hamburger-btn[aria-expanded="true"] .burger-lines span:nth-child(1) {
+      top: 4.3px;
+      transform: rotate(45deg);
+    }
+
+    #hamburger-btn[aria-expanded="true"] .burger-lines span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0.2);
+    }
+
+    #hamburger-btn[aria-expanded="true"] .burger-lines span:nth-child(3) {
+      top: 4.3px;
+      transform: rotate(-45deg);
+    }
+
+    #mobile-drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(181, 182, 184, 0.97);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 84px 28px 40px;
+      gap: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      z-index: 65;
+    }
+
+    #mobile-drawer.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .drawer-link,
+    .drawer-sublink {
+      position: relative;
+      display: inline-block;
+      padding: 2px 0;
+      text-transform: uppercase;
+      transition: color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer-link {
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      color: var(--ink);
+    }
+
+    .drawer-sublink {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      color: var(--muted);
+    }
+
+    .drawer-link::after,
+    .drawer-sublink::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 1.5px;
+      background: var(--nav-yellow);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer-link:hover,
+    .drawer-sublink:hover {
+      color: var(--nav-yellow);
+      transform: translateX(6px);
+    }
+
+    .drawer-link:hover::after,
+    .drawer-sublink:hover::after {
+      transform: scaleX(1);
+    }
+
+    .drawer-divider {
+      width: 48px;
+      height: 1px;
+      background: var(--line);
+      margin: 4px 0;
+    }
+
+    /* Main Stage */
+    .stage-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: transparent;
+      overflow: hidden;
+      z-index: 1;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+
+    body.footer-open .stage-wrap {
+      transform: translateY(calc(-120 * var(--u))) scale(0.86);
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .frame {
+      position: relative;
+      width: calc(1440 * var(--u));
+      height: calc(1080 * var(--u));
+      background-color: transparent;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* Badge */
+    .badge {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: calc(108 * var(--u));
+      min-width: calc(250 * var(--u));
+      padding: 0 calc(18 * var(--u));
+      height: calc(34 * var(--u));
+      border-radius: 999px;
+      background-color: var(--mint-badge);
+      border: 1px solid rgba(18, 18, 20, 0.16);
+      color: var(--ink);
+      font-family: "Inter", sans-serif;
+      font-weight: 500;
+      font-size: calc(13.5 * var(--u));
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      z-index: 15;
+    }
+
+    /* Headline */
+    .headline-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(160 * var(--u));
+      text-align: center;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .headline {
+      font-family: "Inter Tight", sans-serif;
+      font-weight: 700;
+      font-size: calc(84 * var(--u));
+      line-height: calc(88 * var(--u));
+      color: var(--ink);
+    }
+
+    .headline .line-1 {
+      display: block;
+      letter-spacing: -0.035em;
+    }
+
+    .headline .line-2 {
+      display: block;
+      letter-spacing: -0.022em;
+    }
+
+    /* Subline */
+    .subline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(364 * var(--u));
+      text-align: center;
+      font-family: "Inter", sans-serif;
+      font-weight: 400;
+      font-size: calc(19.5 * var(--u));
+      line-height: calc(29 * var(--u));
+      color: var(--muted);
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    /* Hand-drawn Notes & Arrows */
+    .note-slash {
+      position: absolute;
+      left: calc(263 * var(--u));
+      top: calc(358 * var(--u));
+      width: calc(44 * var(--u));
+      height: calc(44 * var(--u));
+      z-index: 18;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .note-beseen {
+      position: absolute;
+      left: calc(1212 * var(--u));
+      top: calc(294 * var(--u));
+      z-index: 18;
+      pointer-events: none;
+    }
+
+    .note-beseen-text {
+      font-family: "Caveat", cursive;
+      font-weight: 600;
+      font-size: calc(28 * var(--u));
+      line-height: 0.96;
+      color: var(--ink);
+      transform: rotate(16deg);
+      transform-origin: top left;
+      white-space: nowrap;
+    }
+
+    .note-beseen-arrow {
+      position: relative;
+      width: calc(140 * var(--u));
+      height: calc(155 * var(--u));
+      margin-top: calc(10 * var(--u));
+      margin-left: calc(-26 * var(--u));
+      overflow: visible;
+    }
+
+    .note-zerocost {
+      position: absolute;
+      left: calc(215 * var(--u));
+      top: calc(906 * var(--u));
+      z-index: 18;
+      pointer-events: none;
+    }
+
+    .note-zerocost-text {
+      font-family: "Caveat", cursive;
+      font-weight: 600;
+      font-size: calc(25 * var(--u));
+      line-height: 1;
+      color: var(--ink);
+      transform: rotate(14deg);
+      transform-origin: center;
+      white-space: nowrap;
+    }
+
+    .note-zerocost-arrow {
+      position: absolute;
+      left: calc(86 * var(--u));
+      top: calc(-8 * var(--u));
+      width: calc(42 * var(--u));
+      height: calc(32 * var(--u));
+      overflow: visible;
+    }
+
+    .draw-stroke {
+      stroke: var(--ink);
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Curved Video Carousel */
+    .carousel-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .carousel-layer.dragging {
+      cursor: grabbing;
+    }
+
+    .reel-card {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      will-change: transform, clip-path;
+    }
+
+    .reel-card-clip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #121214;
+    }
+
+    .reel-media-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .reel-poster {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .reel-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .reel-video.ready {
+      opacity: 1;
+    }
+
+    .reel-tint {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(18, 18, 20, 0.08) 0%, rgba(18, 18, 20, 0.36) 100%);
+      pointer-events: none;
+    }
+
+    .play-pill {
+      position: absolute;
+      left: var(--play-x, calc(12 * var(--u)));
+      top: var(--play-y, calc(230 * var(--u)));
+      width: calc(30 * var(--u));
+      height: calc(30 * var(--u));
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      cursor: pointer;
+      text-decoration: none;
+      z-index: 5;
+      transition: transform 0.16s ease, background-color 0.16s ease;
+    }
+
+    .play-pill:hover {
+      background: #FFFFFF;
+      transform: scale(1.1);
+    }
+
+    .play-pill svg {
+      width: calc(10 * var(--u));
+      height: calc(10 * var(--u));
+      margin-left: calc(1.5 * var(--u));
+      fill: var(--ink);
+    }
+
+    /* Active Song Story & Simple YouTube Actions */
+    .song-detail-bar {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: calc(862 * var(--u));
+      width: calc(760 * var(--u));
+      z-index: 16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: calc(8 * var(--u));
+      transition: opacity 0.22s ease, transform 0.25s ease;
+    }
+
+    .song-detail-bar.is-switching {
+      opacity: 0.35;
+      transform: translateX(-50%) translateY(calc(4 * var(--u)));
+    }
+
+    .song-detail-title {
+      font-family: "Inter Tight", sans-serif;
+      font-weight: 700;
+      font-size: calc(27 * var(--u));
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .song-detail-story {
+      font-family: "Inter", sans-serif;
+      font-weight: 400;
+      font-size: calc(14 * var(--u));
+      color: var(--muted);
+      line-height: 1.48;
+      max-width: 68ch;
+    }
+
+    .song-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: calc(10 * var(--u));
+      margin-top: calc(2 * var(--u));
+    }
+
+    .yt-watch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(8 * var(--u));
+      height: calc(36 * var(--u));
+      padding: 0 calc(16 * var(--u));
+      border-radius: 999px;
+      background-color: #121214;
+      color: #F4F4F5;
+      font-family: "Inter", sans-serif;
+      font-weight: 500;
+      font-size: calc(13.5 * var(--u));
+      text-decoration: none;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .yt-watch-btn:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+
+    .yt-watch-btn img {
+      width: calc(16 * var(--u));
+      height: calc(16 * var(--u));
+      object-fit: contain;
+      display: block;
+    }
+
+    .yt-channel-link {
+      display: inline-flex;
+      align-items: center;
+      height: calc(36 * var(--u));
+      padding: 0 calc(14 * var(--u));
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(18, 18, 20, 0.22);
+      color: var(--ink);
+      font-family: "Inter", sans-serif;
+      font-weight: 500;
+      font-size: calc(13 * var(--u));
+      text-decoration: none;
+      transition: transform 0.16s ease, background-color 0.16s ease;
+    }
+
+    .yt-channel-link:hover {
+      background-color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    /* CTA Button on Right */
+    .cta-ring {
+      position: absolute;
+      left: calc(1136 * var(--u));
+      top: calc(901 * var(--u));
+      width: calc(190 * var(--u));
+      height: calc(74 * var(--u));
+      border-radius: calc(37 * var(--u));
+      border: calc(1.5 * var(--u)) dashed rgba(18, 18, 20, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 16;
+    }
+
+    .btn-cta {
+      width: calc(172 * var(--u));
+      height: calc(58 * var(--u));
+      border-radius: 999px;
+      background-color: #121214;
+      color: #F4F4F5;
+      border: none;
+      font-family: "Inter", sans-serif;
+      font-weight: 500;
+      font-size: calc(16.5 * var(--u));
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-cta:hover {
+      filter: brightness(1.15);
+      transform: scale(1.02);
+    }
+
+    /* Tucked Footer Toggle Pill along Bottom Right (Exact match to store2_2.html) */
+    #footer-toggle-btn {
+      position: fixed;
+      right: calc(46 * var(--n));
+      bottom: calc(56 * var(--n));
+      padding: 8px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(181, 182, 184, 0.72);
+      backdrop-filter: blur(8px);
+      font-size: max(8px, calc(9 * var(--n)));
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 55;
+      transition: border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    #footer-toggle-btn:hover,
+    body.footer-open #footer-toggle-btn {
+      border-color: var(--nav-yellow);
+      color: var(--nav-yellow);
+      background: rgba(18, 18, 20, 0.12);
+      transform: translateY(-2px);
+    }
+
+    #footer-toggle-arrow {
+      display: inline-block;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.footer-open #footer-toggle-arrow {
+      transform: rotate(180deg);
+    }
+
+    /* Tucked / Expandable Footer matching store2_2.html */
+    #footer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 20, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 75;
+    }
+
+    body.footer-open #footer-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #site-footer-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: rgba(181, 182, 184, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      padding: calc(48 * var(--n)) calc(46 * var(--n)) calc(28 * var(--n));
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      z-index: 85;
+    }
+
+    body.footer-open #site-footer-drawer {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .footer-inner {
+      max-width: 1348px;
+      margin: 0 auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr 1fr;
+      gap: 40px calc(36 * var(--n));
+      padding-bottom: calc(44 * var(--n));
+    }
+
+    .footer-brand-title {
+      font-size: max(12px, calc(13 * var(--n)));
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .footer-tagline {
+      font-size: max(10px, calc(11 * var(--n)));
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      line-height: 1.75;
+      color: var(--muted);
+      max-width: 34ch;
+    }
+
+    .footer-col-heading {
+      font-size: max(10px, calc(11 * var(--n)));
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-link {
+      position: relative;
+      display: inline-block;
+      font-size: max(9.5px, calc(10.5 * var(--n)));
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 2px 0;
+      transition: color 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .footer-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 1.5px;
+      background: var(--nav-yellow);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .footer-link:hover,
+    .footer-link:focus-visible,
+    .footer-link.active {
+      color: var(--nav-yellow);
+      transform: translateX(4px);
+      outline: none;
+    }
+
+    .footer-link:hover::after,
+    .footer-link:focus-visible::after,
+    .footer-link.active::after {
+      transform: scaleX(1);
+    }
+
+    .footer-rule {
+      border: none;
+      border-top: 1px solid rgba(18, 18, 20, 0.14);
+    }
+
+    .footer-mid-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 0 34px;
+    }
+
+    #back-to-top-btn {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(18, 18, 20, 0.16);
+      background: rgba(18, 18, 20, 0.05);
+      font-size: max(9px, calc(10 * var(--n)));
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink);
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+    }
+
+    #back-to-top-btn:hover {
+      background: var(--nav-yellow);
+      border-color: var(--nav-yellow);
+      color: #121214;
+      transform: translateY(-1px);
+    }
+
+    .footer-status {
+      font-size: max(9px, calc(10 * var(--n)));
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .footer-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 18px;
+      font-size: max(8.5px, calc(9.5 * var(--n)));
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    @media (max-width: 960px) {
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px 24px;
+      }
+    }
+
+    /* Mobile / Responsive <= 820px */
+    @media (max-width: 820px) {
+      :root {
+        --u: calc(100vw / 640);
+      }
+
+      html,
+      body {
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      #topbar {
+        padding: 0 20px;
+        grid-template-columns: auto 1fr auto;
+      }
+
+      .nav-group-left,
+      .nav-group-right,
+      #brand-center {
+        display: none;
+      }
+
+      #mobile-brand {
+        display: block;
+        justify-self: start;
+      }
+
+      #mobile-controls {
+        display: flex;
+      }
+
+      .stage-wrap {
+        position: relative;
+        width: 100%;
+        height: auto;
+        min-height: auto;
+        display: block;
+      }
+
+      .frame {
+        position: relative;
+        width: 100%;
+        height: auto;
+        min-height: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 76px 18px 80px;
+        gap: 16px;
+      }
+
+      .note-slash,
+      .note-beseen,
+      .note-beseen-arrow,
+      .note-zerocost-arrow {
+        display: none !important;
+      }
+
+      .badge {
+        position: static;
+        transform: none;
+        width: auto;
+        height: auto;
+        padding: 7px 14px;
+        font-size: 12px;
+      }
+
+      .headline-wrap {
+        position: static;
+        width: 100%;
+      }
+
+      .headline {
+        font-size: clamp(36px, 8.5vw, 52px);
+        line-height: 1.05;
+      }
+
+      .subline {
+        position: static;
+        width: 100%;
+        max-width: 360px;
+        font-size: 14.5px;
+        line-height: 21px;
+      }
+
+      .carousel-layer {
+        position: relative;
+        inset: auto;
+        width: 100vw;
+        height: 250px;
+        margin: 2px 0;
+        overflow: hidden;
+      }
+
+      .song-detail-bar {
+        position: static;
+        transform: none;
+        width: 100%;
+        max-width: 460px;
+        gap: 8px;
+      }
+
+      .song-detail-bar.is-switching {
+        transform: translateY(3px);
+      }
+
+      .song-detail-title {
+        font-size: 22px;
+      }
+
+      .song-detail-story {
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .song-actions {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .yt-watch-btn {
+        height: 36px;
+        padding: 0 15px;
+        font-size: 13px;
+      }
+
+      .yt-watch-btn img {
+        width: 15px;
+        height: 15px;
+      }
+
+      .yt-channel-link {
+        height: 36px;
+        padding: 0 13px;
+        font-size: 12.5px;
+      }
+
+      .cta-ring {
+        position: static;
+        width: 176px;
+        height: 68px;
+        border-width: 1.5px;
+        border-radius: 34px;
+        margin-top: 2px;
+      }
+
+      .btn-cta {
+        width: 160px;
+        height: 54px;
+        font-size: 16px;
+      }
+
+      .note-zerocost {
+        position: static;
+        margin-top: -6px;
+      }
+
+      .note-zerocost-text {
+        font-size: 22px;
+        transform: rotate(10deg);
+      }
+
+      #footer-toggle-btn {
+        right: 20px;
+        bottom: 26px;
+        padding: 7px 12px;
+        font-size: 8.5px;
+        letter-spacing: 0.18em;
+      }
+
+      #site-footer-drawer {
+        padding: 32px 20px 24px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .footer-mid-bar,
+      .footer-bottom-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reel-video {
+        display: none !important;
+      }
+      .draw-stroke {
+        stroke-dashoffset: 0 !important;
+      }
+      #mobile-drawer,
+      .stage-wrap,
+      #footer-backdrop,
+      #site-footer-drawer,
+      #footer-toggle-btn,
+      #footer-toggle-arrow,
+      .top-link,
+      .top-link::after,
+      .top-link::before,
+      .footer-link,
+      .footer-link::after,
+      .burger-lines span {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Identical Top Bar Across All Pages -->
+  <header id="topbar">
+    <nav class="nav-group nav-group-left" aria-label="Primary Left">
+      <a class="top-link active" href="/live.html">LIVE</a>
+      <a class="top-link" href="/music.html">MUSIC</a>
+      <a class="top-link" href="/studio-sessions.html">SESSIONS</a>
+    </nav>
+
+    <a id="brand-center" href="/index.html">HEMAN SOUND</a>
+    <a id="mobile-brand" href="/index.html">HEMAN SOUND<sup>°</sup></a>
+
+    <div class="nav-group nav-group-right">
+      <a class="top-link" href="/mixing.html">MIXING</a>
+      <a class="top-link" href="/about.html">ABOUT</a>
+      <a class="top-link" href="/contact.html">CONTACT</a>
+    </div>
+
+    <div id="mobile-controls">
+      <button id="hamburger-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+        <span class="burger-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <div id="mobile-drawer" aria-hidden="true">
+    <a class="drawer-link" href="/index.html">Home</a>
+    <a class="drawer-link" href="/live.html">Live</a>
+    <a class="drawer-link" href="/music.html">Music</a>
+    <a class="drawer-link" href="/studio-sessions.html">Sessions</a>
+    <a class="drawer-link" href="/mixing.html">Mixing</a>
+    <a class="drawer-link" href="/about.html">About</a>
+    <a class="drawer-link" href="/contact.html">Contact</a>
+    <div class="drawer-divider"></div>
+    <a class="drawer-sublink" href="/discography.html">Discography</a>
+    <a class="drawer-sublink" href="/bookings.html">Bookings</a>
+    <a class="drawer-sublink" href="/jesus.html">Jesus Saves</a>
+    <a class="drawer-sublink" href="/news.html">News</a>
+  </div>
+
+  <div class="stage-wrap">
+    <main class="frame" id="heroFrame">
+      <div class="badge" data-anim="badge">LIVE SESSIONS · ADDIS ABABA</div>
+
+      <div class="headline-wrap">
+        <h1 class="headline">
+          <span class="line-1" data-anim="line1">Live Show Moments</span>
+          <span class="line-2" data-anim="line2">From Heman Sound</span>
+        </h1>
+      </div>
+
+      <p class="subline" data-anim="subline">
+        Drag to scroll or click any card to focus a song.<br />
+        Click the play button on a card or watch directly on YouTube<br />
+        from the focused song bar below.
+      </p>
+
+      <!-- "//" doodle -->
+      <svg class="note-slash" viewBox="0 0 44 44" aria-hidden="true">
+        <path class="draw-stroke" data-stroke d="M11 33L23 11" stroke-width="2.4" />
+        <path class="draw-stroke" data-stroke d="M21 33L33 11" stroke-width="2.4" />
+      </svg>
+
+      <!-- "Click a card" note + curling arrow below -->
+      <div class="note-beseen" data-anim="note-beseen">
+        <div class="note-beseen-text">Click a card<br />to focus</div>
+        <svg class="note-beseen-arrow" viewBox="0 0 140 155" aria-hidden="true">
+          <path class="draw-stroke" data-stroke d="M82 6C98 34 94 68 62 84C36 97 26 122 36 146" stroke-width="2.2" />
+          <path class="draw-stroke" data-stroke d="M26 138L36 147L45 135" stroke-width="2.2" />
+        </svg>
+      </div>
+
+      <!-- Curved Video Carousel -->
+      <div class="carousel-layer" id="carouselLayer" data-anim="carousel" aria-label="Heman Sound live performance previews"></div>
+
+      <!-- Focused Song Story & Simple YouTube Actions -->
+      <section class="song-detail-bar" id="songDetailBar" aria-live="polite">
+        <h2 class="song-detail-title" id="activeSongTitle">LIVE SET · SONG 01</h2>
+        <p class="song-detail-story" id="activeSongStory">
+          Recorded live in Addis Ababa with the full band locked in from the first bar. Add your 2–3 sentence story for this first live song and drop its exact YouTube timestamp link when ready.
+        </p>
+        <div class="song-actions">
+          <a href="https://www.youtube.com/watch?v=ZDwc_pENmPk&list=RDZDwc_pENmPk&start_radio=1&pp=ygULaGVtYW4gc291bmSgBwE%3D" target="_blank" rel="noopener noreferrer" class="yt-watch-btn" id="activeWatchYoutubeBtn">
+            <img src="images/youtube.png" alt="" aria-hidden="true" />
+            <span>Watch on YouTube ↗</span>
+          </a>
+          <a href="https://www.youtube.com/@heman_sound" target="_blank" rel="noopener noreferrer" class="yt-channel-link" id="activeChannelLink">
+            @heman_sound Channel
+          </a>
+        </div>
+      </section>
+
+      <!-- Hand-drawn note pointing to song bar -->
+      <div class="note-zerocost" data-anim="note-zerocost">
+        <div class="note-zerocost-text">Song story &amp; YouTube</div>
+        <svg class="note-zerocost-arrow" viewBox="0 0 44 34" aria-hidden="true">
+          <path class="draw-stroke" data-stroke d="M4 26C16 24 27 17 36 8" stroke-width="2" />
+          <path class="draw-stroke" data-stroke d="M26 7L37 7L36 18" stroke-width="2" />
+        </svg>
+      </div>
+
+      <!-- CTA Button + Dashed Ring -->
+      <div class="cta-ring" data-anim="cta">
+        <a href="/music.html" class="btn-cta">Music Page</a>
+      </div>
+    </main>
+  </div>
+
+  <button id="footer-toggle-btn" type="button" aria-expanded="false" aria-controls="site-footer-drawer">
+    <span>FOOTER</span>
+    <span id="footer-toggle-arrow" aria-hidden="true">↑</span>
+  </button>
+
+  <div id="footer-backdrop" aria-hidden="true"></div>
+
+  <footer id="site-footer-drawer" aria-label="Site Footer" aria-hidden="true">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand-title">HEMAN SOUND</div>
+          <p class="footer-tagline">
+            A LIVE MUSICAL MINISTRY AND PROFESSIONAL RECORDING STUDIO BASED IN ADDIS ABABA, ETHIOPIA.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-col-heading">PAGES</div>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="/index.html">HOME</a></li>
+            <li><a class="footer-link active" href="/live.html">LIVE</a></li>
+            <li><a class="footer-link" href="/about.html">ABOUT</a></li>
+            <li><a class="footer-link" href="/music.html">MUSIC</a></li>
+            <li><a class="footer-link" href="/store2.html">STORE</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-heading">STUDIO &amp; SOUND</div>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="/studio-sessions.html">STUDIO SESSIONS</a></li>
+            <li><a class="footer-link" href="/mixing.html">MIXING</a></li>
+            <li><a class="footer-link" href="/discography.html">DISCOGRAPHY</a></li>
+            <li><a class="footer-link" href="/bookings.html">BOOKINGS</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-heading">MINISTRY &amp; MORE</div>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="https://www.youtube.com/@heman_sound" target="_blank" rel="noopener noreferrer">YOUTUBE CHANNEL</a></li>
+            <li><a class="footer-link" href="/jesus.html">JESUS SAVES</a></li>
+            <li><a class="footer-link" href="/news.html">NEWS</a></li>
+            <li><a class="footer-link" href="/contact.html">CONTACT</a></li>
+            <li><a class="footer-link" href="/style-guide.html">STYLE GUIDE</a></li>
+            <li><a class="footer-link" href="/licensing.html">LICENSING</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="footer-rule" />
+
+      <div class="footer-mid-bar">
+        <button id="back-to-top-btn" type="button">BACK TO TOP ↑</button>
+        <div class="footer-status">• STUDIO ACTIVE — ADDIS ABABA</div>
+      </div>
+
+      <hr class="footer-rule" />
+
+      <div class="footer-bottom-bar">
+        <div>© 2026 - HEMAN SOUND</div>
+        <div>DESIGNED AND DEVELOPED BY JVCK — ADDIS ABABA, ETHIOPIA</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Mobile drawer controller (shared across pages)
+      const hamburgerBtn = document.getElementById("hamburger-btn");
+      const mobileDrawer = document.getElementById("mobile-drawer");
+      let drawerOpen = false;
+
+      function setDrawerState(open) {
+        drawerOpen = open;
+        mobileDrawer.classList.toggle("open", open);
+        mobileDrawer.setAttribute("aria-hidden", open ? "false" : "true");
+        hamburgerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        hamburgerBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      }
+
+      hamburgerBtn.addEventListener("click", () => setDrawerState(!drawerOpen));
+      mobileDrawer.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => setDrawerState(false));
+      });
+
+      // Tucked footer toggle & back-to-top controller (matches store2_2.html)
+      const footerToggleBtn = document.getElementById("footer-toggle-btn");
+      const footerBackdrop = document.getElementById("footer-backdrop");
+      const footerDrawer = document.getElementById("site-footer-drawer");
+      const backToTopBtn = document.getElementById("back-to-top-btn");
+      let isFooterOpen = false;
+
+      function setFooterState(open) {
+        if (open && drawerOpen) setDrawerState(false);
+
+        isFooterOpen = open;
+        document.body.classList.toggle("footer-open", open);
+        footerDrawer.setAttribute("aria-hidden", open ? "false" : "true");
+        footerToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) {
+          footerDrawer.scrollTop = 0;
+        }
+      }
+
+      footerToggleBtn.addEventListener("click", () => setFooterState(!isFooterOpen));
+      footerBackdrop.addEventListener("click", () => setFooterState(false));
+
+      backToTopBtn.addEventListener("click", () => {
+        footerDrawer.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+        setTimeout(() => {
+          setFooterState(false);
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+        }, prefersReducedMotion ? 0 : 220);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (isFooterOpen) setFooterState(false);
+          else if (drawerOpen) setDrawerState(false);
+        }
+      });
+
+      const SHARED_LIVE_VIDEO = "images/keber-beye.mp4";
+      const SHARED_LIVE_POSTER = "images/HemanBand.jpg";
+      const LIVE_SHOW_PLAYBACK_RATE = 1.0;
+
+      const CURRENT_LIVE_SHOW_URL =
+        "https://www.youtube.com/watch?v=ZDwc_pENmPk&list=RDZDwc_pENmPk&start_radio=1&pp=ygULaGVtYW4gc291bmSgBwE%3D";
+      const CHANNEL_URL = "https://www.youtube.com/@heman_sound";
+
+      // Update each song's story and youtubeUrl (per-song video or timestamp URL) as you get the setlist.
+      const SONGS = [
+        {
+          title: "LIVE SET · SONG 01",
+          story: "Recorded live in Addis Ababa with the full band locked in from the first bar. Add your 2–3 sentence story for this first live song and drop its exact YouTube timestamp link when ready.",
+          video: SHARED_LIVE_VIDEO,
+          poster: SHARED_LIVE_POSTER,
+          youtubeUrl: CURRENT_LIVE_SHOW_URL,
+          channelUrl: CHANNEL_URL
+        },
+        {
+          title: "LIVE SET · SONG 02",
+          story: "A dynamic shift in arrangement that built naturally through the live room. Replace this note with the story behind song two and link directly to its performance moment on YouTube.",
+          video: SHARED_LIVE_VIDEO,
+          poster: SHARED_LIVE_POSTER,
+          youtubeUrl: CURRENT_LIVE_SHOW_URL,
+          channelUrl: CHANNEL_URL
+        },
+        {
+          title: "LIVE SET · SONG 03",
+          story: "Keys, vocals, and live percussion answering one another in real time. Put your 2–3 sentence live memory here along with the dedicated YouTube link for this song.",
+          video: SHARED_LIVE_VIDEO,
+          poster: SHARED_LIVE_POSTER,
+          youtubeUrl: CURRENT_LIVE_SHOW_URL,
+          channelUrl: CHANNEL_URL
+        },
+        {
+          title: "LIVE SET · SONG 04",
+          story: "An intimate vocal highlight from the evening that drew the whole room closer. Swap in this song’s story and individual YouTube link once the full tracklist is ready.",
+          video: SHARED_LIVE_VIDEO,
+          poster: SHARED_LIVE_POSTER,
+          youtubeUrl: CURRENT_LIVE_SHOW_URL,
+          channelUrl: CHANNEL_URL
+        },
+        {
+          title: "LIVE SET · SONG 05",
+          story: "High-energy live interplay where the chorus opened up into full crowd response. Add the 2–3 sentence context for song five and point its YouTube link to that exact segment.",
+          video: SHARED_LIVE_VIDEO,
+          poster: SHARED_LIVE_POSTER,
+          youtubeUrl: CURRENT_LIVE_SHOW_URL,
+          channelUrl: CHANNEL_URL
+        },
+        {
+          title: "LIVE SET · SONG 06",
+          story: "A reflective turn in the set that gave space to every layer in the mix. Replace this placeholder with your 2–3 sentence story and YouTube link for song six.",
+          video: SHARED_LIVE_VIDEO,
+          poster: SHARED_LIVE_POSTER,
+          youtubeUrl: CURRENT_LIVE_SHOW_URL,
+          channelUrl: CHANNEL_URL
+        }
+      ];
+
+      const CARD_COUNT = SONGS.length;
+      const PITCH_U = 220;
+      const AUTO_SPEED_U_PER_SEC = 44;
+      const VELOCITY_DECAY_PER_SEC = 0.05;
+
+      const carouselLayer = document.getElementById("carouselLayer");
+      const detailBarEl = document.getElementById("songDetailBar");
+
+      const titleEl = document.getElementById("activeSongTitle");
+      const storyEl = document.getElementById("activeSongStory");
+      const watchBtnEl = document.getElementById("activeWatchYoutubeBtn");
+      const channelLinkEl = document.getElementById("activeChannelLink");
+
+      let currentDisplayedIndex = -1;
+      let switchAnimTimer = 0;
+
+      function setActiveSongDetail(idx) {
+        if (idx === currentDisplayedIndex) return;
+        currentDisplayedIndex = idx;
+        const song = SONGS[idx];
+        if (!song) return;
+
+        clearTimeout(switchAnimTimer);
+        detailBarEl.classList.add("is-switching");
+
+        switchAnimTimer = setTimeout(() => {
+          titleEl.textContent = song.title;
+          storyEl.textContent = song.story;
+          watchBtnEl.href = song.youtubeUrl;
+          channelLinkEl.href = song.channelUrl;
+          detailBarEl.classList.remove("is-switching");
+        }, 90);
+      }
+
+      const cards = SONGS.map((song, idx) => {
+        const card = document.createElement("div");
+        card.className = "reel-card";
+        card.setAttribute("aria-label", song.title);
+
+        const clipBox = document.createElement("div");
+        clipBox.className = "reel-card-clip";
+
+        const mediaWrap = document.createElement("div");
+        mediaWrap.className = "reel-media-wrap";
+
+        const poster = document.createElement("img");
+        poster.className = "reel-poster";
+        poster.src = song.poster;
+        poster.alt = song.title;
+        poster.decoding = "async";
+        poster.addEventListener("error", () => {
+          if (poster.src && !poster.src.endsWith(SHARED_LIVE_POSTER)) {
+            poster.src = SHARED_LIVE_POSTER;
+          }
+        }, { once: true });
+
+        mediaWrap.appendChild(poster);
+
+        let video = null;
+        if (!prefersReducedMotion) {
+          video = document.createElement("video");
+          video.className = "reel-video";
+          video.src = song.video;
+          video.poster = song.poster;
+          video.muted = true;
+          video.loop = true;
+          video.playsInline = true;
+          video.preload = "metadata";
+
+          const onReady = () => {
+            video.playbackRate = LIVE_SHOW_PLAYBACK_RATE;
+            video.classList.add("ready");
+            video.play().catch(() => {});
+          };
+
+          if (video.readyState >= 2) {
+            onReady();
+          } else {
+            video.addEventListener("loadeddata", onReady, { once: true });
+            video.addEventListener("canplay", onReady, { once: true });
+          }
+
+          video.addEventListener("error", () => {
+            video.classList.remove("ready");
+          }, { once: true });
+
+          mediaWrap.appendChild(video);
+        }
+
+        const tint = document.createElement("div");
+        tint.className = "reel-tint";
+        mediaWrap.appendChild(tint);
+
+        const playLink = document.createElement("a");
+        playLink.className = "play-pill";
+        playLink.href = song.youtubeUrl;
+        playLink.target = "_blank";
+        playLink.rel = "noopener noreferrer";
+        playLink.title = `Watch ${song.title} on YouTube`;
+        playLink.setAttribute("aria-label", `Watch ${song.title} on YouTube`);
+        playLink.innerHTML = '<svg viewBox="0 0 12 12"><path d="M2.5 1.8L10 6L2.5 10.2V1.8Z"/></svg>';
+
+        playLink.addEventListener("click", () => {
+          setActiveSongDetail(idx);
+        });
+
+        clipBox.appendChild(mediaWrap);
+        clipBox.appendChild(playLink);
+        card.appendChild(clipBox);
+        carouselLayer.appendChild(card);
+
+        return {
+          el: card,
+          clipBox,
+          mediaWrap,
+          poster,
+          video,
+          playPill: playLink,
+          idx
+        };
+      });
+
+      const clockAnim = document.documentElement.animate(
+        [{ opacity: 1 }, { opacity: 1 }],
+        { duration: 1e9, iterations: 1 }
+      );
+
+      let lastClockMs = Number(clockAnim.currentTime) || 0;
+      let scrollOffsetU = 0;
+      let momentumVelU = 0;
+      let focusTargetU = null;
+
+      let isDragging = false;
+      let draggedDistancePx = 0;
+      let activePointerId = null;
+      let lastPointerX = 0;
+      let lastPointerTime = 0;
+
+      function isMobileMode() {
+        return window.innerWidth <= 820;
+      }
+
+      function getUnitPx() {
+        if (isMobileMode()) {
+          return window.innerWidth / 640;
+        }
+        return Math.min(window.innerWidth / 1440, window.innerHeight / 1080);
+      }
+
+      function focusCardAtIndex(idx) {
+        const totalSpanU = CARD_COUNT * PITCH_U;
+        const wrappedOffset = ((scrollOffsetU % totalSpanU) + totalSpanU) % totalSpanU;
+        let delta = idx * PITCH_U - wrappedOffset;
+        while (delta < -totalSpanU / 2) delta += totalSpanU;
+        while (delta > totalSpanU / 2) delta -= totalSpanU;
+
+        focusTargetU = scrollOffsetU + delta;
+        momentumVelU = 0;
+        setActiveSongDetail(idx);
+      }
+
+      function computeCardGeometry(cx) {
+        const d = Math.abs(cx - 720) / 706;
+        const width = 170 + 48 * d * d;
+        const left = cx - width / 2;
+        const right = cx + width / 2;
+
+        const qLeft = Math.abs(left - 720) / 706;
+        const qRight = Math.abs(right - 720) / 706;
+
+        const hLeft = 280 + 92 * Math.pow(qLeft, 2.6);
+        const hRight = 280 + 92 * Math.pow(qRight, 2.6);
+
+        const yCenter = 678 - 12 * d * d;
+
+        return {
+          tl: [left, yCenter - hLeft / 2],
+          tr: [right, yCenter - hRight / 2],
+          br: [right, yCenter + hRight / 2],
+          bl: [left, yCenter + hLeft / 2],
+          width,
+          hLeft,
+          hRight,
+          maxH: Math.max(hLeft, hRight)
+        };
+      }
+
+      function roundedQuadPathLocal(localPts, r) {
+        const [tl, tr, br, bl] = localPts;
+        const corners = [
+          { prev: bl, curr: tl, next: tr },
+          { prev: tl, curr: tr, next: br },
+          { prev: tr, curr: br, next: bl },
+          { prev: br, curr: bl, next: tl }
+        ];
+
+        const segs = corners.map(({ prev, curr, next }) => {
+          const v1x = prev[0] - curr[0];
+          const v1y = prev[1] - curr[1];
+          const len1 = Math.hypot(v1x, v1y) || 1;
+
+          const v2x = next[0] - curr[0];
+          const v2y = next[1] - curr[1];
+          const len2 = Math.hypot(v2x, v2y) || 1;
+
+          const maxR = Math.min(r, len1 * 0.42, len2 * 0.42);
+          const p1x = curr[0] + (v1x / len1) * maxR;
+          const p1y = curr[1] + (v1y / len1) * maxR;
+          const p2x = curr[0] + (v2x / len2) * maxR;
+          const p2y = curr[1] + (v2y / len2) * maxR;
+
+          return { p1x, p1y, cx: curr[0], cy: curr[1], p2x, p2y };
+        });
+
+        let d = `M ${segs[0].p1x.toFixed(2)} ${segs[0].p1y.toFixed(2)} `;
+        for (let i = 0; i < 4; i++) {
+          const s = segs[i];
+          const nextSeg = segs[(i + 1) % 4];
+          d += `Q ${s.cx.toFixed(2)} ${s.cy.toFixed(2)} ${s.p2x.toFixed(2)} ${s.p2y.toFixed(2)} `;
+          d += `L ${nextSeg.p1x.toFixed(2)} ${nextSeg.p1y.toFixed(2)} `;
+        }
+        return d + "Z";
+      }
+
+      function renderCarousel(nowMs) {
+        const dtSec = Math.max(0, Math.min(0.1, (nowMs - lastClockMs) / 1000));
+        lastClockMs = nowMs;
+
+        if (!isDragging && !isFooterOpen) {
+          if (focusTargetU !== null) {
+            const diff = focusTargetU - scrollOffsetU;
+            if (Math.abs(diff) < 0.6) {
+              scrollOffsetU = focusTargetU;
+              focusTargetU = null;
+            } else {
+              scrollOffsetU += diff * Math.min(1, dtSec * 9);
+            }
+          } else if (Math.abs(momentumVelU) > 0.25) {
+            scrollOffsetU += momentumVelU * dtSec;
+            momentumVelU *= Math.pow(VELOCITY_DECAY_PER_SEC, dtSec);
+          } else {
+            momentumVelU = 0;
+            scrollOffsetU += AUTO_SPEED_U_PER_SEC * dtSec;
+          }
+        }
+
+        const totalSpanU = CARD_COUNT * PITCH_U;
+        const wrappedOffset = ((scrollOffsetU % totalSpanU) + totalSpanU) % totalSpanU;
+        const u = getUnitPx();
+        const mobile = isMobileMode();
+
+        let closestIdx = 0;
+        let closestDist = Infinity;
+
+        for (let i = 0; i < CARD_COUNT; i++) {
+          const card = cards[i];
+          let t = i * PITCH_U - wrappedOffset;
+          while (t < -totalSpanU / 2) t += totalSpanU;
+          while (t > totalSpanU / 2) t -= totalSpanU;
+
+          const cx = 720 + t * (1 + 0.083 * Math.pow(t / 706, 2));
+          const distToCenter = Math.abs(cx - 720);
+          if (distToCenter < closestDist) {
+            closestDist = distToCenter;
+            closestIdx = i;
+          }
+
+          const geom = computeCardGeometry(cx);
+
+          if (mobile) {
+            const bandH = 250;
+            const scaleBand = bandH / 380;
+            const boxWPx = geom.width * u * scaleBand;
+            const boxHPx = geom.maxH * u * scaleBand;
+            const boxLeftPx = (cx - 720) * u * scaleBand + window.innerWidth / 2 - boxWPx / 2;
+            const boxTopPx = (bandH - boxHPx) * 0.5;
+
+            const ltl = [0, ((geom.tl[1] - (geom.tl[1] + geom.tr[1] - geom.maxH) * 0.5) / geom.maxH) * boxHPx];
+            const ltr = [boxWPx, ((geom.tr[1] - (geom.tl[1] + geom.tr[1] - geom.maxH) * 0.5) / geom.maxH) * boxHPx];
+            const lbr = [boxWPx, ((geom.br[1] - (geom.tl[1] + geom.tr[1] - geom.maxH) * 0.5) / geom.maxH) * boxHPx];
+            const lbl = [0, ((geom.bl[1] - (geom.tl[1] + geom.tr[1] - geom.maxH) * 0.5) / geom.maxH) * boxHPx];
+
+            const minLocalY = Math.min(ltl[1], ltr[1], lbr[1], lbl[1]);
+            const normPts = [
+              [ltl[0], ltl[1] - minLocalY],
+              [ltr[0], ltr[1] - minLocalY],
+              [lbr[0], lbr[1] - minLocalY],
+              [lbl[0], lbl[1] - minLocalY]
+            ];
+
+            card.el.style.left = `${boxLeftPx.toFixed(2)}px`;
+            card.el.style.top = `${boxTopPx.toFixed(2)}px`;
+            card.el.style.width = `${boxWPx.toFixed(2)}px`;
+            card.el.style.height = `${boxHPx.toFixed(2)}px`;
+
+            const pathStr = roundedQuadPathLocal(normPts, 15 * u * scaleBand);
+            card.clipBox.style.clipPath = `path('${pathStr}')`;
+            card.clipBox.style.webkitClipPath = `path('${pathStr}')`;
+
+            const bottomY = Math.max(normPts[2][1], normPts[3][1]);
+            card.playPill.style.setProperty("--play-x", `${(10 * u * scaleBand).toFixed(2)}px`);
+            card.playPill.style.setProperty("--play-y", `${(bottomY - 38 * u * scaleBand).toFixed(2)}px`);
+          } else {
+            const minX = Math.min(geom.tl[0], geom.tr[0], geom.br[0], geom.bl[0]);
+            const maxX = Math.max(geom.tl[0], geom.tr[0], geom.br[0], geom.bl[0]);
+            const minY = Math.min(geom.tl[1], geom.tr[1], geom.br[1], geom.bl[1]);
+            const maxY = Math.max(geom.tl[1], geom.tr[1], geom.br[1], geom.bl[1]);
+
+            const boxWPx = (maxX - minX) * u;
+            const boxHPx = (maxY - minY) * u;
+            const boxLeftPx = minX * u;
+            const boxTopPx = minY * u;
+
+            card.el.style.left = `${boxLeftPx.toFixed(2)}px`;
+            card.el.style.top = `${boxTopPx.toFixed(2)}px`;
+            card.el.style.width = `${boxWPx.toFixed(2)}px`;
+            card.el.style.height = `${boxHPx.toFixed(2)}px`;
+
+            const localPts = [
+              [(geom.tl[0] - minX) * u, (geom.tl[1] - minY) * u],
+              [(geom.tr[0] - minX) * u, (geom.tr[1] - minY) * u],
+              [(geom.br[0] - minX) * u, (geom.br[1] - minY) * u],
+              [(geom.bl[0] - minX) * u, (geom.bl[1] - minY) * u]
+            ];
+
+            const pathStr = roundedQuadPathLocal(localPts, 15 * u);
+            card.clipBox.style.clipPath = `path('${pathStr}')`;
+            card.clipBox.style.webkitClipPath = `path('${pathStr}')`;
+
+            const bottomY = Math.max(localPts[2][1], localPts[3][1]);
+            card.playPill.style.setProperty("--play-x", `${(12 * u).toFixed(2)}px`);
+            card.playPill.style.setProperty("--play-y", `${(bottomY - 42 * u).toFixed(2)}px`);
+          }
+        }
+
+        if (focusTargetU === null) {
+          setActiveSongDetail(closestIdx);
+        }
+
+        requestAnimationFrame((nextMs) => {
+          const clockVal = Number(clockAnim.currentTime);
+          renderCarousel(Number.isFinite(clockVal) ? clockVal : nextMs);
+        });
+      }
+
+      carouselLayer.addEventListener("pointerdown", (e) => {
+        if (isFooterOpen || e.target.closest(".play-pill")) return;
+        isDragging = true;
+        draggedDistancePx = 0;
+        focusTargetU = null;
+        activePointerId = e.pointerId;
+        lastPointerX = e.clientX;
+        lastPointerTime = performance.now();
+        momentumVelU = 0;
+        carouselLayer.setPointerCapture(e.pointerId);
+        carouselLayer.classList.add("dragging");
+      });
+
+      carouselLayer.addEventListener("pointermove", (e) => {
+        if (!isDragging || e.pointerId !== activePointerId) return;
+        const now = performance.now();
+        const dxPx = e.clientX - lastPointerX;
+        draggedDistancePx += Math.abs(dxPx);
+        const dt = Math.max(0.004, (now - lastPointerTime) / 1000);
+        const u = getUnitPx();
+        const dxU = dxPx / u;
+
+        scrollOffsetU -= dxU;
+        momentumVelU = (-dxU / dt) * 0.65;
+
+        lastPointerX = e.clientX;
+        lastPointerTime = now;
+      });
+
+      function endDrag(e) {
+        if (!isDragging || (e && e.pointerId !== activePointerId)) return;
+        const wasTap = draggedDistancePx < 8;
+        const clickX = e ? e.clientX : lastPointerX;
+        const clickY = e ? e.clientY : 0;
+
+        isDragging = false;
+        activePointerId = null;
+        carouselLayer.classList.remove("dragging");
+
+        if (wasTap) {
+          const mobile = isMobileMode();
+          for (let i = 0; i < cards.length; i++) {
+            const rect = cards[i].el.getBoundingClientRect();
+            const insideBand = mobile ? true : (clickY >= rect.top && clickY <= rect.bottom);
+            if (insideBand && clickX >= rect.left && clickX <= rect.right) {
+              focusCardAtIndex(i);
+              break;
+            }
+          }
+        }
+      }
+
+      carouselLayer.addEventListener("pointerup", endDrag);
+      carouselLayer.addEventListener("pointercancel", endDrag);
+
+      function runEntranceAnimations() {
+        if (prefersReducedMotion) return;
+
+        const topbar = document.getElementById("topbar");
+        const badge = document.querySelector('[data-anim="badge"]');
+        const line1 = document.querySelector('[data-anim="line1"]');
+        const line2 = document.querySelector('[data-anim="line2"]');
+        const subline = document.querySelector('[data-anim="subline"]');
+        const carousel = document.querySelector('[data-anim="carousel"]');
+        const cta = document.querySelector('[data-anim="cta"]');
+        const noteBeSeen = document.querySelector('[data-anim="note-beseen"]');
+        const noteZeroCost = document.querySelector('[data-anim="note-zerocost"]');
+
+        if (topbar) {
+          topbar.animate(
+            [
+              { opacity: 0, transform: "translateY(-18px)" },
+              { opacity: 1, transform: "translateY(0)" }
+            ],
+            { duration: 600, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" }
+          );
+        }
+
+        if (badge) {
+          badge.animate(
+            [
+              { opacity: 0, transform: "translateX(-50%) scale(0.84)" },
+              { opacity: 1, transform: "translateX(-50%) scale(1)" }
+            ],
+            { duration: 480, delay: 140, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "both" }
+          );
+        }
+
+        const riseBlur = [
+          { opacity: 0, transform: "translateY(26px)", filter: "blur(8px)" },
+          { opacity: 1, transform: "translateY(0)", filter: "blur(0px)" }
+        ];
+
+        if (line1) {
+          line1.animate(riseBlur, {
+            duration: 680,
+            delay: 220,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "both"
+          });
+        }
+
+        if (line2) {
+          line2.animate(riseBlur, {
+            duration: 680,
+            delay: 340,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "both"
+          });
+        }
+
+        if (subline) {
+          subline.animate(
+            [
+              { opacity: 0, transform: "translateY(16px)" },
+              { opacity: 1, transform: "translateY(0)" }
+            ],
+            { duration: 560, delay: 480, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" }
+          );
+        }
+
+        if (carousel) {
+          carousel.animate(
+            [
+              { opacity: 0, transform: "translateY(42px)" },
+              { opacity: 1, transform: "translateY(0)" }
+            ],
+            { duration: 760, delay: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" }
+          );
+        }
+
+        if (cta) {
+          cta.animate(
+            [
+              { opacity: 0, transform: "scale(0.86)" },
+              { opacity: 1, transform: "scale(1)" }
+            ],
+            { duration: 500, delay: 720, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" }
+          );
+        }
+
+        const strokes = document.querySelectorAll("[data-stroke]");
+        strokes.forEach((path, index) => {
+          const length = path.getTotalLength ? path.getTotalLength() : 140;
+          path.style.strokeDasharray = `${length}`;
+          path.style.strokeDashoffset = `${length}`;
+          path.animate(
+            [
+              { strokeDashoffset: length },
+              { strokeDashoffset: 0 }
+            ],
+            {
+              duration: 580,
+              delay: 820 + index * 90,
+              easing: "cubic-bezier(0.37, 0, 0.63, 1)",
+              fill: "forwards"
+            }
+          );
+        });
+
+        [noteBeSeen, noteZeroCost].forEach((el, idx) => {
+          if (!el) return;
+          el.animate(
+            [
+              { opacity: 0 },
+              { opacity: 1 }
+            ],
+            { duration: 520, delay: 860 + idx * 110, easing: "ease-out", fill: "both" }
+          );
+        });
+      }
+
+      runEntranceAnimations();
+      requestAnimationFrame((ms) => {
+        const clockVal = Number(clockAnim.currentTime);
+        renderCarousel(Number.isFinite(clockVal) ? clockVal : ms);
+      });
+    })();
+  </script>
+</body>
+</html>
